@@ -36,6 +36,11 @@ header.top #syncBtn{font-size:14px;padding:5px 12px}
 header.top h1 a.home{color:inherit;text-decoration:none}
 header.top h1 .brand{color:var(--brand)}
 header.top .meta{color:var(--muted);font-size:13px;flex:1;min-width:200px}
+.version-note:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.version-note{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px 12px;font-size:14px}
+dialog#versionDialog{width:min(560px,calc(100vw - 32px))}
+#versionDialog h3{margin:12px 0 4px;font-size:16px}
+#versionEntries ul{margin:0 0 12px;padding-inline-start:22px}
 button,select,input{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}

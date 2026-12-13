@@ -215,6 +215,8 @@ class Handler(BaseHTTPRequestHandler):
                                else "text/javascript; charset=utf-8")
             elif path == "/api/state":
                 self._send(200, state())
+            elif path == "/api/neuigkeiten":
+                self._send(200, sources.NEUIGKEITEN)
             elif path == "/api/status":
                 # ohne data.json zu lesen (1.7.32), siehe store.last_sync
                 self._send(200, dict(sync.status, last_sync=store.last_sync()))

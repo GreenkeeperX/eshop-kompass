@@ -41,7 +41,8 @@ danach; jeder Abschnitt wird erst nach Freigabe übernommen.
 - **E-3 Datenintegrität:** gemeinsames Schloss für `history.json`, Konflikt statt stillem
   Überschreiben bei veralteten Formularen, `_eshop_matches` mit Index, `MutationObserver` nur wo
   nötig, Sicherung vor jeder Migration.
-- **E-4 Darstellung und Betrieb:** „Was ist neu“, Zwischenspeichern von Skripten und Stil mit
+- **E-4 Darstellung und Betrieb:** „Was ist neu?“ ist seit 1.7.34 über die Versionsnummer verfügbar.
+  Offen sind das Zwischenspeichern von Skripten und Stil mit
   Versionsstempel und ETag, einklappbare Statuskarte in den Einstellungen (keine eigene Seite) mit
   monatlicher Prüfung der Sicherung und einem Leistungstest nur auf Klick, README auf Zweck,
   Installation, Bedienung und Betrieb kürzen, Rechenregeln nach `docs/`.
@@ -58,7 +59,7 @@ einen Eintrag zählt, eine dezente Länderbewertung über die ganze Wishlist ohn
 Pokédex und VR-Navigator teilen Standards, aber keinen Code. Was dort gut gelöst ist, wird hier
 geprüft und nur übernommen, wenn es hier nützt.
 
-- Kompakte Ansicht „Was ist neu“ wie im Pokédex (E-4).
+- Kompakte Ansicht „Was ist neu?“ wie im Pokédex, umgesetzt in 1.7.34 (E-4).
 - Grundflächen und Hintergründe schrittweise an Pokédex und VR-Navigator angleichen, die
   gemeinsame Hervorhebungsfarbe bleibt; eine sichtbare Schnellsuche mit Strg+K und `/`.
 

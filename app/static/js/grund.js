@@ -415,12 +415,52 @@ function renderHead(){
     m.innerHTML = `<span class="${stale && auto ? "warnc" : ""}" title="${last ? esc(last.toLocaleString("de-DE")) : ""}">Stand ${ago(S.state.last_sync)}</span>` +
       (!auto ? " · Abgleich nur von Hand" : "") +
       (next ? ` · nächster Abgleich ${next < new Date() ? "in Kürze" : "ca. " + whenDay(next) + clock(next)}` : "") +
-      ` · ${S.state.item_count} Titel · v${esc(S.state.version)}`;
+      ` · ${S.state.item_count} Titel`;
   }
+  renderVersion();
   $("syncBtn").disabled = st.running;
   $("nav").innerHTML = TABS.map(([k,l]) =>
     `<button data-act="tab" data-tab="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("");
 }
+
+const VERSION_SEEN = "ek.version";
+function renderVersion(){
+  const v = S.state.version;
+  if(!v) return;
+  const b = $("versionBtn");
+  b.textContent = `v${v}`;
+  b.setAttribute("aria-label", `Version ${v} – Was ist neu?`);
+  $("versionInfo").hidden = false;
+  let seen = v;
+  try{
+    seen = localStorage.getItem(VERSION_SEEN);
+    if(seen === null){ localStorage.setItem(VERSION_SEEN, v); seen = v; }
+  }catch(e){ seen = v; }
+  $("versionNotice").textContent = `Neu in Version ${v}`;
+  $("versionNote").hidden = seen === v;
+}
+
+async function showVersions(){
+  const d = $("versionDialog"), entries = $("versionEntries");
+  entries.textContent = "Versionshinweise werden geladen …";
+  d.showModal();
+  try{
+    const all = await api("/api/neuigkeiten");
+    entries.innerHTML = all.map(([v, date, notes]) =>
+      `<h3>Version ${esc(v)} <span class="hint">${esc(date)}</span></h3>` +
+      `<ul>${notes.map(note => `<li>${esc(note)}</li>`).join("")}</ul>`).join("");
+  }catch(e){ entries.textContent = "Die Versionshinweise konnten nicht geladen werden."; }
+}
+
+$("versionBtn").addEventListener("click", showVersions);
+$("versionDetails").addEventListener("click", showVersions);
+$("versionSeen").addEventListener("click", () => {
+  try{ localStorage.setItem(VERSION_SEEN, S.state.version); }catch(e){}
+  $("versionNote").hidden = true;
+  fitMatrix();
+  $("versionBtn").focus();
+});
+
 function banners(){
   let h = "";
   const st = S.state.status;
