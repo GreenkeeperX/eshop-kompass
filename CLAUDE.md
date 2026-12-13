@@ -33,6 +33,24 @@ Weitere feste Regeln:
 - jede Version mit Tests (`python3 -m unittest tests.test_all`), neuer Nummer in
   `app/sources.py`, aktueller README und aktueller ROADMAP.md.
 
+## Wegweiser
+
+Mit der passenden Zeile beginnen. Funktionen oder `/api/…` gezielt mit `rg -n` suchen.
+Bei Fragen zum Datenfluss den Endpunkt in `app/server.py` und die zuständige Quelle in `app/sync.py` prüfen.
+Testklassen stehen unter `tests.test_all`.
+
+| Aufgabe | Einstieg | Gezielte Tests |
+|---|---|---|
+| Jetzt, Kaufplan und Länderkarte | `app/kaufplan.py`, `app/planner.py`, `app/static/js/jetzt.js`, `app/static/js/kaufplan-laender.js` | `PlanTest`, `StepRowsTest` |
+| Wishlist, Ländermatrix und Vergleichskorb | `app/planner.py`, `app/static/js/titel-sammlung.js`, `app/static/js/korb-tabelle.js` | `PlanTest`, `UiContractTest` |
+| Sammlung, DLC, Switch-2-Fassungen und Kaufzuordnung | `app/titles.py`, `app/static/js/spiele.js`, `app/static/js/titel-sammlung.js` | `CollectionTest`, `CollectionTabTest`, `Switch2Test`, `PurchaseLogTest` |
+| Guthabenkarten, Länder und Mitgliedschaft | `app/cards.py`, `app/countries.py`, `app/membership.py` | `CardsTest`, `MembershipTest` |
+| Abgleich, Abrufregeln und Quelldaten | `app/sync.py`, `app/sources.py`, `docs/abrufe.md` | `SyncTest`, `FetchRulesTest`, `SourcesTest` |
+| Einstellungen, gemeinsame Bedienung und Tabellenlayout | `app/static/js/einstellungen.js`, `app/static/js/grund.js`, `app/static/js/ereignisse.js`, `app/static/style.css` | `UiContractTest`, `UiThemeTest`, `SafetyTest` |
+
+Beispiel für einen gezielten Lauf: `python3 -m unittest tests.test_all.PlanTest`.
+`UiContractTest.test_phone_width_without_overflow_or_errors` prüft die Oberfläche in Chromium.
+
 ## Aufbau
 
 Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.md`.
