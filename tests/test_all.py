@@ -2504,7 +2504,7 @@ class SyncTest(unittest.TestCase):
             self.assertEqual(got, ["a", "b"])                  # frisch: kein zweiter Abruf
             # Seite mit Tiefstpreisen für Switch und Switch 2: Verlauf gilt nicht als Bestpreis
             e = {}
-            sync._store_low({"lows": {"DE": {"c": e}}}, settings, "DE", "c", 9.0, 1, series, platforms=2)
+            sync._store_low({"lows": {"DE": {"c": e}}}, settings, "DE", "c", 9.0, 1736467200, series, platforms=2)
             self.assertEqual((e.get("hist_multi"), "hist" in e, e["hist_v"]), (True, False, sync.HIST_V))
         finally:
             sources.fetch_item = orig

@@ -36,6 +36,23 @@ f.addEventListener("load", () => {
         res.tabs[name] = {width: d.documentElement.scrollWidth, view: vw, wide, unnamed, chars: d.body.innerText.length};
         if(name === "probe") probe.remove();
       }
+      const d = w.document, container = d.createElement("div");
+      container.className = "scroll";
+      container.innerHTML = "<table><thead><tr><th>Titel</th><th>Preis</th></tr></thead><tbody>" +
+        "<tr><td>Stadt bei Nacht</td><td>6 €</td></tr>".repeat(90) + "</tbody></table>";
+      d.body.append(container);
+      container.scrollTop = 300;
+      const head = container.querySelector("thead");
+      if(container.scrollTop < 300 || Math.abs(container.getBoundingClientRect().top - head.getBoundingClientRect().top) > 1){
+        res.errors.push("Der Tabellenkopf bleibt im Scrollkasten nicht stehen");
+      }
+      container.remove();
+      f.style.width = "1280px";
+      await new Promise(r => setTimeout(r, 100));
+      w.eval("S.tview = 'liste'");
+      w.go("titel");
+      const radar = d.querySelector(".radar thead th");
+      if(!radar || w.getComputedStyle(radar).position !== "sticky") res.errors.push("Wishlist-Kopf haftet auf breitem Bildschirm nicht");
     }catch(e){ res.errors.push(String(e)); }
     done();
   };

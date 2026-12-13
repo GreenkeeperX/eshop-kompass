@@ -46,6 +46,8 @@ danach; jeder Abschnitt wird erst nach Freigabe übernommen.
   monatlicher Prüfung der Sicherung und einem Leistungstest nur auf Klick, README auf Zweck,
   Installation, Bedienung und Betrieb kürzen, Rechenregeln nach `docs/`.
 
+Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten stehen.
+
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den
 Spieldetails (nur aus titledb), Hinweis auf aus dem eShop verschwundene Titel nur dort, wo er für

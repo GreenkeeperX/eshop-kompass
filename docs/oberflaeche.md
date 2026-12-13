@@ -7,6 +7,11 @@ folgen dieser Datei.
 
 ## Grundsatz
 
+Seit 1.7.33 bleiben Spaltenköpfe der breiten Spiel-, Kauf- und Wartelisten beim Seiten-Scrollen
+unter der Kopfleiste stehen. Tabellen mit eigenem Scrollkasten halten ihren Kopf am oberen Rand
+des Kastens. Tabellen mit mehreren Kopfzeilen wie die Wishlist-Ländermatrix behalten ihre
+eigenen Abstände, Kartenansichten beschriften ihre Werte direkt in der Zeile.
+
 Jede Farbe hat genau eine Bedeutung. Was nichts entscheidet, bleibt grau. Beide Ansichten,
 hell und dunkel, müssen lesbar sein; jede Farbänderung wird in beiden geprüft.
 

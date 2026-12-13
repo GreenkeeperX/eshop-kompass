@@ -334,6 +334,10 @@ Regeln für die Oberfläche stehen in [`docs/oberflaeche.md`](docs/oberflaeche.m
 
 ## Nachschlagen
 
+In breiten Listen bleiben die Spaltenköpfe unter der Kopfleiste sichtbar. Tabellen mit eigenem
+Scrollkasten halten den Kopf beim senkrechten Scrollen im Kasten fest. Auf dem Handy behalten
+als Karten dargestellte Listen die Beschriftung je Eintrag.
+
 ### Allgemein
 
 Vier Reiter: Jetzt, Wishlist, Sammlung, Einstellungen, erst was ansteht, dann

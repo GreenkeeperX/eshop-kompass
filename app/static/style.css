@@ -68,6 +68,9 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
+:where(.scroll:not(.fitbox)):has(>table>thead){max-height:68dvh}
+:where(.scroll:not(.fitbox)) > table > thead{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:0 1px var(--line)}
+:where(.card,.box,.pc) > table > thead{position:sticky;top:var(--stick,0px);z-index:2;background:var(--card);box-shadow:0 1px var(--line)}
 th.sth{cursor:pointer;user-select:none}
 th.sth:hover{color:var(--ink)}
 th.sth .sa{font-size:9px;margin-left:2px}
@@ -274,7 +277,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 /* Handy (0.75): Titel eines Schritts oder einer Länderkarte als kleine Karte statt Tabellenzeile:
    oben der Name, darunter Einkaufspreis, Abstand zum Bestpreis, Angebotsende, Shop-Preis, sonst */
 @media (max-width:520px){
-  .pc .scroll:has(> table.it){overflow:visible}
+  .pc .scroll:has(> table.it){overflow:visible;max-height:none}
   .pc table.it,.pc table.it tbody{display:block;width:100%}
   .pc table.it thead{display:none}
   .pc table.it tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -577,6 +580,7 @@ th.grp{text-align:left;padding-top:12px;font-weight:600}
 .np-grid{margin-top:4px}
 .npr{display:grid;grid-template-columns:minmax(0,1fr) 112px 84px 52px 120px 96px 72px 190px;gap:0 10px;align-items:baseline;padding:4px 0 4px 18px;border-top:1px dashed var(--line);font-size:13px}
 .npr.nph{border-top:0;padding-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.npr.nph,.bkr.nph,.gr.nph{position:sticky;top:var(--stick,0px);z-index:3;background:var(--card);box-shadow:0 1px var(--line)}
 .npr .r{text-align:right;white-space:nowrap}
 .npr .c-pct,.npr .c-end,.npr .c-land{white-space:nowrap}
 .npr .c-land{font-size:12px}
