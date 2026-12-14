@@ -423,43 +423,52 @@ function renderHead(){
     `<button data-act="tab" data-tab="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("");
 }
 
+/* Version in der Kopfzeile wie im Pokédex (1.7.35): Pille rechts neben der Ansicht, farbig solange ungesehen.
+   Nach einem Update einmal ein Hinweis mit den Punkten der neuen Version; wer das Tool zum ersten Mal
+   öffnet, bekommt keinen Hinweis, nur die Version. Die Punkte kommen bei Bedarf über /api/neuigkeiten. */
 const VERSION_SEEN = "ek.version";
 function renderVersion(){
   const v = S.state.version;
   if(!v) return;
-  const b = $("versionBtn");
-  b.textContent = `v${v}`;
-  b.setAttribute("aria-label", `Version ${v} – Was ist neu?`);
-  $("versionInfo").hidden = false;
   let seen = v;
   try{
     seen = localStorage.getItem(VERSION_SEEN);
     if(seen === null){ localStorage.setItem(VERSION_SEEN, v); seen = v; }
   }catch(e){ seen = v; }
-  $("versionNotice").textContent = `Neu in Version ${v}`;
-  $("versionNote").hidden = seen === v;
+  const neu = seen !== v, b = $("ver");
+  b.hidden = false; b.textContent = `v${v}`; b.classList.toggle("frisch", neu);
+  b.setAttribute("aria-label", `Version ${v} – Was ist neu?`);
+  const box = $("neu");
+  if(!neu){ if(box.innerHTML){ box.innerHTML = ""; fitMatrix(); } return; }
+  const cur = S.neuCur && S.neuCur[0] === v ? S.neuCur : null;
+  const html = `<div class="note neu"><b>Neu in Version ${esc(v)}</b>${cur ? `<ul>${cur[2].map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}` +
+    (S.neuErr ? `<div class="hint">Die Punkte dieser Version ließen sich nicht laden (${esc(S.neuErr)}).</div>` : "") +
+    `<div><button type="button" data-act="neu" aria-haspopup="dialog">Alle Versionen</button> <button type="button" class="primary" data-act="neuok">Verstanden</button></div></div>`;
+  if(box.innerHTML !== html){ box.innerHTML = html; fitMatrix(); }
+  if(!cur && !S.neuErr && !S.neuLoad){
+    S.neuLoad = true;
+    api("/api/neuigkeiten?version=" + encodeURIComponent(v)).then(d => { S.neuCur = d[0] || [v, "", []]; }, e => { S.neuErr = e.message; })
+      .finally(() => { S.neuLoad = false; renderVersion(); });
+  }
 }
-
+function versionSeen(){
+  try{ localStorage.setItem(VERSION_SEEN, S.state.version); }catch(e){}
+  renderVersion();
+  $("ver").focus();
+}
 async function showVersions(){
-  const d = $("versionDialog"), entries = $("versionEntries");
-  entries.textContent = "Versionshinweise werden geladen …";
-  d.showModal();
+  const d = $("vdlg"), body = $("vdlgBody");
+  if(!S.neuAll) body.textContent = "Versionshinweise werden geladen …";
+  if(!d.open) d.showModal();
   try{
-    const all = await api("/api/neuigkeiten");
-    entries.innerHTML = all.map(([v, date, notes]) =>
+    const all = S.neuAll || (S.neuAll = await api("/api/neuigkeiten"));
+    body.innerHTML = all.map(([v, date, notes]) =>
       `<h3>Version ${esc(v)} <span class="hint">${esc(date)}</span></h3>` +
       `<ul>${notes.map(note => `<li>${esc(note)}</li>`).join("")}</ul>`).join("");
-  }catch(e){ entries.textContent = "Die Versionshinweise konnten nicht geladen werden."; }
+  }catch(e){ body.innerHTML = `<p class="hint">Die Versionsgeschichte ließ sich nicht laden: ${esc(e.message)}</p>`; }
 }
-
-$("versionBtn").addEventListener("click", showVersions);
-$("versionDetails").addEventListener("click", showVersions);
-$("versionSeen").addEventListener("click", () => {
-  try{ localStorage.setItem(VERSION_SEEN, S.state.version); }catch(e){}
-  $("versionNote").hidden = true;
-  fitMatrix();
-  $("versionBtn").focus();
-});
+// Klick neben den Dialog (auf den abgedunkelten Rand) schließt ihn
+$("vdlg").addEventListener("click", e => { if(e.target === $("vdlg")) $("vdlg").close(); });
 
 function banners(){
   let h = "";

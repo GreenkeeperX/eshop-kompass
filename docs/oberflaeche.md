@@ -422,9 +422,15 @@ Kopfzeile sitzt an der gemessenen Höhe der ersten (`--grp`), ohne Spalt.
 
 Name oben links 23 px, „Aktualisieren“ 14 px, damit der Name sich vom Menü abhebt.
 
-Die Versionsnummer öffnet das Fenster „Was ist neu?“ mit datierten Versionshinweisen. Beim
-ersten Besuch merkt sich der Browser die Version. Bei einem Wechsel steht unter den Reitern
-ein Hinweis, bis man ihn mit „Gelesen“ quittiert. Die Texte werden erst beim Öffnen geladen.
+Die Versionsnummer steht wie im Pokédex als Pille „vX.Y.Z“ rechts in der Kopfzeile, zwischen „?“
+und dem Knopf für die Ansicht (`button.ver`, 12 px, gedeckt). Sie öffnet das Fenster „Was ist neu?“
+(`#vdlg`, Kopf mit ✕ bleibt stehen, Klick daneben schließt) mit der ganzen Versionsgeschichte seit
+der ersten Veröffentlichung, neueste zuerst. Beim ersten Besuch merkt sich der Browser die Version.
+Nach einem Wechsel ist die Pille in Markenrot (`.frisch`), und unter den Reitern steht „Neu in
+Version …“ mit den Punkten dieser Version, „Alle Versionen“ und „Verstanden“. „Verstanden“
+quittiert beides. Die Punkte kommen erst bei Bedarf (`/api/neuigkeiten?version=…`). In die
+Geschichte gehören nur Änderungen aus Nutzersicht, nichts Sicherheitsrelevantes und nichts aus
+dem eigenen Konto.
 
 Hinweise über den Ansichten (`.banner`, `banners()`), in dieser Reihenfolge: fehlender
 Wishlist-Link oder noch kein Abgleich, „**Notbetrieb:**“ (ab 0.84, `S.state.fallback`: DekuDeals
@@ -716,7 +722,7 @@ warum eine Stelle anders bleibt. Funktionen in `app/static/js/*.js`.
 | Sortierbare Tabellen | `sth()` und `sortRows()`; neue Spalten bekommen beides, die README nennt die Tabellen unter „Sortieren“ |
 | Zahlenzeilen in Klappzeilen | „Geprüft: …“ (`langSection`), Käufe (`eshopBox`), Sammlung (`collGame`): Zahl fett, violett, was dich braucht, grün, was erledigt ist |
 | Ansichten und Reiter | `TABS`, `render()`, `viewSeg()`, `collSeg()` (Sammlung DLC | Spiele), `go()`/`goKorb()`; der Handy-Test `tests/ui_selbsttest.html` zählt jede Ansicht einzeln auf |
-| Versionsnummer und Hinweise | `renderVersion`, `showVersions`, `#versionNote` und `#versionDialog` in `index.html`; Texte in `app/sources.py`, Bedienung in der README |
+| Versionsnummer und Hinweise | `renderVersion`, `showVersions`, `versionSeen` in `grund.js`, `#ver`, `#neu` und `#vdlg` in `index.html`; Texte in `app/sources.py`, Bedienung in der README |
 | Felder vom Server | Vertrag `UiContractTest.CONTRACT` in `tests/test_all.py` |
 
 Dazu immer: README (Abschnitt „Nachschlagen“ zum Reiter), diese Datei und bei Abrufen `docs/abrufe.md`.

@@ -63,6 +63,8 @@ document.addEventListener("click", async e => {
   try{
     if(a === "tab"){ go(d.tab); }
     else if(a === "legend"){ openLegend(); }
+    else if(a === "neu"){ await showVersions(); }
+    else if(a === "neuok"){ versionSeen(); }
     // Alle Spiele eines Kastens auf einmal auf- oder zuklappen; das toggle-Ereignis merkt sie wie von Hand (0.91)
     else if(a === "foldall"){ const box = d.scope ? document.querySelector(d.scope) : el.closest("details.box") || el.closest(".box"); if(box) box.querySelectorAll("details.cgd, details.npf").forEach(x => { x.open = !!d.v; }); }
     else if(a === "thm"){ themeMenu($("thmMenu").hidden); }
