@@ -422,6 +422,10 @@ Kopfzeile sitzt an der gemessenen Höhe der ersten (`--grp`), ohne Spalt.
 
 Name oben links 23 px, „Aktualisieren“ 14 px, damit der Name sich vom Menü abhebt.
 
+Die Versionsnummer öffnet das Fenster „Was ist neu?“ mit datierten Versionshinweisen. Beim
+ersten Besuch merkt sich der Browser die Version. Bei einem Wechsel steht unter den Reitern
+ein Hinweis, bis man ihn mit „Gelesen“ quittiert. Die Texte werden erst beim Öffnen geladen.
+
 Hinweise über den Ansichten (`.banner`, `banners()`), in dieser Reihenfolge: fehlender
 Wishlist-Link oder noch kein Abgleich, „**Notbetrieb:**“ (ab 0.84, `S.state.fallback`: DekuDeals
 gesperrt bis Datum und Uhrzeit, nicht lesbar mit Fehler oder Wishlist länger als drei Tage nicht
@@ -712,6 +716,7 @@ warum eine Stelle anders bleibt. Funktionen in `app/static/js/*.js`.
 | Sortierbare Tabellen | `sth()` und `sortRows()`; neue Spalten bekommen beides, die README nennt die Tabellen unter „Sortieren“ |
 | Zahlenzeilen in Klappzeilen | „Geprüft: …“ (`langSection`), Käufe (`eshopBox`), Sammlung (`collGame`): Zahl fett, violett, was dich braucht, grün, was erledigt ist |
 | Ansichten und Reiter | `TABS`, `render()`, `viewSeg()`, `collSeg()` (Sammlung DLC | Spiele), `go()`/`goKorb()`; der Handy-Test `tests/ui_selbsttest.html` zählt jede Ansicht einzeln auf |
+| Versionsnummer und Hinweise | `renderVersion`, `showVersions`, `#versionNote` und `#versionDialog` in `index.html`; Texte in `app/sources.py`, Bedienung in der README |
 | Felder vom Server | Vertrag `UiContractTest.CONTRACT` in `tests/test_all.py` |
 
 Dazu immer: README (Abschnitt „Nachschlagen“ zum Reiter), diese Datei und bei Abrufen `docs/abrufe.md`.

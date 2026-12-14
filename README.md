@@ -4,6 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
+**Neu in 1.7.34:** Die Versionsnummer im Kopf öffnet **Was ist neu?**. Nach einem Update
+erscheint ein Hinweis. **Gelesen** blendet ihn in diesem Browser aus.
+
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 
 <details>

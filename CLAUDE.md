@@ -47,9 +47,13 @@ Testklassen stehen unter `tests.test_all`.
 | Guthabenkarten, Länder und Mitgliedschaft | `app/cards.py`, `app/countries.py`, `app/membership.py` | `CardsTest`, `MembershipTest` |
 | Abgleich, Abrufregeln und Quelldaten | `app/sync.py`, `app/sources.py`, `docs/abrufe.md` | `SyncTest`, `FetchRulesTest`, `SourcesTest` |
 | Einstellungen, gemeinsame Bedienung und Tabellenlayout | `app/static/js/einstellungen.js`, `app/static/js/grund.js`, `app/static/js/ereignisse.js`, `app/static/style.css` | `UiContractTest`, `UiThemeTest`, `SafetyTest` |
+| Versionshinweise in der Kopfzeile | `app/static/js/grund.js`, Texte in `app/sources.py` | `UiContractTest`, `StabilityTest` |
 
 Beispiel für einen gezielten Lauf: `python3 -m unittest tests.test_all.PlanTest`.
 `UiContractTest.test_phone_width_without_overflow_or_errors` prüft die Oberfläche in Chromium.
+
+Bei einer neuen Version die jüngste Notiz in `sources.NEUIGKEITEN` und `sources.VERSION` gemeinsam
+pflegen. In die Versionsnotiz kommen nur veröffentlichungsfähige Änderungen aus Nutzersicht.
 
 ## Aufbau
 

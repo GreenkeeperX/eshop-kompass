@@ -5495,6 +5495,15 @@ class StabilityTest(unittest.TestCase):
         self.assertEqual(store.last_sync(), "2026-11-02T06:00:00+00:00")
         store.save_data({k: v for k, v in data.items() if k != "_eshop"})
 
+    def test_versionshinweise(self):
+        srv = self._server()
+        with mock.patch.object(store, "_load", side_effect=AssertionError("Versionshinweise lesen keine Datendatei")):
+            status, body = self._req(srv, "GET", "/api/neuigkeiten")
+        self.assertEqual(status, 200)
+        notes = json.loads(body)
+        self.assertEqual(notes, json.loads(json.dumps(sources.NEUIGKEITEN)))
+        self.assertEqual(notes[0][0], sources.VERSION)
+
     def test_healthz(self):
         import threading
         from app import server

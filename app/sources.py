@@ -17,7 +17,18 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.33"
+VERSION = "1.7.34"
+
+# Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
+NEUIGKEITEN = [
+    ("1.7.34", "14.12.2026", [
+        "Ein Klick auf die Versionsnummer in der Kopfzeile öffnet „Was ist neu?“.",
+        "Nach einem Update erscheint unter der Kopfleiste ein Hinweis. Mit „Gelesen“ blendest du ihn in diesem Browser aus.",
+    ]),
+    ("1.7.33", "13.12.2026", [
+        "Beim Scrollen bleiben die Spaltenüberschriften unter der Kopfleiste oder oben im eigenen Scrollbereich der Tabelle sichtbar.",
+    ]),
+]
 
 # Das Tool gibt sich immer als es selbst zu erkennen. Antwortet eine Quelle mit
 # einer Sperre (403, 429) oder einer Prüfseite, hört es auf, statt sich zu tarnen.
