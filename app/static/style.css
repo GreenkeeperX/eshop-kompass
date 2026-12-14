@@ -36,11 +36,22 @@ header.top #syncBtn{font-size:14px;padding:5px 12px}
 header.top h1 a.home{color:inherit;text-decoration:none}
 header.top h1 .brand{color:var(--brand)}
 header.top .meta{color:var(--muted);font-size:13px;flex:1;min-width:200px}
-.version-note:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.version-note{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px 12px;font-size:14px}
-dialog#versionDialog{width:min(560px,calc(100vw - 32px))}
-#versionDialog h3{margin:12px 0 4px;font-size:16px}
-#versionEntries ul{margin:0 0 12px;padding-inline-start:22px}
+/* Version wie im Pokédex (1.7.35): Pille neben der Ansicht, farbig solange ungesehen; Hinweis mit den Punkten der Version */
+button.ver{font-size:12px;padding:2px 8px;border-radius:999px;color:var(--muted)}
+button.ver.frisch{color:var(--brand);border-color:var(--brand);font-weight:600}
+.note.neu{background:var(--card);border:1px solid var(--brand);border-radius:8px;margin:10px 0;padding:8px 12px;font-size:14px}
+.note.neu ul{margin:6px 0 8px;padding-left:20px}
+/* Versionen: Kopf mit Schließen-Knopf bleibt oben stehen, nur der Inhalt scrollt; Klick daneben schließt */
+#vdlg{max-width:620px;width:calc(100% - 32px);max-height:min(80vh,720px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0;
+  display:none;flex-direction:column;overflow:hidden}
+#vdlg[open]{display:flex}
+#vdlg::backdrop{background:rgba(0,0,0,.4)}
+#vdlg .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px 20px;border-bottom:1px solid var(--line)}
+#vdlg .dh h2{margin:0;font-size:18px}
+#vdlg .dh .x{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px}
+#vdlg .db{overflow:auto;padding:4px 20px 16px}
+#vdlg h3{font-size:15px;margin:14px 0 4px}
+#vdlg ul{margin:0;padding-left:20px}
 button,select,input{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}

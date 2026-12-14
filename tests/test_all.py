@@ -5503,6 +5503,16 @@ class StabilityTest(unittest.TestCase):
         notes = json.loads(body)
         self.assertEqual(notes, json.loads(json.dumps(sources.NEUIGKEITEN)))
         self.assertEqual(notes[0][0], sources.VERSION)
+        # ganze Geschichte bis zur ersten Veröffentlichung, jede Version einmal, jeder Eintrag mit Punkten (1.7.35)
+        versions = [n[0] for n in sources.NEUIGKEITEN]
+        self.assertEqual(len(versions), len(set(versions)))
+        self.assertEqual(versions[-1], "0.4")
+        self.assertTrue(all(re.fullmatch(r"\d\d\.\d\d\.\d{4}", d) and p for _, d, p in sources.NEUIGKEITEN))
+        # nur der Eintrag einer Version für den Hinweis „Neu in Version …“
+        status, body = self._req(srv, "GET", "/api/neuigkeiten?version=" + sources.VERSION)
+        self.assertEqual(json.loads(body), notes[:1])
+        status, body = self._req(srv, "GET", "/api/neuigkeiten?version=0.0.0")
+        self.assertEqual((status, json.loads(body)), (200, []))
 
     def test_healthz(self):
         import threading

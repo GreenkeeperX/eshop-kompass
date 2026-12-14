@@ -17,16 +17,727 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.34"
+VERSION = "1.7.35"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.35", "15.12.2026", [
+        "Die Versionsnummer steht als kleine Pille rechts in der Kopfzeile neben dem Knopf für die Ansicht. Nach einem Update ist sie farbig, bis du den Hinweis quittierst.",
+        "Der Hinweis „Neu in Version …“ nennt gleich die Punkte der neuen Version, mit „Alle Versionen“ und „Verstanden“.",
+        "„Was ist neu?“ zeigt die komplette Versionsgeschichte seit der ersten Veröffentlichung, nicht nur die letzten Versionen.",
+    ]),
     ("1.7.34", "14.12.2026", [
         "Ein Klick auf die Versionsnummer in der Kopfzeile öffnet „Was ist neu?“.",
         "Nach einem Update erscheint unter der Kopfleiste ein Hinweis. Mit „Gelesen“ blendest du ihn in diesem Browser aus.",
     ]),
     ("1.7.33", "13.12.2026", [
         "Beim Scrollen bleiben die Spaltenüberschriften unter der Kopfleiste oder oben im eigenen Scrollbereich der Tabelle sichtbar.",
+    ]),
+    ("1.7.31", "18.11.2026", [
+        "„Kartenpreise prüfen“ nur noch, wenn eine Karte von Hand eingetragene Werte nutzt.",
+    ]),
+    ("1.7.30", "13.11.2026", [
+        "„Zu erledigen“ in Jetzt klappbar, zugeklappt mit Zahl der Einträge.",
+    ]),
+    ("1.7.29", "02.11.2026", [
+        "Sortierte Spalte mit Richtung in der Sortieren-Auswahl.",
+    ]),
+    ("1.7.28", "02.11.2026", [
+        "Zeile bleibt beim Aufklappen stehen, Hover im Darkmode dunkler.",
+    ]),
+    ("1.7.27", "02.11.2026", [
+        "Tooltips mit Bestpreis, Zeile unter der Maus, Mein Stand ohne Zucken.",
+    ]),
+    ("1.7.26", "02.11.2026", [
+        "Mein Stand als Grafik, Preisverlauf mit ✕, überm Bestpreis, gutem Preis und Links.",
+    ]),
+    ("1.7.25", "02.11.2026", [
+        "Zeichen von Mein Stand so kräftig wie Favorit und ignorieren.",
+    ]),
+    ("1.7.24", "02.11.2026", [
+        "Mein Stand „ignorieren“, Backlog pink, Stern fett.",
+    ]),
+    ("1.7.23", "02.11.2026", [
+        "Hinweis „günstiger anderswo“ unter „sonst“ nur, wenn das Land auch den Preis hier unterbietet.",
+    ]),
+    ("1.7.22", "02.11.2026", [
+        "Kartenpreise schonender: Pause 6 s, Ruhe nach Sperre je Shop, Seiten je Abgleich aus der letzten Sperre gelernt, von Hand nur Karten älter als 6 Stunden.",
+    ]),
+    ("1.7.21", "02.11.2026", [
+        "„sonst“ auch in Deutschland, sobald ein Titel dort einen Vergleich hat.",
+    ]),
+    ("1.7.20", "02.11.2026", [
+        "Teile einer Edition aus dem Namen erschließen („Spiel: X Edition“ enthält den DLC „X Upgrade Pack“).",
+    ]),
+    ("1.7.19", "02.11.2026", [
+        "„sonst“ nennt ein günstigeres Land außerhalb des Plans, Preisverlauf „alle an · alle aus“, Sprachen Japan kurz mit Einzelheiten im Tooltip, Selbstprüfung misst den Anteil kaufbarer Titel.",
+    ]),
+    ("1.7.18", "27.10.2026", [
+        "Link #spiele?o=<slug> öffnet ein Spiel aufgeklappt.",
+    ]),
+    ("1.7.17", "27.10.2026", [
+        "/api/sammlung gibt die Zeile der Ansicht „Spiele“ mit (kv).",
+    ]),
+    ("1.7.16", "27.10.2026", [
+        "Sammlung für andere Tools im eigenen Netz lesbar (/api/sammlung).",
+    ]),
+    ("1.7.15", "27.10.2026", [
+        "Dunkle Ansicht: Grundschrift gedeckter, hell nur Name, aktiver Reiter, Überschriften und große Summen.",
+    ]),
+    ("1.7.14", "27.10.2026", [
+        "Spiele: alle aufklappen · alle zuklappen.",
+    ]),
+    ("1.7.13", "27.10.2026", [
+        "Hinweis zum IGDB-Schlüssel verlinkt dev.twitch.tv.",
+    ]),
+    ("1.7.12", "27.10.2026", [
+        "Kurzbeschreibung gedeckter und markierbar ohne Umklappen.",
+    ]),
+    ("1.7.11", "27.10.2026", [
+        "Kurzbeschreibung je Spiel von Nintendo Europa (deutsch, sonst englisch) unter Mein Stand.",
+        "Angaben der Switch-2-Edition nur noch klein unten mit Tooltip.",
+    ]),
+    ("1.7.10", "27.10.2026", [
+        "Protokollzeile „Switch-2-Editionen“: Spiele mit Upgrade-Paket nach eigener Seite, einer Seite für beide Fassungen, ohne eigenen Eintrag und offen.",
+    ]),
+    ("1.7.9", "27.10.2026", [
+        "Wertung der Switch-2-Edition: Metacritic geht immer vor (Edition, sonst Switch-1-Seite), OpenCritic nur ohne Metacritic, das der Edition zuerst.",
+    ]),
+    ("1.7.8", "27.10.2026", [
+        "Switch-2-Edition nach erstem echten Abgleich: Umleitung auf die Suche gilt als keine Seite, Spiele mit einer Seite für beide Fassungen brauchen keinen Abruf, Wertungen nur zusammen von einer Seite.",
+    ]),
+    ("1.7.7", "27.10.2026", [
+        "Symbole hinter dem Titel in festem Kasten mittig zur Zeile (nichts springt mehr), ✓ und ★ größer, Einzelheiten im Dunkeln auf Seitengrund.",
+    ]),
+    ("1.7.6", "27.10.2026", [
+        "Spiele: Filter USK, Aufklappen rückt nach und bleibt unten, Einzelheiten zwischen Liste und Seitengrund, Mein Stand ruhiger und ohne springende Knöpfe, Symbole kräftiger und höher.",
+        "Pfeil der Kopfzeile wieder davor.",
+        "Gewählte Filterknöpfe nicht fett.",
+    ]),
+    ("1.7.5", "27.10.2026", [
+        "Wishlist-Tabelle rund viermal schneller (ein Zahlenformat je Währung), Reiter rot unterstrichen, gewählte Knöpfe gleich hell, DLC-Aktionen wieder bündig rechts, Kopfzeile der Sammlung in beiden Ansichten gleich und klappbar, Einzelheiten dunkler abgesetzt mit deutlicherem Mein Stand, USK 16/18 farbig, GameShare-Marke ohne Rand, ○ und ▷ höher.",
+    ]),
+    ("1.7.4", "27.10.2026", [
+        "Switch-2-Edition: mit Upgrade-Paket liest der Abgleich auch die Seite der Edition und nimmt Spieler, Wertung und Spielzeit von dort.",
+        "Spiele: Spielzeit vor Genre, GameShare-Marke blau, Einzelheiten abgesetzt mit farbigen Wertungen und Mein Stand unter den mittleren Spalten, farbige Symbole.",
+        "DLC-Kopf wieder farbig.",
+        "Abgleich automatisch abschaltbar.",
+    ]),
+    ("1.7.3", "27.10.2026", [
+        "Spiele: alle Genres als sanft farbige Blasen nach Verwandtschaft, Metacritic fein gestuft Rot–Gelb–Grün vor dem Genre, breitere Titelspalte, „aus: …“ kurz, Spieler sortieren nach Höchst- dann Mindestzahl, Einzelheiten wieder untereinander mit Mein Stand rechts.",
+        "DLC-Ansicht: Zahlen klappbar unter der Kopfzeile.",
+    ]),
+    ("1.7.2", "27.10.2026", [
+        "Koop genau über IGDB (mit Schlüssel, 30 Spiele je Abgleich, halbjährlich), GameShare aus Nintendos Liste als Marke und Spielweise, Liste „Widersprüche“ unter „Zustand der Quellen“ mit Klarstellungen samt Quelle (app/klarstellungen.json), Seitenkennung von Nintendo Europa.",
+    ]),
+    ("1.7.1", "27.10.2026", [
+        "Mein Stand je Spiel (Backlog, angefangen, durchgespielt, Favorit) mit Filter und Mischung „Aus dem Backlog“, Sprachen von Nintendo Europa („ohne Deutsch“ am Namen), Mitgliedschaft im Tooltip von Online.",
+    ]),
+    ("1.7.0", "27.10.2026", [
+        "Spiele als ruhige Tabelle: einzeilig, sortierbare Köpfe, Spieler unter einem Kopf, Genre-Blasen von Nintendo in fester Reihenfolge, Metacritic mit OpenCritic grau-kursiv, Pakete als ihre Spiele mit „aus“, Einzelheiten neu geordnet (USK, Story/insgesamt, DLC-Farben).",
+    ]),
+    ("1.6.2", "27.10.2026", [
+        "Sammlung zählt Spiele statt Einträge, Umschalter fest oben, „Spiele“ ohne ≈ und vollständig, Nintendo prüft Spieler je Spielweise.",
+        "Abgleichsdaten-Knopf wieder links.",
+    ]),
+    ("1.6.1", "26.10.2026", [
+        "Sammlung mit Ansicht „Spiele“: Genre, Spieler, Koop, Wertung, Spielzeit und Jahr je Spiel, ≈ je Quelle, Filter, Mischungen, Überrasch mich, Filter in der Adresse.",
+    ]),
+    ("1.6.0", "26.10.2026", [
+        "Spielinfos der Sammlung: DekuDeals beim DLC-Schritt (Genre, Spieler, Modi, Wertung, Spielzeit, Erscheinen), Nintendo-Europa-Suche bestätigt.",
+    ]),
+    ("1.5.3", "26.10.2026", [
+        "„Alle Angebote zeigen“ unter „enden bald“, nur auf Klick und bis zum Zuklappen.",
+    ]),
+    ("1.5.2", "26.10.2026", [
+        "Aktualisieren auch unter Quellen und Abgleich.",
+        "Zahl bei „enden bald“ und „Neu“ im Angebots-Blau.",
+    ]),
+    ("1.5.1", "26.10.2026", [
+        "„enden bald“ mit Titeln in Textfarbe und jedem Datum hervorgehoben.",
+        "Urteil öffnet den Preisverlauf (Wartet, Hinweise, Am nächsten dran, Wishlist).",
+    ]),
+    ("1.5.0", "26.10.2026", [
+        "Einstellungen nach dem Aufbau des VR-Navigators: Regeln und Gebühren zusammen, Quellen und Abgleich mit Klappen und Zustand der Quellen, offene Punkte als Zahl in der Sprungleiste, WISHLIST_URL nur noch Startwert.",
+    ]),
+    ("1.4.5", "26.10.2026", [
+        "Sprachseiten bestätigen titledb weiter auch für Spiele ohne fehlende DLC, aber nachrangig und im Protokoll getrennt genannt.",
+    ]),
+    ("1.4.4", "26.10.2026", [
+        "Abgleich fragt Japan- und Amerika-Seiten nur für Spiele, deren DLC noch fehlen (wie „Sprachen prüfen“).",
+    ]),
+    ("1.4.3", "26.10.2026", [
+        "IGDB-Schlüssel in den Einstellungen eintragen.",
+    ]),
+    ("1.4.2", "26.10.2026", [
+        "Verbindungstest fragt Spielinfos auch bei DekuDeals, GameShare-Liste, Wikidata und IGDB (optionaler Schlüssel) ab.",
+    ]),
+    ("1.4.1", "26.10.2026", [
+        "Verbindungstest prüft Spielinfos der Sammlung (Europa-Suche, Shopseite).",
+    ]),
+    ("1.4.0", "26.10.2026", [
+        "„Wartet“ statt „Nicht im Plan“, „Gekauft“ als Raster.",
+    ]),
+    ("1.3.1", "26.10.2026", [
+        "Hinweiszeilen selbst klappbar im Raster, Verweise ohne Unterstreichung, DLC-Preis zu DekuDeals.",
+    ]),
+    ("1.3.0", "26.10.2026", [
+        "Korb in Jetzt übernehmen, Was wäre wenn, Hinweise auf endende und neue Angebote, Suche in Auswahlfeldern.",
+    ]),
+    ("1.2.0", "26.10.2026", [
+        "Titel zieht beim Dazunehmen aus einem anderen Schritt um, DLC zweizeilig in Tabelle und Korb, Tooltip am Abstand zum Bestpreis, Bestpreisspalte bleibt stehen.",
+    ]),
+    ("1.1.15", "20.10.2026", [
+        "Eingerückte DLC der Wishlist in normaler Schrift.",
+    ]),
+    ("1.1.14", "20.10.2026", [
+        "Alle DLC-Gruppen der Wishlist auf einmal auf- oder zuklappen.",
+    ]),
+    ("1.1.13", "20.10.2026", [
+        "DLC-Zeile der Wishlist-Gruppen unter dem Spiel, Zahlen farbig.",
+    ]),
+    ("1.1.12", "20.10.2026", [
+        "DLC-Gruppen der Wishlist klappbar.",
+    ]),
+    ("1.1.11", "20.10.2026", [
+        "Titelspalte der Wishlist-Liste vertikal mittig.",
+    ]),
+    ("1.1.10", "20.10.2026", [
+        "DLC in der flachen Wishlist-Liste zweizeilig wie in den Karten.",
+    ]),
+    ("1.1.9", "20.10.2026", [
+        "DLC in Käufen und Wishlist zuverlässiger erkannt.",
+    ]),
+    ("1.1.8", "20.10.2026", [
+        "Wishlist „ohne DLC“, DLC in den Käufen wie in den Karten.",
+    ]),
+    ("1.1.7", "20.10.2026", [
+        "Sammlung, Aktionen bündig unter „alle DLC ignorieren“.",
+    ]),
+    ("1.1.6", "20.10.2026", [
+        "Tooltip an der Kopfzeile von Genau/Fast Null.",
+    ]),
+    ("1.1.5", "20.10.2026", [
+        "DLC-Namen kürzen auch bei verschiedenen Apostrophen.",
+    ]),
+    ("1.1.4", "20.10.2026", [
+        "DLC in Schritt und Länderkarte zweizeilig.",
+    ]),
+    ("1.1.3", "20.10.2026", [
+        "„ohne Verlauf“ unter „am Bestpreis“ im Plan.",
+    ]),
+    ("1.1.2", "20.10.2026", [
+        "Fast Null nennt beide Reste in einer Einheit.",
+    ]),
+    ("1.1.1", "20.10.2026", [
+        "Null-Zeilen klappbar, Urteil-Spalte schmaler.",
+    ]),
+    ("1.1.0", "20.10.2026", [
+        "Auf Null kommen.",
+    ]),
+    ("1.0.5", "20.10.2026", [
+        "Tiefstpreis nur aus Beträgen mit Währung.",
+    ]),
+    ("1.0.4", "20.10.2026", [
+        "Andere Länder klappt unter seiner Zeile auf.",
+    ]),
+    ("1.0.3", "20.10.2026", [
+        "Plan zurücksetzen, andere Länder schneller.",
+    ]),
+    ("1.0.2", "20.10.2026", [
+        "Sammlung, Zahlen ohne Offenes grün.",
+    ]),
+    ("1.0.1", "20.10.2026", [
+        "Sammlung, Urteil führt zu den Einzelheiten.",
+    ]),
+    ("1.0.0", "20.10.2026", [
+        "Geprüft, robust, vollständig beschrieben.",
+    ]),
+    ("0.99.7", "20.10.2026", [
+        "Kleinkram der Oberfläche.",
+    ]),
+    ("0.99.6", "20.10.2026", [
+        "Sammlung nach der Checkliste.",
+    ]),
+    ("0.99.4", "20.10.2026", [
+        "Oberfläche einheitlich nach der Checkliste.",
+    ]),
+    ("0.99.3", "20.10.2026", [
+        "Preise je Zeile im Schritt.",
+    ]),
+    ("0.99.2", "20.10.2026", [
+        "Daten und Abgleich robuster.",
+    ]),
+    ("0.99.0", "20.10.2026", [
+        "Schnellerer Seitenaufbau.",
+    ]),
+    ("0.98.1", "20.10.2026", [
+        "„Passt dazu“ wieder immer, ohne Doppel aus dem Rest.",
+    ]),
+    ("0.98.0", "20.10.2026", [
+        "Kleinkram nie von selbst, „Nicht im Plan“ klappbar mit Links.",
+    ]),
+    ("0.97.0", "20.10.2026", [
+        "„Nicht im Plan“ wie die Tabellen des Plans.",
+    ]),
+    ("0.96.0", "20.10.2026", [
+        "Karten ohne Lücken, „Nicht im Plan“ neu, schneller.",
+    ]),
+    ("0.95.1", "20.10.2026", [
+        "Herausgenommenes nicht gleich wieder vorschlagen.",
+    ]),
+    ("0.95.0", "20.10.2026", [
+        "Nichts still im Hintergrund.",
+    ]),
+    ("0.94.0", "20.10.2026", [
+        "Eine Karte überall.",
+    ]),
+    ("0.93.1", "20.10.2026", [
+        "Preisverlauf rechnet mit dem Zeitpunkt des Abrufs.",
+    ]),
+    ("0.93.0", "20.10.2026", [
+        "Wartender Kleinkram je Land mit Summe, Vorschlag bei voller Karte.",
+    ]),
+    ("0.92.0", "19.10.2026", [
+        "Kleinkram unter 2 € füllt nur den Rest und ist nur bis 2 % über dem Bestpreis „kaufen“.",
+    ]),
+    ("0.91.0", "19.10.2026", [
+        "Doppelpunkte an Konto und Guthaben, alle auf- und zuklappen in der Sammlung, Legende geprüft.",
+    ]),
+    ("0.90.0", "19.10.2026", [
+        "Sammlung verlinkt DLC-Namen und Preise zu DekuDeals, Mitgliedschaftslink am Namen, Doppelpunkte.",
+    ]),
+    ("0.89.0", "19.10.2026", [
+        "Tastatur und Bildschirmleser.",
+    ]),
+    ("0.88.0", "19.10.2026", [
+        "Ablaufdatum der Mitgliedschaft nach einem vermerkten Kauf vorschlagen.",
+    ]),
+    ("0.87.0", "19.10.2026", [
+        "Tiefstpreis für 1 Monat und Familie mit Erweiterungspaket aus eigener Aufzeichnung.",
+    ]),
+    ("0.85.0", "19.10.2026", [
+        "Korb am Handy ein Land nach dem anderen, Rechnung zum Aufklappen.",
+    ]),
+    ("0.84.0", "19.10.2026", [
+        "Notbetrieb wird angezeigt.",
+    ]),
+    ("0.83.0", "19.10.2026", [
+        "Kaufplan prüft Schritte als Paket.",
+    ]),
+    ("0.82.5", "19.10.2026", [
+        "Land und Preis in der Erinnerung an die Mitgliedschaft springen zum Kasten, Knopf wieder „ansehen“.",
+    ]),
+    ("0.82.4", "19.10.2026", [
+        "Erinnerung an die Mitgliedschaft springt sichtbar zum Kasten.",
+    ]),
+    ("0.82.3", "19.10.2026", [
+        "DekuDeals-Links ohne Land behalten die dort eingestellte Länderansicht.",
+    ]),
+    ("0.82.2", "19.10.2026", [
+        "Gekaufte Pässe bleiben zugeordnet, nachdem sie aus den fehlenden DLC fallen.",
+    ]),
+    ("0.82.1", "19.10.2026", [
+        "Rabatt und Aufpreis in grünen Zellen nicht fett, im dunklen Thema ohne Grund.",
+    ]),
+    ("0.81.3", "19.10.2026", [
+        "Gekaufte DLC bleiben zugeordnet, Klappzeile „Nicht in der Sammlung“.",
+    ]),
+    ("0.81.2", "19.10.2026", [
+        "titledb-Angaben ohne Punktlinie, Käufe nach Dringlichkeit sortiert.",
+    ]),
+    ("0.81.1", "19.10.2026", [
+        "Aufpreis rot und Rabatt blau auch auf dunkelgrünen Zellen.",
+    ]),
+    ("0.81.0", "19.10.2026", [
+        "Preiszelle zweizeilig auch in der Tabelle, Käufe besser erkannt.",
+    ]),
+    ("0.80.0", "19.10.2026", [
+        "Abgleich von Hand übergeht Ruhezeiten.",
+    ]),
+    ("0.79.0", "19.10.2026", [
+        "Pässe, Switch 2 Editionen und Käufe „A + B“ erkennen.",
+    ]),
+    ("0.78.0", "19.10.2026", [
+        "Einstellungen einheitlich, Käufe ruhiger.",
+    ]),
+    ("0.77.1", "19.10.2026", [
+        "„Passt dazu“ nur nah am Bestpreis.",
+    ]),
+    ("0.77.0", "19.10.2026", [
+        "Startseite schneller, Käufe aufgeräumt, Japan-Namen ohne Wochensperre.",
+    ]),
+    ("0.76.0", "19.10.2026", [
+        "Käufe aufgeräumt, Suche ohne Akzente, DLC-Gruppen.",
+    ]),
+    ("0.75.0", "19.10.2026", [
+        "Titel im Kaufplan am Handy als kleine Karten.",
+    ]),
+    ("0.74.0", "19.10.2026", [
+        "Andere Länder am Schritt, Länderkarten ohne eigenen Reiter.",
+    ]),
+    ("0.73.0", "19.10.2026", [
+        "Korb als Ansicht der Wishlist.",
+    ]),
+    ("0.72.0", "19.10.2026", [
+        "Reiter Wishlist mit DLC beim Spiel, fehlende DLC dazunehmen.",
+    ]),
+    ("0.71.0", "19.10.2026", [
+        "Käufe in den Einstellungen, selbst eingeordnet, englische Namen über titledb.",
+    ]),
+    ("0.70.0", "19.10.2026", [
+        "Korb zweizeilig, Rest füllen mit Paaren, Favicon.",
+    ]),
+    ("0.69.0", "19.10.2026", [
+        "Mitgliedschaft in Korb und Plan, Käufe als Frage, JP-Lesezeichen mit titledb-Titeln.",
+    ]),
+    ("0.68.1", "14.10.2026", [
+        "Käufe lesen: ganzen Verlauf auf Wunsch neu lesen.",
+    ]),
+    ("0.68.0", "14.10.2026", [
+        "Rückmeldungen zu Mitgliedschaft, Jetzt, Korb und Käufen.",
+    ]),
+    ("0.66.0", "14.10.2026", [
+        "Anleitung in der README, titledb nur bei neuer Datei.",
+    ]),
+    ("0.65.0", "14.10.2026", [
+        "Oberfläche klar.",
+    ]),
+    ("0.64.0", "14.10.2026", [
+        "Abrufe robust, nichts still löschen.",
+    ]),
+    ("0.63.0", "14.10.2026", [
+        "Rechnung dicht.",
+    ]),
+    ("0.62.1", "14.10.2026", [
+        "Amazon-Preise in Landeswährung, Plausibilität, Suchfeld mit ×.",
+    ]),
+    ("0.62.0", "14.10.2026", [
+        "Eigene Angebote für Titel, etwa Codes bei Amazon Japan.",
+    ]),
+    ("0.61.0", "14.10.2026", [
+        "DLC-Fassung per Programm-ID, Amazon-Preise lesen, Korb wie Titel-Tabelle.",
+    ]),
+    ("0.60.0", "14.10.2026", [
+        "DLC-Region überall markiert, Korb neu gedacht, Mitgliedschaft von Hand.",
+    ]),
+    ("0.59.0", "14.10.2026", [
+        "Korb als eigener Reiter, Ansichtsschalter überall rechts.",
+    ]),
+    ("0.58.0", "14.10.2026", [
+        "Mitgliedschaft von Nintendos Seite, JP-Lesezeichen ohne Zwischenablage.",
+    ]),
+    ("0.57.1", "13.10.2026", [
+        "Einstellungen als Karten, Mitgliedschaft sortierbar und als Füllhinweis.",
+    ]),
+    ("0.57.0", "13.10.2026", [
+        "Online-Mitgliedschaft in vier Varianten.",
+    ]),
+    ("0.56.3", "13.10.2026", [
+        "Titel-Tabelle fensterhoch, Leiste langsamer, Länder einklappbar.",
+    ]),
+    ("0.56.2", "13.10.2026", [
+        "Kopfleiste ruhiger, Titel-Tabelle ohne Spalt, Mitgliedschaft aufgeräumt.",
+    ]),
+    ("0.56.1", "13.10.2026", [
+        "Mitgliedschaft mit Links und Farben, Sperre gilt für alle DekuDeals-Schritte.",
+    ]),
+    ("0.56.0", "13.10.2026", [
+        "Online-Mitgliedschaft im Reiter Jetzt.",
+    ]),
+    ("0.55.1", "13.10.2026", [
+        "Feinschliff nach Rückmeldungen zu 0.55.",
+    ]),
+    ("0.55.0", "13.10.2026", [
+        "Hell, dunkel, System als Umschalter, Lesezeichen leichter anlegen.",
+    ]),
+    ("0.54.1", "13.10.2026", [
+        "Jede DekuDeals-Seite einmal je Abgleich, Obergrenzen, Aufräumen nach 180 Tagen.",
+    ]),
+    ("0.54.0", "13.10.2026", [
+        "Übersicht der Abrufe, eine Protokollzeile je Schritt, sparsamere Abrufe.",
+    ]),
+    ("0.53.6", "13.10.2026", [
+        "Farben nach Rückmeldung, Kopierknöpfe, Mitgliedschaftspreise über eShop-IDs.",
+    ]),
+    ("0.53.5", "13.10.2026", [
+        "Marke in Nintendo-Rot, Länderliste am Bestpreis, Kartenfarben, Mitgliedschafts-Probe.",
+    ]),
+    ("0.53.4", "13.10.2026", [
+        "Ersparnis gegen den nächstbesten Preis, Sprachzeile klarer.",
+    ]),
+    ("0.53.3", "13.10.2026", [
+        "Feinschliff nach Rückmeldungen zu 0.53, Güte für fehlende DLC, Verbindungstest repariert.",
+    ]),
+    ("0.53.2", "13.10.2026", [
+        "Verbindungstest prüft Preisquellen der Online-Mitgliedschaft.",
+    ]),
+    ("0.53.1", "13.10.2026", [
+        "Sammlung übersichtlicher.",
+    ]),
+    ("0.53.0", "13.10.2026", [
+        "Faktor für Guthabenkarten, Europa-Sprachen fehlender DLC, Farben der Titeltabelle.",
+    ]),
+    ("0.52.1", "13.10.2026", [
+        "Guthabenpreise in fester Reihenfolge, Aufschlag je Land entfällt.",
+    ]),
+    ("0.52.0", "13.10.2026", [
+        "Zu erledigen: kostenlose DLC, Pass statt Teile, Erinnerung an Käufe lesen.",
+    ]),
+    ("0.51.0", "13.10.2026", [
+        "Sprachspalte kompakt, ID-Zeile im Protokoll klarer.",
+    ]),
+    ("0.50.1", "13.10.2026", [
+        "Pakete Teil 2: Pässe gruppiert, „stimmt nicht“, nicht mehr erhältliche DLC.",
+    ]),
+    ("0.50.0", "13.10.2026", [
+        "Pakete und Verbindungen, Besitz über Pakete abgeleitet.",
+    ]),
+    ("0.49.3", "13.10.2026", [
+        "Käufe ohne Land im Schlüssel, keine Doppelten nach Länderwechsel.",
+    ]),
+    ("0.49.2", "13.10.2026", [
+        "Käufe lesen mit einer Seite Überlappung.",
+    ]),
+    ("0.49.1", "13.10.2026", [
+        "Käufe lesen nur bis zum letzten lückenlosen Stand.",
+    ]),
+    ("0.49.0", "13.10.2026", [
+        "Käufe aus dem eShop-Kaufverlauf zählen als Besitz.",
+    ]),
+    ("0.48.2", "13.10.2026", [
+        "DLC, die ein Hauptspiel aus der Region brauchen, in der Tabelle markiert.",
+    ]),
+    ("0.48.1", "13.10.2026", [
+        "Stand der ID-Suche nach titledb im Protokoll.",
+    ]),
+    ("0.48", "13.10.2026", [
+        "Planpreise in Titelliste und Länderkarten, seltener suchen.",
+    ]),
+    ("0.47.2", "13.10.2026", [
+        "Europa-Sprachen ohne Angabe nur noch monatlich.",
+    ]),
+    ("0.47.1", "13.10.2026", [
+        "Rabatt blau, über Bestpreis rot, klareres Protokoll.",
+    ]),
+    ("0.47", "13.10.2026", [
+        "DLC ohne ID wöchentlich über titledb, DekuDeals seltener.",
+    ]),
+    ("0.46.1", "13.10.2026", [
+        "Preisabruf nach Netzfehler neu, nur gültige Nintendo-IDs.",
+    ]),
+    ("0.46", "13.10.2026", [
+        "Japan- und Amerika-IDs fehlender DLC über titledb.",
+    ]),
+    ("0.45.4", "13.10.2026", [
+        "Felder unter Regeln eingeklappt.",
+    ]),
+    ("0.45.3", "13.10.2026", [
+        "Aufgeklappte Listen unter Sprachen prüfen bleiben beim Sortieren offen.",
+    ]),
+    ("0.45.2", "13.10.2026", [
+        "Sprachwörter mit Zusatz im Tooltip übersetzen.",
+    ]),
+    ("0.45.1", "13.10.2026", [
+        "Gelesene Sprachen im Tooltip auf Deutsch.",
+    ]),
+    ("0.44.6", "13.10.2026", [
+        "Abgleichsdaten mit Protokoll herunterladen.",
+    ]),
+    ("0.44.5", "13.10.2026", [
+        "Abweichende Programm-ID ohne Kandidaten macht die Japan-ID nicht mehr fraglich.",
+    ]),
+    ("0.44.4", "13.10.2026", [
+        "Stand der ID-Suche fehlender DLC im Protokoll.",
+    ]),
+    ("0.44.3", "13.10.2026", [
+        "Pakete in Amerika über bundles statt titles.",
+    ]),
+    ("0.44.2", "13.10.2026", [
+        "Nicht Kaufbares wieder in der Sprachliste, unten einsortiert.",
+    ]),
+    ("0.44.1", "13.10.2026", [
+        "titledb lädt neue IDs gleich, nicht Kaufbares nicht mehr in der Sprachliste.",
+    ]),
+    ("0.44", "13.10.2026", [
+        "titledb für neue IDs am nächsten Tag, nicht kaufbare offene Einträge zugeklappt.",
+    ]),
+    ("0.43", "13.10.2026", [
+        "Abweichende Japan-ID: titledb-Kandidat oder „ID fraglich“.",
+    ]),
+    ("0.42", "12.10.2026", [
+        "Japan-IDs mit titledb abgleichen.",
+    ]),
+    ("0.41", "12.10.2026", [
+        "Falsche IDs erkennen und einmal neu suchen.",
+    ]),
+    ("0.40", "12.10.2026", [
+        "Sprachen fehlender DLC über die Seite des Spiels.",
+    ]),
+    ("0.39.2", "12.10.2026", [
+        "Lesezeichen heißt wieder „JP-Sprachen lesen“.",
+    ]),
+    ("0.39.1", "12.10.2026", [
+        "Browser-Helfer mit Kopieren-Knopf, DLC über die Seite des Spiels.",
+    ]),
+    ("0.39", "12.10.2026", [
+        "Japan-Sprachen aus titledb und per Browser-Helfer.",
+    ]),
+    ("0.38.1", "12.10.2026", [
+        "Japan-Sprache monatlich abfragen, nintendo.co.jp-Probe entfernt.",
+    ]),
+    ("0.38", "12.10.2026", [
+        "Reste aus der Durchsicht von 0.35, Verbindungstest liest robots.txt richtig.",
+    ]),
+    ("0.37", "12.10.2026", [
+        "Sortieren per Klick auf Spaltenköpfe, Länderspalten nach Bestpreisen.",
+    ]),
+    ("0.36", "12.10.2026", [
+        "Sammlung raus aus dem Kaufplan, Rest blockiert nicht mehr, Japan-Sprachen neu.",
+    ]),
+    ("0.35.2", "12.10.2026", [
+        "Titel nennt gekaufte und aussortierte Switch-2-Wege als Grund.",
+    ]),
+    ("0.35.1", "12.10.2026", [
+        "Sprachabruf schonend und robust gegen Sperren.",
+    ]),
+    ("0.35", "12.10.2026", [
+        "Sprache einmal je Titel und Region, dauerhaft und mit Aufräumen.",
+    ]),
+    ("0.34", "12.10.2026", [
+        "Probe für Sprachangaben von nintendo.co.jp im Verbindungstest.",
+    ]),
+    ("0.33", "12.10.2026", [
+        "Preise fehlender DLC der Sammlung.",
+    ]),
+    ("0.32", "12.10.2026", [
+        "DLC in der Sammlung abhaken oder ignorieren.",
+    ]),
+    ("0.31", "12.10.2026", [
+        "Angebotsrhythmus in den Einzelheiten, Titel als Link zur Startseite.",
+    ]),
+    ("0.30", "12.10.2026", [
+        "Füllartikel für den Rest im Kaufplan.",
+    ]),
+    ("0.29", "12.10.2026", [
+        "Abgleich einige Minuten nach jedem Start.",
+    ]),
+    ("0.28", "12.10.2026", [
+        "Reiter Sammlung mit allen Spielen.",
+        "Sprachliste in Gruppen.",
+    ]),
+    ("0.27", "12.10.2026", [
+        "€-Zeichen an Eurobeträgen, Grund bei kein Urteil, Sprachliste klarer.",
+        "Abo-Inhalte von Nintendo Switch Online zählen nicht als fehlende DLC.",
+    ]),
+    ("0.26", "12.10.2026", [
+        "Sicherung mit eigener Preisaufzeichnung.",
+    ]),
+    ("0.25", "12.10.2026", [
+        "Kartenpreise der Länder im Kaufplan zuerst lesen.",
+    ]),
+    ("0.24", "12.10.2026", [
+        "Kaufplan kauft nur einen Weg zur Switch 2.",
+    ]),
+    ("0.23", "12.10.2026", [
+        "Komplett-Editionen gegen Einzelkauf.",
+    ]),
+    ("0.22", "12.10.2026", [
+        "Switch-2-Edition oder Upgrade-Paket.",
+    ]),
+    ("0.21", "12.10.2026", [
+        "Sammlung mit Zusatzinhalten.",
+    ]),
+    ("0.20", "12.10.2026", [
+        "Rückkehr nach Deutschland mit Schwelle, gg.deals ausgebaut, Kleinigkeiten.",
+    ]),
+    ("0.19.1", "12.10.2026", [
+        "Länderkarten zeigen dauerhaft günstige Normalpreise wie der Kaufplan.",
+    ]),
+    ("0.19", "12.10.2026", [
+        "Urteil misst den günstigsten Preis jetzt, blockierender Rest verhindert Wechsel im Plan.",
+    ]),
+    ("0.18", "12.10.2026", [
+        "Einstellungen nach Häufigkeit geordnet.",
+    ]),
+    ("0.17", "12.10.2026", [
+        "Neue Oberfläche: Reiter Jetzt, Titel, Länder.",
+        "Feste Farben, Preis und Wechsel getrennt.",
+    ]),
+    ("0.16", "12.10.2026", [
+        "Logikbasis: Bestpreis aus 24 Monaten Verlauf, ein Urteil für alle Länder, Wechselgewinn gegen die Alternative, Rest vor einem Wechsel.",
+    ]),
+    ("0.15.2", "12.10.2026", [
+        "Tiefstpreise bei Spielen für Switch und Switch 2 richtig lesen.",
+    ]),
+    ("0.15.1", "12.10.2026", [
+        "Vorhandenes Guthaben zählt im Paket zum Kurs.",
+    ]),
+    ("0.15", "12.10.2026", [
+        "Guthaben passend zum Einkauf, Sprachliste mit Nintendo-Angaben, Preisvergleich kompakter.",
+    ]),
+    ("0.14.1", "12.10.2026", [
+        "Legende im Preisvergleich, Landestief je Zelle, bündige Zielspalte.",
+    ]),
+    ("0.14", "12.10.2026", [
+        "Urteil und Pakete messen am Bestpreis aller Länder.",
+    ]),
+    ("0.13", "12.10.2026", [
+        "Guthabenländer ohne Karte entscheiden nicht, Gebühr je Bestellung, Cashback-Hinweis.",
+    ]),
+    ("0.12", "12.10.2026", [
+        "Abstand zum Optimum, Ersparnis ohne Rest, Zielpreis-Vorschlag, Sprachen Amerika und von Hand.",
+    ]),
+    ("0.11", "12.10.2026", [
+        "Typischer Angebotspreis, Bestpreis im Preisvergleich, DE-Marke, Einstellungen gegliedert.",
+    ]),
+    ("0.10.1", "12.10.2026", [
+        "Protokoll sichtbar, Eneba-Bestpreis, gg.deals-Sperre.",
+    ]),
+    ("0.10", "11.10.2026", [
+        "Deutschland mit Guthaben, Kaufprotokoll, Selbstprüfung.",
+    ]),
+    ("0.9.2", "11.10.2026", [
+        "Unglaubhafte Kartenpreise und ungeprüfte Sprachen entscheiden nicht mehr.",
+    ]),
+    ("0.9.1", "11.10.2026", [
+        "Eneba-Servicegebühr als fester Betrag plus Anteil.",
+    ]),
+    ("0.9", "11.10.2026", [
+        "Kartenpreise je Land von gg.deals.",
+    ]),
+    ("0.8.1", "11.10.2026", [
+        "Servicegebühr des Kartenshops auf gelesene Preise.",
+    ]),
+    ("0.8", "11.10.2026", [
+        "Preisverlauf aus der eigenen Aufzeichnung.",
+    ]),
+    ("0.7", "11.10.2026", [
+        "Kaufplan und Tooltip „allein gekauft“.",
+    ]),
+    ("0.6.4", "11.10.2026", [
+        "Günstigere deutsche Guthabenkarten senken die Vergleichsbasis.",
+    ]),
+    ("0.6.3", "11.10.2026", [
+        "Karten aus einer Datei ergänzen.",
+    ]),
+    ("0.6.2", "11.10.2026", [
+        "Guthabenkarten-Preise von der Shopseite.",
+    ]),
+    ("0.6.1", "11.10.2026", [
+        "Ehrlich abrufen, Schätzungen kennzeichnen, Urteil in Euro.",
+    ]),
+    ("0.6", "11.10.2026", [
+        "Preise mit allen Kosten, Sammlung, geteilter Korb.",
+    ]),
+    ("0.5", "11.10.2026", [
+        "Radar, Bestpreise, Wechselstufen, Sprachen, Karten mit Links.",
+    ]),
+    ("0.4.1", "11.10.2026", [
+        "Doppelte Wishlist-Einträge und Händler-Tiefstpreise beheben.",
+    ]),
+    ("0.4", "11.10.2026", [
+        "Erste Veröffentlichung.",
     ]),
 ]
 

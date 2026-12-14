@@ -216,7 +216,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/state":
                 self._send(200, state())
             elif path == "/api/neuigkeiten":
-                self._send(200, sources.NEUIGKEITEN)
+                # ganze Versionsgeschichte; mit ?version=… nur dieser Eintrag für den Hinweis „Neu in Version …“ (1.7.35)
+                v = urllib.parse.parse_qs(self.path.partition("?")[2]).get("version", [None])[0]
+                self._send(200, [n for n in sources.NEUIGKEITEN if v is None or n[0] == v])
             elif path == "/api/status":
                 # ohne data.json zu lesen (1.7.32), siehe store.last_sync
                 self._send(200, dict(sync.status, last_sync=store.last_sync()))

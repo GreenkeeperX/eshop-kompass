@@ -17,14 +17,18 @@ f.addEventListener("load", () => {
   const run = async () => {
     try{
       const byId = id => w.document.getElementById(id);
-      const version = w.eval("S.state.version"), note = byId("versionNote"), dialog = byId("versionDialog");
-      if(!note.hidden || w.localStorage.getItem("ek.version") !== version) throw new Error("Erstbesuch zeigt einen Update-Hinweis");
+      // Version wie im Pokédex (1.7.35): Pille in der Kopfzeile, Hinweis mit Punkten, Dialog mit ganzer Geschichte
+      const version = w.eval("S.state.version"), box = byId("neu"), pill = byId("ver"), dialog = byId("vdlg");
+      if(pill.hidden || pill.textContent !== "v" + version || pill.classList.contains("frisch")) throw new Error("Versionspille fehlt oder ist beim Erstbesuch farbig");
+      if(box.querySelector(".note") || w.localStorage.getItem("ek.version") !== version) throw new Error("Erstbesuch zeigt einen Update-Hinweis");
       w.localStorage.setItem("ek.version", "0.0.0");
       w.eval("renderHead()");
-      if(note.hidden || !byId("versionNotice").textContent.includes(version)) throw new Error("Update-Hinweis fehlt");
-      byId("versionDetails").click();
+      for(let i = 0; i < 50 && !box.querySelector("li"); i++) await new Promise(r => setTimeout(r, 100));
+      if(!box.querySelector(".note")?.textContent.includes(version) || !box.querySelector("li") || !pill.classList.contains("frisch")) throw new Error("Update-Hinweis fehlt");
+      box.querySelector("[data-act=neu]").click();
       for(let i = 0; i < 50 && !dialog.querySelector("li"); i++) await new Promise(r => setTimeout(r, 100));
       if(!dialog.open || !dialog.querySelector("h3")?.textContent.includes(version)) throw new Error("Versionshinweise fehlen");
+      if(dialog.querySelectorAll("h3").length < 100) throw new Error("Versionsdialog zeigt nicht die ganze Geschichte");
       for(const width of [390, 1280]){
         f.style.width = width + "px";
         const bounds = dialog.getBoundingClientRect();
@@ -35,10 +39,11 @@ f.addEventListener("load", () => {
       f.style.width = "390px";
       dialog.querySelector("form button").click();
       if(dialog.open) throw new Error("Versionsdialog bleibt offen");
-      byId("versionSeen").click();
+      box.querySelector("[data-act=neuok]").click();
       w.eval("renderHead()");
-      if(!note.hidden || w.localStorage.getItem("ek.version") !== version) throw new Error("Update-Hinweis bleibt sichtbar");
-      byId("versionBtn").click();
+      if(box.querySelector(".note") || pill.classList.contains("frisch") || w.localStorage.getItem("ek.version") !== version) throw new Error("Update-Hinweis bleibt sichtbar");
+      pill.click();
+      for(let i = 0; i < 20 && !dialog.open; i++) await new Promise(r => setTimeout(r, 50));
       if(!dialog.open) throw new Error("Versionsnummer öffnet den Dialog nicht");
       dialog.close();
       // Jeder Reiter, dazu die Ansichten Tabelle und Korb (leer und mit Titeln) der Wishlist und die Länderkarten (aus dem Kaufplan, ab 0.74 ohne Reiter)
