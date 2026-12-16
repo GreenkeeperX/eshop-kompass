@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.36"
+VERSION = "1.7.37"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.37", "16.12.2026", [
+        "Das Lesezeichen „JP-Sprachen lesen“ liest auch die japanischen Namen deiner Sammlung, wenn ein Kauf aus Japan offen ist. So ordnen sich auch neue Switch-2-Titel zu, die titledb noch nicht kennt. Bitte das Lesezeichen einmal neu anlegen.",
+    ]),
     ("1.7.36", "16.12.2026", [
         "Käufe aus anderen Ländern ordnet das Tool viel öfter selbst der Sammlung zu: Das Land kommt aus der Währung des Betrags, DLC finden ihr Spiel auch mit anders sortiertem oder übersetztem Namen.",
         "Das Lesezeichen „Käufe lesen“ liest die Shop-ID eines Kaufs mit, wenn Nintendo sie liefert. Bitte einmal neu anlegen und „alles neu lesen“.",

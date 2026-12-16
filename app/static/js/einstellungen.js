@@ -275,7 +275,7 @@ box.append(p,go,ta,c,b);
    ein Link zum Ziehen und „Code kopieren“ für ein von Hand angelegtes Lesezeichen (auch am Handy).
    v: Stand des Codes, need: ab welchem Stand ein altes Lesezeichen noch genügt. Ältere melden
    sich beim Übernehmen, damit niemand unbemerkt mit einem alten Lesezeichen weiterarbeitet. */
-const HELPERS = {eshop: {v: 4, need: 4, label: "Käufe lesen"}, jp: {v: 7, need: 7, label: "JP-Sprachen lesen"}};
+const HELPERS = {eshop: {v: 4, need: 4, label: "Käufe lesen"}, jp: {v: 8, need: 8, label: "JP-Sprachen lesen"}};
 const BM_CODE = {};
 function helpersOld(){ try{ return JSON.parse(localStorage.getItem("ek.helpers") || "{}") || {}; }catch(e){ return {}; } }
 function helperSeen(k, hv){
@@ -300,8 +300,8 @@ async function jpImport(text){
   let send = text, fresh = false;
   try{ const o = JSON.parse(text); if(o && typeof o === "object" && !Array.isArray(o)){ fresh = helperSeen("jp", o.hv); delete o.hv; send = JSON.stringify(o); } }catch(e){}
   const r = await api("/api/jp_langs", {text: send});
-  S.state.lang_todo = r.lang_todo; await refresh(); render();
-  toast(`${r.read} Titel übernommen` + (r.empty ? `, ${r.empty} ohne Sprachangabe` : "") + (r.unknown ? `, ${r.unknown} unbekannte IDs` : "") + (r.gone ? `, bei ${r.gone} ohne Seite sucht der nächste Abgleich die ID neu` : ""));
+  S.state.lang_todo = r.lang_todo; S.state.jp_name_ids = r.jp_name_ids; await refresh(); render();
+  toast(`${r.read} Titel übernommen` + (r.names ? `, ${r.names} japanische Namen` : "") + (r.empty ? `, ${r.empty} ohne Sprachangabe` : "") + (r.unknown ? `, ${r.unknown} unbekannte IDs` : "") + (r.gone ? `, bei ${r.gone} ohne Seite sucht der nächste Abgleich die ID neu` : ""));
   if(fresh) setTimeout(() => toast("Dein Lesezeichen „JP-Sprachen lesen“ ist veraltet. Bitte neu anlegen, siehe Browser-Helfer für Japan"), 4000);
 }
 /* Käufe aus dem eShop (Einstellungen, ab 0.71): Die DekuDeals-Sammlung bleibt die eine Wahrheit. Der Kaufverlauf
@@ -370,7 +370,7 @@ function eshopBox(){
   h += `<p class="hint eqsum"><b class="ink">${rows.length} Käufe:</b> ${counts}</p>`;
   // Nicht in der Sammlung (0.81.3): eigene Klappzeile ganz oben, damit alles Offene über „Alle Käufe“ steht
   const unk = by("unknown");
-  if(unk.length) h += `<details class="fold eqf" data-kc="eshopunk" ${S.folds.eshopunk ? "" : "open"}><summary>Nicht in der Sammlung: ${N(unk.length, "bad")}</summary><p class="hint">Diese Käufe kann das Tool keinem Titel zuordnen. Sie zählen nicht als Besitz, der Plan könnte sie also vorschlagen. „zuweisen“ ordnet einen Kauf von Hand zu.</p>
+  if(unk.length) h += `<details class="fold eqf" data-kc="eshopunk" ${S.folds.eshopunk ? "" : "open"}><summary>Nicht in der Sammlung: ${N(unk.length, "bad")}</summary><p class="hint">Diese Käufe kann das Tool keinem Titel zuordnen. Sie zählen nicht als Besitz, der Plan könnte sie also vorschlagen. „zuweisen“ ordnet einen Kauf von Hand zu.${(S.state.jp_name_ids || []).length ? ` Für Käufe aus Japan liest das Lesezeichen „JP-Sprachen lesen“ die japanischen Namen deiner Sammlung, <a href="#sprachen">siehe Sprachen prüfen</a>.` : ""}</p>
     <div class="scroll"><table class="mini-t eqt"><tbody>${unk.map(r => `<tr><td class="l">${kauf(r)}</td><td class="l">${r.how === "none" ? `<button class="link" data-act="eshoppick" data-k="${esc(r.key)}" data-v="" title="Wieder offen">zurücknehmen</button> · ${own(r, "zuweisen")}` : own(r, "zuweisen")}</td></tr>${ownRow(r, 2)}`).join("")}</tbody></table></div></details>`;
   if(ask.length) h += `<details class="fold eqf" data-kc="eshopask" ${S.folds.eshopask ? "" : "open"}><summary>Welcher Titel ist das? ${N(ask.length, "warnc")}</summary><p class="hint">Diese Käufe ähneln einem Titel deiner Wishlist oder einem fehlenden DLC. Ein Klick auf einen Namen ordnet den Kauf zu, er fällt dann aus dem Plan. „keiner“ lässt ihn im Plan.</p>
     <div class="scroll"><table class="mini-t eqt"><tbody>${ask.map(r => `<tr><td class="l">${kauf(r)}</td><td class="l eqa">${r.suggest.map(x =>
@@ -409,21 +409,22 @@ const ids=[...new Set(src.match(/\\d{14}/g)||[])];
 if(!ids.length){box.remove();return}
 box.textContent="";
 const wait=()=>new Promise(r=>setTimeout(r,2500));
+const nm=d=>{const m=d.querySelector('meta[property="og:title"]');const t=(m&&m.getAttribute("content"))||(d.querySelector("h1")||{}).textContent||"";return t.split(/\\s*[|｜]\\s*/)[0].trim().slice(0,200)};
 const read=async path=>{try{const r=await fetch(path,{credentials:"include"});if(r.status===404)return{v:"",gone:true};if(!r.ok)return{v:null};
-const d=new DOMParser().parseFromString(await r.text(),"text/html");
+const d=new DOMParser().parseFromString(await r.text(),"text/html"),n=nm(d);
 const th=[...d.querySelectorAll("th")].find(e=>e.textContent.trim()==="対応言語");
-if(th){const td=th.parentElement.querySelector("td");return{v:((td&&td.querySelector("p"))||td||th).textContent.trim()}}
-return{v:d.querySelector("[data-testid^=ProductDetail]")?"":null,d}}catch(e){return{v:null}}};
-const out={};let bad=0,stop=false,viaGame=0;
+if(th){const td=th.parentElement.querySelector("td");return{v:((td&&td.querySelector("p"))||td||th).textContent.trim(),n}}
+return{v:d.querySelector("[data-testid^=ProductDetail]")?"":null,d,n}}catch(e){return{v:null}}};
+const out={},names={};let bad=0,stop=false,viaGame=0;
 for(let i=0;i<ids.length;i++){
 box.textContent="eShop-Kompass: lese "+(i+1)+" von "+ids.length+" …";
-let{v,d,gone}=await read("/item/software/D"+ids[i]);if(gone)out[ids[i]]="keine Seite";
+let{v,d,gone,n}=await read("/item/software/D"+ids[i]);if(gone)out[ids[i]]="keine Seite";if(n)names[ids[i]]=n;
 if(v===""&&d){const a=[...d.querySelectorAll("a[href*='/item/software/D7001']")].map(e=>e.getAttribute("href").match(/D(7001\\d{10})/)).find(m=>m&&m[1]!==ids[i]);
 if(a){await wait();const g=await read("/item/software/D"+a[1]);if(g.v){v=g.v;viaGame++}}}
 if(v===null){if(++bad>=3){stop=true;break}}else{bad=0;if(v)out[ids[i]]=v}
 await wait()}
-const txt=JSON.stringify(Object.assign({hv:${HELPERS.jp.v}},out)),n=Object.values(out).filter(x=>x!=="keine Seite").length;
-box.textContent="";const p=document.createElement("p");p.textContent=(stop?"Abgebrochen, der Store lässt gerade nicht durch. ":"Fertig. ")+n+" von "+ids.length+" Titeln mit Sprachen"+(viaGame?" ("+viaGame+" DLC über die Seite des Spiels)":"")+".";
+const txt=JSON.stringify(Object.assign({hv:${HELPERS.jp.v}},out,{_names:names})),n=Object.values(out).filter(x=>x!=="keine Seite").length;
+box.textContent="";const p=document.createElement("p");p.textContent=(stop?"Abgebrochen, der Store lässt gerade nicht durch. ":"Fertig. ")+n+" von "+ids.length+" Titeln mit Sprachen, "+Object.keys(names).length+" Namen"+(viaGame?" ("+viaGame+" DLC über die Seite des Spiels)":"")+".";
 const go=look(document.createElement("button"),true);go.textContent="Im eShop-Kompass übernehmen";go.onclick=()=>window.open(${JSON.stringify(tool)}+"/#jpsprachen="+encodeURIComponent(txt),"_blank");
 const ta=document.createElement("textarea");ta.value=txt;ta.readOnly=true;ta.style.cssText="width:100%;height:110px;margin:8px 0";
 const c=look(document.createElement("button"));c.textContent="Kopieren";
@@ -435,17 +436,18 @@ box.append(p,go,ta,c,b);
 // Angaben aus titledb immer (zur Bestätigung), offene Titel nur mit Preis in Japan oder Zweifel an der ID.
 const jpOpenRows = (todo = S.state.lang_todo || []) =>
   todo.filter(t => t.family === "JP" && t.nsuid && !t.manual && (t.src === "titledb" || (t.state === null && (t.here || t.doubt))));
-const jpOpenIds = (todo = S.state.lang_todo || []) => [...new Set(jpOpenRows(todo).map(t => t.nsuid))];
+// Dazu Japan-IDs der Sammlung, deren japanischen Namen ein offener Kauf braucht (1.7.37)
+const jpOpenIds = (todo = S.state.lang_todo || []) => [...new Set(jpOpenRows(todo).map(t => t.nsuid).concat(S.state.jp_name_ids || []))];
 function jpHelper(todo){
-  const jp = todo.filter(t => t.family === "JP");
-  if(!jp.length) return "";
+  const jp = todo.filter(t => t.family === "JP"), forNames = S.state.jp_name_ids || [];
+  if(!jp.length && !forNames.length) return "";
   const ids = jpOpenIds(todo), rows = jpOpenRows(todo);
   // Eine Seite je ID; DLC ohne eigene Seite lesen die ihres Spiels mit (0.81: alle Titel je Seite nennen)
   const pages = new Map();
   rows.forEach(t => pages.set(t.nsuid, (pages.get(t.nsuid) || []).concat(t)));
   const names = [...pages.entries()].map(([id, ts]) => `<li>${[...new Set(ts.map(t => t.title))].map(esc).join(", ")} <span class="mut">${ts.some(t => t.src !== "titledb") ? "ohne Angabe" : "laut titledb, zur Bestätigung"} · ${id}</span></li>`).join("");
-  return `<details class="box" data-k="jphelper" ${S.folds.jphelper ? "open" : ""}><summary><b>Browser-Helfer für Japan:</b> <span class="mut">${ids.length ? `${rows.length} ${rows.length === 1 ? "Eintrag" : "Einträge"} ohne Angabe von Nintendo auf ${ids.length} ${ids.length === 1 ? "Seite" : "Seiten"}` : "alle Japan-Titel haben eine Angabe von Nintendo"}</span></summary>
-    ${names ? `<p class="hint">Das Lesezeichen liest:</p><ul class="hint">${names}</ul>` : ""}
+  return `<details class="box" data-k="jphelper" ${S.folds.jphelper ? "open" : ""}><summary><b>Browser-Helfer für Japan:</b> <span class="mut">${rows.length ? `${rows.length} ${rows.length === 1 ? "Eintrag" : "Einträge"} ohne Angabe von Nintendo` : "alle Japan-Titel haben eine Angabe von Nintendo"}${forNames.length ? `, ${forNames.length} japanische ${forNames.length === 1 ? "Name" : "Namen"} für Käufe` : ""}${ids.length ? ` auf ${ids.length} ${ids.length === 1 ? "Seite" : "Seiten"}` : ""}</span></summary>
+    ${names || forNames.length ? `<p class="hint">Das Lesezeichen liest:</p><ul class="hint">${names}${forNames.length ? `<li>japanische Namen von ${forNames.length} ${forNames.length === 1 ? "Titel" : "Titeln"} deiner Sammlung, damit sich Käufe aus Japan zuordnen</li>` : ""}</ul>` : ""}
     <ol class="hint">
       <li>Leg einmal dieses Lesezeichen an: ${bmLink("jp", jpHelperCode(location.origin))}</li>
       <li>Öffne <a href="https://store-jp.nintendo.com/${ids.length ? `?ek-ids=${ids.join("+")}#ek-ids=${ids.join("+")}` : ""}" target="_blank" rel="noopener" data-act="jpopen">store-jp.nintendo.com</a> über diesen Link und klick das Lesezeichen an. Es liest ${ids.length ? "die offenen Titel" : "die Titel"}, eine Seite alle 2,5 Sekunden.${ids.length ? " Der Link gibt die IDs mit. Verliert der Store sie unterwegs, holt das Lesezeichen sie über ein kleines Fenster des Tools, das sich danach selbst schließt." : ""}</li>

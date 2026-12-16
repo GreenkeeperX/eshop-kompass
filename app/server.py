@@ -69,6 +69,7 @@ def _state():
         "item_count": sum(1 for it in data["items"].values() if it.get("active")),
         "matrix": planner.matrix(data, settings),
         "lang_todo": planner.lang_todo(data, settings),
+        "jp_name_ids": planner.jp_name_ids(data),
         "dlc_fit": planner.dlc_fit(data),
         "eshop": planner.eshop_matches(data)["rows"],
         "eshop_known": planner.known_titles(data) if (data.get("_eshop") or {}).get("entries") else [],
@@ -334,7 +335,8 @@ class Handler(BaseHTTPRequestHandler):
                 except RuntimeError as e:
                     self._send(409, {"error": str(e)})
                     return
-                self._send(200, dict(res, lang_todo=planner.lang_todo(store.load_data(), store.load_settings())))
+                d = store.load_data()
+                self._send(200, dict(res, lang_todo=planner.lang_todo(d, store.load_settings()), jp_name_ids=planner.jp_name_ids(d)))
             elif path == "/api/eshop_history":
                 res = sync.import_eshop_history(str(body.get("text") or ""))
                 self._send(200, dict(res, eshop=planner.eshop_matches(store.load_data())["rows"]))

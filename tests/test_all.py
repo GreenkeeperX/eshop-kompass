@@ -2919,6 +2919,28 @@ class EshopHistoryTest(unittest.TestCase):
         self.assertEqual(rows["Hat"], ("unknown", None))                  # ein Wort allein reicht nicht
         self.assertEqual(rows["そらのしま"], ("coll", "sky-island"))       # Shop-ID vom Lesezeichen (ab 4)
 
+    def test_japanese_names_from_store_helper(self):
+        # 1.7.37: Neue Switch-2-Titel kennt titledb nicht. Das Lesezeichen „JP-Sprachen lesen“ liest im
+        # japanischen Shop die Namen der Sammlungstitel, zu denen ein Kauf mit japanischem Namen offen ist
+        self.imp([{"id": "", "title": "そらのしま エキスパンションパス", "date": "2026-12-04", "amount": "¥2,000"},
+                  {"id": "", "title": "ほしぞらレース", "date": "2026-12-03", "amount": "¥5,000"}], region="JP")
+        data = store.load_data()
+        data["owned"] = ["sky-island-pass", "star-race", "old-game"]
+        data["items"].update({
+            "sky-island-pass": {"title": "Sky Island Expansion Pass", "active": False, "ids": {"JP": ["70070000000031"]}},
+            "star-race": {"title": "Star Race", "active": False, "ids": {"JP": ["70010000000032"], "EU": ["70010000000033"]}},
+            "old-game": {"title": "Old Game", "active": False, "ids": {"JP": ["70010000000034"]}}})
+        store.save_data(data)
+        self.assertEqual(set(planner.jp_name_ids(store.load_data())), {"70070000000031", "70010000000032", "70010000000034"})
+        res = sync.import_jp_langs(json.dumps({"70010000000032": "日本語", "_names": {
+            "70070000000031": "そらのしま エキスパンション・パス", "70010000000032": "ほしぞらレース", "x": "kein Name"}}))
+        self.assertEqual((res["names"], res["unknown"]), (2, 0))
+        data = store.load_data()
+        rows = {r["title"]: (r["group"], r["coll"]) for r in planner.eshop_matches(data)["rows"]}
+        self.assertEqual(rows["そらのしま エキスパンションパス"], ("coll", "sky-island-pass"))
+        self.assertEqual(rows["ほしぞらレース"], ("coll", "star-race"))
+        self.assertEqual(planner.jp_name_ids(data), [])        # nichts mehr offen: nichts zu lesen
+
     def test_bought_dlc_stays_matched_after_leaving_missing_list(self):
         # 0.81.3: Ein gekaufter DLC fällt aus den fehlenden DLC, sobald er als Besitz zählt. Er bleibt
         # trotzdem zugeordnet (über die DLC-Liste seines Spiels), statt wieder unbekannt zu werden
@@ -4548,7 +4570,7 @@ class ExtraDlcTest(unittest.TestCase):
         text = json.dumps({"70010000000001": "日本語, 英語, フランス語, ドイツ語",
                            "70010000000002": "", "70050000000003": "日本語", "70019999999999": "日本語"})
         res = sync.import_jp_langs(text, now=5)
-        self.assertEqual(res, {"read": 2, "empty": 1, "unknown": 1, "gone": 0})
+        self.assertEqual(res, {"read": 2, "empty": 1, "unknown": 1, "gone": 0, "names": 0})
         # Keine Seite unter der ID: der nächste Abgleich sucht sie neu
         res = sync.import_jp_langs(json.dumps({"70010000000002": "keine Seite"}), now=6)
         self.assertEqual(res["gone"], 1)

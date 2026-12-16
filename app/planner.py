@@ -19,7 +19,7 @@ from .cards import (MAX_STATES, CARD_HIST_DAYS, CARD_HIST_MIN_DAYS, CARD_STEPS, 
     CARD_PLAUSIBLE, cents, _OUT_RE, plausible_card, parse_card_list, parse_cards, CardSolver)
 from .titles import (_shared, shared_contexts, _tnorm, _ESHOP_VOID, slug_names, known_titles, pretty_slug,
     _MATCH_KEYS, eshop_matches, _S2, _s2base, _PASSES, _pass_kind, _pass_label, _eshop_matches, pack_parts,
-    pack_block, owned_set, owned_games, name_links, all_links)
+    pack_block, owned_set, owned_games, name_links, all_links, jp_name_ids)
 
 CARD_PRICE_MAX_AGE = 14 * 24 * 3600  # zuletzt gelesene Kartenpreise gelten so lange, auch wenn ein Abruf scheitert
 OFFER_DEVIATION = 0.4                # ein vom Link gelesener Preis, der so weit vom eingetragenen abweicht, gilt nicht
