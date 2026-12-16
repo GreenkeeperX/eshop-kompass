@@ -1033,7 +1033,23 @@ def game_ids(data, fam, wanted=None):
 
 # Kauftitel in der Sprache des Shops (0.72): titledb-Liste je Konto-Land, englische Namen aus der US-Liste
 ESHOP_NAME_FILES = {"JP": "JP.ja", "BR": "BR.pt", "MX": "MX.es", "DE": "DE.de", "AT": "DE.de", "CH": "DE.de",
-                    "FR": "FR.fr", "ES": "ES.es", "IT": "IT.it", "NL": "NL.nl", "PT": "PT.pt"}
+                    "FR": "FR.fr", "ES": "ES.es", "IT": "IT.it", "NL": "NL.nl", "PT": "PT.pt",
+                    "PL": "PL.en", "ZA": "ZA.en", "GB": "GB.en"}
+# Land eines Kaufs aus der Währung des Betrags (1.7.36): Der Browser-Helfer kennt nur das Land, in dem
+# das Konto beim Lesen steht. Nach einem Wechsel nach Japan galten so auch polnische, südafrikanische
+# und brasilianische Käufe als japanisch und wurden in der falschen titledb-Liste gesucht.
+# Nur eindeutige Währungen; Euro, Kronen und Dollar bleiben beim Land beim Lesen
+_AMOUNT_REGION = [(re.compile(r"zł"), "PL"), (re.compile(r"R\$"), "BR"), (re.compile(r"(?<![A-Za-z])R\s?\d"), "ZA"),
+                  (re.compile(r"[¥￥円]"), "JP"), (re.compile(r"£"), "GB"), (re.compile(r"CHF"), "CH")]
+
+
+def amount_region(amount, region=""):
+    """Land eines Kaufs: aus der Währung des Betrags, sonst das Land beim Lesen."""
+    a = str(amount or "")
+    for rx, code in _AMOUNT_REGION:
+        if rx.search(a):
+            return code
+    return region
 ESHOP_NAME_RECHECK = 30 * 86400       # ein Kauftitel ohne Treffer: frühestens nach 30 Tagen wieder
 ESHOP_NAME_SECONDS = 7 * 24 * 3600    # die Listen höchstens einmal die Woche laden
 
@@ -1057,11 +1073,13 @@ def _name_file(title, region):
 def _name_files(title, region):
     """Alle Listen, in denen ein Kauftitel gesucht wird, in dieser Reihenfolge. Lateinische Titel
     auch in der deutschen Liste (0.81): Ein deutscher Kauf, gelesen, als das Konto in Brasilien
-    stand, stand sonst nur in der brasilianischen Liste zur Wahl."""
+    stand, stand sonst nur in der brasilianischen Liste zur Wahl. Danach in der englischen (1.7.36)."""
     f = _name_file(title, region)
-    if _KANA_KANJI.search(str(title or "")) or f == "DE.de":
+    if _KANA_KANJI.search(str(title or "")):
         return [f] if f else []
-    return [x for x in (f, "DE.de") if x]
+    # Zuletzt die englische Liste (1.7.36): Käufe in Ländern ohne eindeutige Währung (Kronen, Dollar,
+    # Euro) heißen meist englisch, auch wenn das Konto beim Lesen woanders stand
+    return list(dict.fromkeys(x for x in (f, "DE.de", "GB.en") if x))
 
 
 def sync_eshop_names(data, fetch, now=None):
@@ -1085,7 +1103,7 @@ def sync_eshop_names(data, fetch, now=None):
     want, order = {}, {}
     for r in planner.eshop_matches(data)["rows"]:
         e, t = entries.get(r["key"]) or {}, r.get("title")
-        fs = _name_files(t, e.get("region"))
+        fs = _name_files(t, amount_region(e.get("amount"), e.get("region")))
         old = names.get(t)
         # Ohne Treffer erst nach 30 Tagen wieder, außer die Listen sind andere als beim letzten
         # Versuch (bis 0.75 nahm das Tool immer die Liste des Kontolands, auch für japanische Titel;

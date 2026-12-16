@@ -50,6 +50,10 @@ danach; jeder Abschnitt wird erst nach Freigabe übernommen.
 
 Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten stehen.
 
+**Käufe zuordnen:** Seit 1.7.36 kommt das Land eines Kaufs aus der Währung, und DLC finden ihr
+Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb noch nicht kennt,
+hängen an der Shop-ID aus dem Lesezeichen; liefert Nintendo sie nicht, bleibt dort „zuweisen“.
+
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den
 Spieldetails (nur aus titledb), Hinweis auf aus dem eShop verschwundene Titel nur dort, wo er für

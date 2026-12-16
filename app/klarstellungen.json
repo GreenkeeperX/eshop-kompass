@@ -10,5 +10,38 @@
       "note": "Battle Royale: bis zu 100 Spieler je Runde. Nintendos US-Seite nennt selbst beides, Online 1–99 und 1–100",
       "date": "2026-10-27"
     }
+  },
+  "fall-guys-ultimate-knockout": {
+    "players.online": {
+      "v": [
+        1,
+        32
+      ],
+      "src": "https://en.wikipedia.org/wiki/Fall_Guys",
+      "note": "Klassische Runden heute bis 32 Spieler. Nintendos 60 stammt aus der Startzeit, die Lobby schrumpfte im November 2022 auf 40",
+      "date": "2026-12-16"
+    }
+  },
+  "nintendo-switch-sports-resort": {
+    "players.online": {
+      "v": [
+        1,
+        16
+      ],
+      "src": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Nintendo-Switch-Sports-Resort-3115652.html",
+      "note": "Nintendos „Online 1–2“ zählt die Spieler an einer Konsole. Je Partie bis 16 (Bowling), Golf 8, andere Sportarten weniger",
+      "date": "2026-12-16"
+    }
+  },
+  "stardew-valley": {
+    "players.offline": {
+      "v": [
+        1,
+        4
+      ],
+      "src": "https://www.nintendolife.com/news/2021/02/stardew_valleys_version_1_5_update_for_nintendo_switch_is_now_available",
+      "note": "Geteilter Bildschirm für bis zu 4 Spieler seit Version 1.5 (Februar 2021 auf der Switch). DekuDeals nennt noch den alten Stand",
+      "date": "2026-12-16"
+    }
   }
 }

@@ -258,9 +258,10 @@ const seit=Number((location.hash.match(/ek-seit=(\\d+)/)||[])[1]||0),alt=t=>seit
 const all=[...page.transactionHistories],total=page.offsetInfo.total;
 let err="",last=page.transactionHistories;while(all.length<total&&!(last.length&&last.every(alt))){box.textContent="eShop-Kompass: lese "+all.length+" von "+total+" …";await wait();let p;try{p=await get(all.length,lim)}catch(e){err=String(e);break}if(!p.transactionHistories.length)break;last=p.transactionHistories;all.push(...last)}
 const complete=!err,newest=Math.max(0,...all.map(t=>Number(t.transactionId)||0));
+const nid=o=>{let r="";try{JSON.stringify(o,(k,x)=>{if(!r&&k!=="transactionId"&&/^70[01]\\d{11}$/.test(String(x)))r=String(x);return x})}catch(e){}return r};
 const out=[];for(const t of all){const d=String(t.datetime||"").slice(0,10);
-if(t.grantedItems)t.grantedItems.forEach((g,i)=>out.push({k:t.transactionId+"-"+i,title:g.title,date:d,type:"EXTERNAL",item:g.itemType,plat:g.labelPlatform}));
-else if(t.title)out.push({k:String(t.transactionId),title:t.title,date:d,type:t.transactionType,item:t.itemType,plat:t.labelPlatform,amount:t.amount&&t.amount.formattedValue})}
+if(t.grantedItems)t.grantedItems.forEach((g,i)=>out.push({k:t.transactionId+"-"+i,id:nid(g),title:g.title,date:d,type:"EXTERNAL",item:g.itemType,plat:g.labelPlatform}));
+else if(t.title)out.push({k:String(t.transactionId),id:nid(Object.assign({},t,{grantedItems:null})),title:t.title,date:d,type:t.transactionType,item:t.itemType,plat:t.labelPlatform,amount:t.amount&&t.amount.formattedValue})}
 const txt=JSON.stringify({hv:${HELPERS.eshop.v},region:v.country||s.country,complete,newest,entries:out});
 box.textContent="";const p=document.createElement("p");p.textContent=(complete?"Fertig: ":"Unvollständig ("+err+"), das Tool merkt sich den alten Stand: ")+all.filter(t=>!alt(t)).length+" Vorgänge"+(seit?" seit dem letzten Lesen, dazu eine Seite bekannter zur Sicherheit":"")+" ("+(v.country||s.country)+").";
 const go=look(document.createElement("button"),true);go.textContent="Im eShop-Kompass übernehmen";go.onclick=()=>window.open(${JSON.stringify(tool)}+"/#kaeufe="+encodeURIComponent(txt),"_blank");
@@ -274,7 +275,7 @@ box.append(p,go,ta,c,b);
    ein Link zum Ziehen und „Code kopieren“ für ein von Hand angelegtes Lesezeichen (auch am Handy).
    v: Stand des Codes, need: ab welchem Stand ein altes Lesezeichen noch genügt. Ältere melden
    sich beim Übernehmen, damit niemand unbemerkt mit einem alten Lesezeichen weiterarbeitet. */
-const HELPERS = {eshop: {v: 3, need: 1, label: "Käufe lesen"}, jp: {v: 7, need: 7, label: "JP-Sprachen lesen"}};
+const HELPERS = {eshop: {v: 4, need: 4, label: "Käufe lesen"}, jp: {v: 7, need: 7, label: "JP-Sprachen lesen"}};
 const BM_CODE = {};
 function helpersOld(){ try{ return JSON.parse(localStorage.getItem("ek.helpers") || "{}") || {}; }catch(e){ return {}; } }
 function helperSeen(k, hv){

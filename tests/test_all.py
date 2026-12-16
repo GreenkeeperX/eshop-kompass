@@ -239,6 +239,25 @@ class SourcesTest(unittest.TestCase):
 
 
 class CardsTest(unittest.TestCase):
+    @unittest.skipUnless(__import__("shutil").which("node"), "node fehlt")
+    def test_cards_at_rate_need_no_check(self):
+        # 1.7.36: Karten nur mit Wert (kein Preis, kein Link) gelten zum Tageskurs, etwa Guthaben-Codes
+        # mit festem Yen-Betrag. Sie lösen „Kartenpreise prüfen“ nicht aus, eingetragene Preise weiter
+        import subprocess
+        with open(os.path.join(os.path.dirname(__file__), "..", "app", "static", "js", "grund.js"), encoding="utf-8") as f:
+            src = f.read()
+        fn = re.search(r"function cardsOld\(code\)\{.*?\n\}", src, re.S).group(0)
+        old = (datetime.now() - timedelta(days=60)).date().isoformat()
+        cases = {"rate": [{"stock": True, "url": False, "cost": None}],
+                 "manual": [{"stock": True, "url": False, "cost": 31.0}],
+                 "link": [{"stock": True, "url": True, "cost": None}],
+                 "mixed": [{"stock": True, "url": False, "cost": None}, {"stock": True, "url": False, "cost": 9.0}]}
+        js = (f"const S={{state:{{settings:{{countries:{{X:{{cards:'500',cards_checked:'{old}'}}}}}}}}}};let R;"
+              f"function cardRows(){{return R;}}\n{fn}\nconst C={json.dumps(cases)};const o={{}};"
+              "for(const k in C){R=C[k];o[k]=cardsOld('X');}console.log(JSON.stringify(o));")
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out, {"rate": False, "manual": True, "link": True, "mixed": True})
+
     def test_card_list_formats(self):
         cards = planner.parse_card_list(
             "100 = 16,00 | https://shop/100\n"
@@ -1023,6 +1042,13 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertNotIn("https://shop.example/br25", self.data["card_prices"])
         self.assertIn("lehnt Abrufe ab", sync.status["log"][-2])
+
+    def test_card_at_rate_row(self):
+        # 1.7.36: Was cardsOld liest: Karte nur mit Wert = kein Link, kein Preis, Faktor 1 plus Gebühr
+        self.settings["countries"]["NO"].update(pay="giftcard", cards="500 1000")
+        rows = planner.card_status(self.data, self.settings, now=NOW)["NO"]
+        self.assertEqual([(r["url"], r["cost"]) for r in rows], [(False, None), (False, None)])
+        self.assertAlmostEqual(rows[0]["factor"], 1 + self.settings["card_fee_pct"] / 100, places=4)
 
     def test_card_factor_and_rating(self):
         # Faktor = Preis ÷ Wert zum Mittelkurs, bewertet je nach Land (0.53)
@@ -2704,7 +2730,7 @@ class EshopHistoryTest(unittest.TestCase):
         self.imp([{"id": "", "title": "セレステ", "date": "2026-01-26"},
                   {"id": "", "title": "Algo desconhecido", "date": "2026-01-20"}], region="BR")
         lists = {"JP.ja": {"1": {"id": "0100AAA0", "name": "セレステ"}},
-                 "BR.pt": {}, "DE.de": {}, "US.en": {"3": {"id": "0100AAA0", "name": "Celeste"}}}
+                 "BR.pt": {}, "DE.de": {}, "GB.en": {}, "US.en": {"3": {"id": "0100AAA0", "name": "Celeste"}}}
         calls = []
 
         def fake(url):
@@ -2830,9 +2856,9 @@ class EshopHistoryTest(unittest.TestCase):
         data["extra"] = {"cat-journey-2-the-arena-challenge-level": {"title": "The Arena (Challenge Level)",
                                                                      "parent": "cat-journey-2", "ids": {}}}
         sync.sync_eshop_names(data, fake, now=2e9)
-        self.assertEqual(sync._name_files("Katzenreise 2", "BR"), ["BR.pt", "DE.de"])
-        self.assertEqual(sync._name_files("Katzenreise 2", "AT"), ["DE.de"])
-        self.assertEqual(data["eshop_names"]["Katzenreise 2 – Kampfarena"][2], "BR.pt,DE.de")
+        self.assertEqual(sync._name_files("Katzenreise 2", "BR"), ["BR.pt", "DE.de", "GB.en"])   # GB.en ab 1.7.36
+        self.assertEqual(sync._name_files("Katzenreise 2", "AT"), ["DE.de", "GB.en"])
+        self.assertEqual(data["eshop_names"]["Katzenreise 2 – Kampfarena"][2], "BR.pt,DE.de,GB.en")
         rows = {r["title"]: r for r in planner.eshop_matches(data)["rows"]}
         arena = rows["Katzenreise 2 – Kampfarena"]
         self.assertEqual((arena["slug"], arena["group"]), ("cat-journey-2-the-arena-challenge-level", "plan"))
@@ -2840,6 +2866,58 @@ class EshopHistoryTest(unittest.TestCase):
         n = len(calls)
         sync.sync_eshop_names(data, fake, now=2e9 + 60)       # gefunden: kein neuer Abruf
         self.assertEqual(len(calls), n)
+
+    def test_foreign_purchases_after_country_switch(self):
+        # 1.7.36: Gelesen, als das Konto in Japan stand. Das Land kommt aus der Währung, DLC finden ihr Spiel
+        # in der Sammlung über die Wörter des Namens, den Rest in der Sprache des Shops oder die Shop-ID
+        self.imp([{"id": "", "title": "Bunny Hat + Outfit", "date": "2026-10-05", "amount": "3,20 zł"},
+                  {"id": "", "title": "Moon Bricks Set", "date": "2026-10-04", "amount": "R13.00"},
+                  {"id": "", "title": "Gato Aventura - DLC de personagem Raposa", "date": "2026-10-03", "amount": "R$ 9,90"},
+                  {"id": "", "title": "Sky Race (スカイレース)", "date": "2026-10-02", "amount": ""},
+                  {"id": "", "title": "ほしのたび マルチプレイパック", "date": "2026-10-01", "amount": "¥1,000"},
+                  {"id": "", "title": "ねこのぼうけん", "date": "2026-09-30", "amount": "¥2,000"},
+                  {"id": "", "title": "Hat", "date": "2026-09-29", "amount": "3,20 zł"},
+                  {"id": "70010000000026", "title": "そらのしま", "date": "2026-09-28", "amount": "¥3,000"}], region="JP")
+        self.assertEqual([sync.amount_region(a, "JP") for a in ("3,20 zł", "R13.00", "R$ 9,90", "R$\xa02,50", "0,00 €", "¥1,000")],
+                         ["PL", "ZA", "BR", "BR", "JP", "JP"])
+        lists = {"PL.en": {"70050000000021": {"id": "0100AAA0001", "name": "Bunny Hat + Outfit"}},
+                 "ZA.en": {"70050000000022": {"id": "0100BBB0001", "name": "Moon Bricks Set"}},
+                 "BR.pt": {"70010000000023": {"id": "0100CCC0000", "name": "Gato Aventura"}},
+                 "JP.ja": {"70010000000024": {"id": "0100DDD0000", "name": "ほしのたび"},
+                           "70010000000025": {"id": None, "name": "ねこのぼうけん"}},
+                 "US.en": {"1": {"id": "0100AAA0001", "name": "【Costume】Bunny Outfit and Hat"},
+                           "2": {"id": "0100BBB0001", "name": "Moon Bricks"}, "3": {"id": "0100CCC0000", "name": "Cat Adventure"},
+                           "4": {"id": "0100DDD0000", "name": "Star Trip™"}}}
+        calls = []
+
+        def fake(url):
+            calls.append(url.rsplit("/", 1)[1])
+            return json.dumps(next((v for k, v in lists.items() if k in url), {}), ensure_ascii=False)
+        data = store.load_data()
+        data["owned"] = ["brawl", "brawl-bunny", "towers", "towers-moon-bricks", "cat-adventure", "cat-adventure-fox", "cat-adventure-owl",
+                         "sky-race", "star-trip", "star-trip-multiplayer-pack", "cat-trip"]
+        data["rel"] = {"brawl": {"title": "Brawl", "dlc": [["brawl-bunny", "【Costume】Bunny Outfit and Hat"]]},
+                       "towers": {"title": "Towers", "dlc": [["towers-moon-bricks", "Moon Bricks"]]},
+                       "cat-adventure": {"title": "Cat Adventure", "dlc": [["cat-adventure-fox", "Raposa Character DLC"],
+                                                                          ["cat-adventure-owl", "Owl Character DLC"]]},
+                       "sky-race": {"title": "Sky Race"},
+                       "star-trip": {"title": "Star Trip", "dlc": [["star-trip-multiplayer-pack", "Star Trip: Multiplayer Pack"]]},
+                       "cat-trip": {"title": "Cat Trip"}}
+        data["items"]["cat-trip"] = {"title": "Cat Trip", "active": False, "ids": {"JP": ["70010000000025"]}}
+        data["owned"].append("sky-island")
+        data["items"]["sky-island"] = {"title": "Sky Island", "active": False, "ids": {"JP": ["70010000000026"]}}
+        sync.sync_eshop_names(data, fake, now=2e9)
+        self.assertIn("PL.en.json", calls)
+        self.assertIn("ZA.en.json", calls)
+        rows = {r["title"]: (r["group"], r["coll"]) for r in planner.eshop_matches(data)["rows"]}
+        self.assertEqual(rows["Bunny Hat + Outfit"], ("coll", "brawl-bunny"))
+        self.assertEqual(rows["Moon Bricks Set"], ("coll", "towers-moon-bricks"))
+        self.assertEqual(rows["Gato Aventura - DLC de personagem Raposa"], ("coll", "cat-adventure-fox"))
+        self.assertEqual(rows["Sky Race (スカイレース)"], ("coll", "sky-race"))
+        self.assertEqual(rows["ほしのたび マルチプレイパック"], ("coll", "star-trip-multiplayer-pack"))
+        self.assertEqual(rows["ねこのぼうけん"], ("coll", "cat-trip"))     # Shop-ID eines erledigten Wunschtitels
+        self.assertEqual(rows["Hat"], ("unknown", None))                  # ein Wort allein reicht nicht
+        self.assertEqual(rows["そらのしま"], ("coll", "sky-island"))       # Shop-ID vom Lesezeichen (ab 4)
 
     def test_bought_dlc_stays_matched_after_leaving_missing_list(self):
         # 0.81.3: Ein gekaufter DLC fällt aus den fehlenden DLC, sobald er als Besitz zählt. Er bleibt

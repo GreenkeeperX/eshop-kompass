@@ -218,12 +218,15 @@ const rateHtml = r => r ? `<span class="${r.level ? RATE_CLS[r.level] ?? "" : "m
 /* Guthabenkarten eines Landes für die Einstellungen: Wert, Preis, Faktor, Bewertung */
 function cardRows(code){ return (S.state.card_status || {})[code] || []; }
 // Kartenpreise prüfen (1.7.31): Erinnert nur, wenn eine lieferbare Karte von Hand eingetragene Werte nutzt, also
-// in den letzten 14 Tagen keinen Preis aus ihrem Shop-Link bekam. Gelesene Links halten sich selbst aktuell
+// in den letzten 14 Tagen keinen Preis aus ihrem Shop-Link bekam. Gelesene Links halten sich selbst aktuell.
+// Karten nur mit Wert, ohne Preis und ohne Link (1.7.36) gelten zum Kurs des Tages, etwa Guthaben-Codes mit
+// festem Yen-Betrag: Da gibt es nichts zu prüfen
 function cardsOld(code){
   const x = S.state.settings.countries[code] || {};
   if(!x.cards || !x.cards_checked || Date.now() - new Date(x.cards_checked) <= 30 * 86400000) return false;
   const rows = cardRows(code).filter(r => r.stock);
-  return !rows.length || rows.some(r => !(r.live && Date.now() / 1000 - r.live < 14 * 86400));
+  const fresh = r => (r.live && Date.now() / 1000 - r.live < 14 * 86400) || (!r.url && r.cost === null);
+  return !rows.length || rows.some(r => !fresh(r));
 }
 function cardSummary(code){
   const rows = cardRows(code).filter(r => r.stock && r.factor !== null), pi = S.state.pay[code] || {};

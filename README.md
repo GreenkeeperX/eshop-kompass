@@ -4,9 +4,10 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.35:** Die Versionsnummer steht als Pille rechts im Kopf und öffnet **Was ist neu?**
-mit der ganzen Versionsgeschichte. Nach einem Update nennt ein Hinweis die neuen Punkte,
-**Verstanden** blendet ihn in diesem Browser aus.
+**Neu in 1.7.36:** Käufe aus anderen Ländern ordnet das Tool viel öfter selbst der Sammlung zu,
+auch nach einem Wechsel des Kontos. Guthabenkarten nur mit Wert (etwa Codes mit festem Yen-Betrag)
+gelten zum Tageskurs und lösen „Kartenpreise prüfen“ nicht mehr aus. Drei Widersprüche bei den
+Spielerzahlen sind mit Quelle geklärt.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 
@@ -390,7 +391,8 @@ zugeklappt nennt der Kopf die Zahl):
   stehen unter Einstellungen, „Sprachen prüfen“),
 - Länder ohne Guthabenkarte mit Preis, nach Ursache (keine eingetragen, keine vorrätig, keine
   mit Preis), und Kartenpreise, die älter als 30 Tage sind (ab 1.7.31 nur, wenn eine Karte von Hand eingetragene
-  Werte nutzt, weil ihr Shop-Link seit 14 Tagen keinen Preis lieferte),
+  Werte nutzt, weil ihr Shop-Link seit 14 Tagen keinen Preis lieferte; ab 1.7.36 nie für Karten nur mit
+  Wert, ohne Preis und ohne Link: Die rechnet das Tool bei jedem Abgleich zum Tageskurs plus Gebühr der eigenen Karte),
 - fehlende DLC deiner Spiele, die gerade kostenlos sind (eingeklappt unter „welche“),
 - ein Pass, der günstiger ist als seine fehlenden Teile, wenn Teile davon auf der Wishlist
   stehen, er selbst aber nicht (auf die Wishlist gesetzt, plant der Kaufplan ihn statt der
@@ -842,6 +844,24 @@ nimmt dessen Programm-ID und daraus den englischen Namen aus der US-Liste (jede 
 einmal die Woche, je Kauf frühestens nach 30 Tagen wieder). Mit dem englischen Namen gleicht er dann wie
 oben ab; er steht grau hinter dem Kauftitel. Titel nur aus chinesischen Schriftzeichen sucht er in
 der Liste von Hongkong.
+
+Ab 1.7.36 liest das Lesezeichen „Käufe lesen“ (Stand 4) auch die Shop-ID eines Kaufs mit, wenn
+Nintendo sie in der Kaufhistorie mitliefert; sie passt dann genau zu einem Titel der Sammlung. Nach
+dem Update einmal das neue Lesezeichen anlegen und „alles neu lesen“, ältere Einträge bekommen die
+ID nachgetragen. Lateinische Kauftitel sucht das Tool zuletzt auch in der englischen Liste (GB.en).
+Außerdem gilt als Land eines Kaufs die Währung seines Betrags (Złoty Polen, Real Brasilien, Rand
+Südafrika, Yen Japan, Pfund Großbritannien, Franken Schweiz), sonst das Land beim Lesen. Vorher
+suchte das Tool nach einem Wechsel des Kontos nach Japan auch polnische oder brasilianische Käufe in
+der japanischen Liste. Außerdem findet ein Kauf seinen Titel in der Sammlung jetzt auch so, jeweils
+nur bei genau einem Treffer:
+
+- alle Wörter des Kaufs (mindestens zwei) stecken in einem Namen der Sammlung, etwa
+  „Bunny Hat + Outfit“ in „Spiel – Bunny Outfit and Hat“,
+- der lateinische Name vor einer Klammer, etwa „Sky Race (スカイレース)“,
+- die Shop-ID aus titledb gehört zu einem Titel der Sammlung, auch wenn er nicht mehr auf der Wishlist steht,
+- Spiel und Rest aus titledb: Der Rest des Namens („DLC de personagem Raposa“) passt zu genau einem
+  DLC dieses Spiels in der Sammlung; ist der Rest japanisch, nur wenn die Sammlung genau einen DLC
+  des Spiels kennt.
 
 Pässe (Upgrade-Pass für die Switch 2, Erweiterungs- und Kämpfer-Pass) führt titledb oft ohne
 Programm-ID. Dann zählt die Shop-ID, wenn ein fehlender DLC dieselbe hat, sonst der Spielname am
