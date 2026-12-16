@@ -2867,6 +2867,54 @@ class EshopHistoryTest(unittest.TestCase):
         sync.sync_eshop_names(data, fake, now=2e9 + 60)       # gefunden: kein neuer Abruf
         self.assertEqual(len(calls), n)
 
+    def test_foreign_purchases_after_country_switch(self):
+        # 1.7.36: Gelesen, als das Konto in Japan stand. Das Land kommt aus der Währung, DLC finden ihr Spiel
+        # in der Sammlung über die Wörter des Namens, den Rest in der Sprache des Shops oder die Shop-ID
+        self.imp([{"id": "", "title": "Bunny Hat + Outfit", "date": "2026-10-05", "amount": "3,20 zł"},
+                  {"id": "", "title": "Moon Bricks Set", "date": "2026-10-04", "amount": "R13.00"},
+                  {"id": "", "title": "Gato Aventura - DLC de personagem Raposa", "date": "2026-10-03", "amount": "R$ 9,90"},
+                  {"id": "", "title": "Sky Race (スカイレース)", "date": "2026-10-02", "amount": ""},
+                  {"id": "", "title": "ほしのたび マルチプレイパック", "date": "2026-10-01", "amount": "¥1,000"},
+                  {"id": "", "title": "ねこのぼうけん", "date": "2026-09-30", "amount": "¥2,000"},
+                  {"id": "", "title": "Hat", "date": "2026-09-29", "amount": "3,20 zł"}], region="JP")
+        self.assertEqual([sync.amount_region(a, "JP") for a in ("3,20 zł", "R13.00", "R$ 9,90", "R$\xa02,50", "0,00 €", "¥1,000")],
+                         ["PL", "ZA", "BR", "BR", "JP", "JP"])
+        lists = {"PL.en": {"70050000000021": {"id": "0100AAA0001", "name": "Bunny Hat + Outfit"}},
+                 "ZA.en": {"70050000000022": {"id": "0100BBB0001", "name": "Moon Bricks Set"}},
+                 "BR.pt": {"70010000000023": {"id": "0100CCC0000", "name": "Gato Aventura"}},
+                 "JP.ja": {"70010000000024": {"id": "0100DDD0000", "name": "ほしのたび"},
+                           "70010000000025": {"id": None, "name": "ねこのぼうけん"}},
+                 "US.en": {"1": {"id": "0100AAA0001", "name": "【Costume】Bunny Outfit and Hat"},
+                           "2": {"id": "0100BBB0001", "name": "Moon Bricks"}, "3": {"id": "0100CCC0000", "name": "Cat Adventure"},
+                           "4": {"id": "0100DDD0000", "name": "Star Trip™"}}}
+        calls = []
+
+        def fake(url):
+            calls.append(url.rsplit("/", 1)[1])
+            return json.dumps(next((v for k, v in lists.items() if k in url), {}), ensure_ascii=False)
+        data = store.load_data()
+        data["owned"] = ["brawl", "brawl-bunny", "towers", "towers-moon-bricks", "cat-adventure", "cat-adventure-fox", "cat-adventure-owl",
+                         "sky-race", "star-trip", "star-trip-multiplayer-pack", "cat-trip"]
+        data["rel"] = {"brawl": {"title": "Brawl", "dlc": [["brawl-bunny", "【Costume】Bunny Outfit and Hat"]]},
+                       "towers": {"title": "Towers", "dlc": [["towers-moon-bricks", "Moon Bricks"]]},
+                       "cat-adventure": {"title": "Cat Adventure", "dlc": [["cat-adventure-fox", "Raposa Character DLC"],
+                                                                          ["cat-adventure-owl", "Owl Character DLC"]]},
+                       "sky-race": {"title": "Sky Race"},
+                       "star-trip": {"title": "Star Trip", "dlc": [["star-trip-multiplayer-pack", "Star Trip: Multiplayer Pack"]]},
+                       "cat-trip": {"title": "Cat Trip"}}
+        data["items"]["cat-trip"] = {"title": "Cat Trip", "active": False, "ids": {"JP": ["70010000000025"]}}
+        sync.sync_eshop_names(data, fake, now=2e9)
+        self.assertIn("PL.en.json", calls)
+        self.assertIn("ZA.en.json", calls)
+        rows = {r["title"]: (r["group"], r["coll"]) for r in planner.eshop_matches(data)["rows"]}
+        self.assertEqual(rows["Bunny Hat + Outfit"], ("coll", "brawl-bunny"))
+        self.assertEqual(rows["Moon Bricks Set"], ("coll", "towers-moon-bricks"))
+        self.assertEqual(rows["Gato Aventura - DLC de personagem Raposa"], ("coll", "cat-adventure-fox"))
+        self.assertEqual(rows["Sky Race (スカイレース)"], ("coll", "sky-race"))
+        self.assertEqual(rows["ほしのたび マルチプレイパック"], ("coll", "star-trip-multiplayer-pack"))
+        self.assertEqual(rows["ねこのぼうけん"], ("coll", "cat-trip"))     # Shop-ID eines erledigten Wunschtitels
+        self.assertEqual(rows["Hat"], ("unknown", None))                  # ein Wort allein reicht nicht
+
     def test_bought_dlc_stays_matched_after_leaving_missing_list(self):
         # 0.81.3: Ein gekaufter DLC fällt aus den fehlenden DLC, sobald er als Besitz zählt. Er bleibt
         # trotzdem zugeordnet (über die DLC-Liste seines Spiels), statt wieder unbekannt zu werden

@@ -22,6 +22,7 @@ VERSION = "1.7.36"
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
     ("1.7.36", "16.12.2026", [
+        "Käufe aus anderen Ländern ordnet das Tool viel öfter selbst der Sammlung zu: Das Land kommt aus der Währung des Betrags, DLC finden ihr Spiel auch mit anders sortiertem oder übersetztem Namen.",
         "Guthabenkarten nur mit Wert, ohne Preis und ohne Link, rechnet das Tool zum Kurs des Tages. Für sie erscheint „Kartenpreise prüfen“ nicht mehr.",
         "Drei Widersprüche bei den Spielerzahlen sind mit Quelle geklärt: Fall Guys online bis 32, Nintendo Switch Sports Resort online bis 16, Stardew Valley an einer Konsole bis 4.",
     ]),

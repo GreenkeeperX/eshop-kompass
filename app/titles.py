@@ -116,6 +116,10 @@ _PASSES = [(re.compile(r"アップグレードパス"), "upgrade"),
            (re.compile(r"エキスパンション ?パス"), "expansion pass")]
 
 
+# Füllwörter beim Vergleich von DLC-Namen (1.7.36), auch portugiesisch und die Kennzeichnung der Kostüme
+_FILL = {"and", "the", "of", "dlc", "pack", "de", "do", "da", "em", "e", "character", "personagem", "costume"}
+
+
 def _pass_kind(rest):
     for rx, kind in _PASSES:
         if rx.search(rest or ""):
@@ -204,6 +208,23 @@ def _eshop_matches(data):
         if " nintendo switch 2 edition" in f" {n}":
             coll_s2.setdefault(_s2base(n), s)
             coll_title.setdefault(_s2base(n), s)
+    # Shop-IDs der Sammlung (1.7.36): auch Wishlist-Einträge, die nicht mehr aktiv sind, weil du sie hast
+    coll_ids = {}
+    for s, it in list(items.items()) + list((data.get("extra") or {}).items()):
+        if s in coll:
+            for ids in (it.get("ids") or {}).values():
+                for i in ids or []:
+                    coll_ids.setdefault(str(i), s)
+    # DLC der Sammlung je Spiel (1.7.36): {Spiel: {Kennung: Wörter des DLC-Namens ohne das Spiel}}
+    coll_dlc = {}
+    for s in coll:
+        t, game = known.get(s, (None, None))
+        if game and t:
+            own = _tnorm(t)
+            gn = _tnorm(game)
+            if own.startswith(gn + " "):
+                own = own[len(gn) + 1:]
+            coll_dlc.setdefault(_s2base(game), {})[s] = set(own.split()) - _FILL
     # Kauftitel → englischer Name aus titledb (0.72), {Titel: [Name oder None, Zeitpunkt]}
     eng = {t: v[0] for t, v in (data.get("eshop_names") or {}).items() if isinstance(v, list) and v and v[0]}
     # Shop-ID und Spiel zu Pässen ohne Programm-ID (0.79)
@@ -242,6 +263,39 @@ def _eshop_matches(data):
             best = sorted((-len(w & k) / len(w | k), s) for s, k in coll_toks.items() if w & k)
             if best and -best[0][0] >= 0.75 and (len(best) == 1 or best[1][0] > best[0][0]):
                 return best[0][1]
+        return in_coll_more(title, e)
+
+    def in_coll_more(title, e):
+        """Weitere Wege in die Sammlung (1.7.36), jeweils nur bei genau einem Treffer."""
+        m = more.get(title) or {}
+        # Shop-ID aus titledb gegen die IDs der Sammlung
+        if str(m.get("ns") or "") in coll_ids:
+            return coll_ids[str(m["ns"])]
+        # Lateinischer Name vor einer Klammer: „Sky Race (スカイレース)“
+        head = re.sub(r"\s*[(（].*$", "", str(title or ""))
+        if head != title and _tnorm(head) in coll_title:
+            return coll_title[_tnorm(head)]
+        # Alle Wörter des Kaufs stecken in genau einem Namen der Sammlung, etwa „Bunny Hat + Outfit“ in
+        # „Spiel – Bunny Outfit and Hat“. Mindestens zwei Wörter; passen mehrere,
+        # zählt der kürzeste Name, wenn er der einzige so kurze ist (das Spiel vor seinen DLC)
+        for t in (title, e):
+            w = set(_tnorm(t).split()) - _FILL
+            if len(w) < 2:
+                continue
+            hit = sorted((len(k), s) for s, k in coll_toks.items() if w <= k)
+            if hit and (len(hit) == 1 or hit[0][0] < hit[1][0]):
+                return hit[0][1]
+        # Spiel und Rest aus titledb: der Rest in der Sprache des Shops gegen die DLC dieses Spiels
+        dl = coll_dlc.get(_s2base(m.get("game"))) if m.get("game") else None
+        if dl:
+            rest = set(_tnorm(m.get("rest")).split()) - _FILL
+            if rest and re.search(r"[a-z]", " ".join(rest)):
+                score = sorted((-len(rest & k), s) for s, k in dl.items() if rest & k)
+                if score and (len(score) == 1 or score[0][0] < score[1][0]):
+                    return score[0][1]
+            elif len(dl) == 1 and not _pass_kind(m.get("rest")):
+                # Japanischer Rest ohne lesbare Wörter: nur, wenn die Sammlung genau einen DLC des Spiels hat
+                return next(iter(dl))
         return None
     for e in entries:
         key, slug, how, suggest = e.get("key"), None, None, []

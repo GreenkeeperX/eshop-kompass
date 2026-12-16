@@ -50,9 +50,9 @@ danach; jeder Abschnitt wird erst nach Freigabe übernommen.
 
 Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten stehen.
 
-**Käufe zuordnen** (in Arbeit): Viele Käufe aus anderen eShops bleiben „nicht in der Sammlung“,
-vor allem Zusatzinhalte mit übersetzten Namen und neue japanische Titel, die titledb noch nicht
-kennt. Geplant ist eine bessere Erkennung des Basisspiels und der Abgleich mit vermerkten Käufen.
+**Käufe zuordnen:** Seit 1.7.36 kommt das Land eines Kaufs aus der Währung, und DLC finden ihr
+Spiel über die Wörter des Namens. Offen bleiben neue japanische Switch-2-Titel, die titledb noch
+nicht kennt; ein Ersatz für deren englische Namen fehlt noch.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den
