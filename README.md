@@ -4,10 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.36:** Käufe aus anderen Ländern ordnet das Tool viel öfter selbst der Sammlung zu,
-auch nach einem Wechsel des Kontos. Guthabenkarten nur mit Wert (etwa Codes mit festem Yen-Betrag)
-gelten zum Tageskurs und lösen „Kartenpreise prüfen“ nicht mehr aus. Drei Widersprüche bei den
-Spielerzahlen sind mit Quelle geklärt.
+**Neu in 1.7.37:** Das Lesezeichen „JP-Sprachen lesen“ liest auch die japanischen Namen deiner
+Sammlung, wenn ein Kauf aus Japan offen ist. So ordnen sich auch neue Switch-2-Titel zu, die titledb
+noch nicht kennt.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 
@@ -981,6 +980,12 @@ Tool oder, wenn der Store sie unterwegs verliert, über ein kleines Fenster des 
 Ergebnis ans Tool gibt. Zeigt eine DLC-Seite keine Sprachen, liest es die Seite des Spiels, auf
 die sie verweist. Angaben von Nintendo gehen titledb vor. Findet der Helfer unter einer ID keine
 Seite, meldet er „keine Seite“, und der nächste Abgleich sucht die ID neu.
+
+Ab 1.7.37 (Lesezeichen Stand 8) liest der Helfer auch den japanischen Namen jeder Seite. Ist ein Kauf
+mit japanischem Namen keinem Titel zugeordnet, nimmt er dazu die Titel der Sammlung mit Japan-ID, zu
+denen noch kein Kauf passt und deren Name fehlt (höchstens 60). Der Kauf passt dann über den
+japanischen Namen, Leerzeichen und Satzzeichen zählen nicht. So ordnen sich auch neue Titel zu,
+die titledb noch nicht kennt. Die Namen liegen in `data.jp_names`.
 
 ## Betrieb
 

@@ -52,7 +52,7 @@ Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten st
 
 **Käufe zuordnen:** Seit 1.7.36 kommt das Land eines Kaufs aus der Währung, und DLC finden ihr
 Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb noch nicht kennt,
-hängen an der Shop-ID aus dem Lesezeichen; liefert Nintendo sie nicht, bleibt dort „zuweisen“.
+ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den

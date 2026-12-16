@@ -82,7 +82,7 @@ def pretty_slug(slug):
     return " ".join(w[:1].upper() + w[1:] for w in words)
 
 
-_MATCH_KEYS = ("_eshop", "eshop_names", "extra", "items", "links", "owned", "rel")
+_MATCH_KEYS = ("_eshop", "eshop_names", "extra", "items", "jp_names", "links", "owned", "rel")
 
 
 def eshop_matches(data):
@@ -118,6 +118,30 @@ _PASSES = [(re.compile(r"アップグレードパス"), "upgrade"),
 
 # Füllwörter beim Vergleich von DLC-Namen (1.7.36), auch portugiesisch und die Kennzeichnung der Kostüme
 _FILL = {"and", "the", "of", "dlc", "pack", "de", "do", "da", "em", "e", "character", "personagem", "costume"}
+
+
+def _jkey(name):
+    """Japanischer Name zum Vergleichen: wie _tnorm, ohne Leerzeichen."""
+    return _tnorm(name).replace(" ", "")
+
+
+def jp_name_ids(data):
+    """Japan-IDs der Sammlung, deren japanischen Namen das Lesezeichen „JP-Sprachen lesen“ lesen soll (1.7.37):
+    nur solange ein Kauf mit japanischem Namen keinem Titel zugeordnet ist, und nur Titel der Sammlung,
+    zu denen noch kein Kauf passt und deren Name noch fehlt."""
+    rows = eshop_matches(data)["rows"]
+    if not any(r["group"] in ("unknown", "ask") and _JP_CHARS.search(str(r.get("title") or "")) for r in rows):
+        return []
+    done = {r.get("coll") for r in rows} | {r.get("slug") for r in rows}
+    coll, names, out = set(data.get("owned") or []), data.get("jp_names") or {}, []
+    for s, it in sorted((data.get("items") or {}).items()):
+        jp = ((it.get("ids") or {}).get("JP") or [None])[0]
+        if s in coll and s not in done and jp and str(jp) not in names:
+            out.append(str(jp))
+    return out[:60]
+
+
+_JP_CHARS = re.compile("[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]")
 
 
 def _pass_kind(rest):
@@ -215,6 +239,14 @@ def _eshop_matches(data):
             for ids in (it.get("ids") or {}).values():
                 for i in ids or []:
                     coll_ids.setdefault(str(i), s)
+    # Japanische Namen der Sammlung (1.7.37): vom Lesezeichen „JP-Sprachen lesen“ je Japan-ID, ohne Leerzeichen
+    # verglichen („エキスパンション・パス“ und „エキスパンションパス“)
+    jp_names = data.get("jp_names") or {}
+    coll_jp = {}
+    for i, s in coll_ids.items():
+        n = _jkey(jp_names.get(i))
+        if n:
+            coll_jp.setdefault(n, set()).add(s)
     # DLC der Sammlung je Spiel (1.7.36): {Spiel: {Kennung: Wörter des DLC-Namens ohne das Spiel}}
     coll_dlc = {}
     for s in coll:
@@ -274,6 +306,10 @@ def _eshop_matches(data):
         # Shop-ID aus titledb gegen die IDs der Sammlung
         if str(m.get("ns") or "") in coll_ids:
             return coll_ids[str(m["ns"])]
+        # Japanischer Name aus dem japanischen Shop (1.7.37)
+        hit = coll_jp.get(_jkey(title)) or set()
+        if len(hit) == 1:
+            return next(iter(hit))
         # Lateinischer Name vor einer Klammer: „Sky Race (スカイレース)“
         head = re.sub(r"\s*[(（].*$", "", str(title or ""))
         if head != title and _tnorm(head) in coll_title:

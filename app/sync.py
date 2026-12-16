@@ -1369,6 +1369,10 @@ def import_jp_langs(text, now=None):
         raise ValueError("Das ist nicht der Text des Browser-Helfers (JSON erwartet)")
     if not isinstance(found, dict):
         raise ValueError("Das ist nicht der Text des Browser-Helfers (JSON erwartet)")
+    # Japanische Namen (ab Lesezeichen 8, 1.7.37): {"_names": {Japan-ID: Name}}, für Käufe mit japanischem Namen
+    raw = found.pop("_names", None)
+    names = {str(k).strip(): " ".join(str(v).split())[:200] for k, v in (raw.items() if isinstance(raw, dict) else ())
+             if re.fullmatch(r"\d{14}", str(k).strip()) and str(v or "").strip()}
     if not _lock.acquire(blocking=False):
         raise RuntimeError("Gerade läuft ein Abgleich, bitte danach noch einmal einfügen")
     try:
@@ -1376,10 +1380,12 @@ def import_jp_langs(text, now=None):
         targets = jp_targets(data)
         now = now or time.time()
         got = empty = unknown = gone = 0
+        if names:
+            data.setdefault("jp_names", {}).update(names)
         for nsuid, value in found.items():
             recs = targets.get(str(nsuid).strip())
             if not recs:
-                unknown += 1
+                unknown += str(nsuid).strip() not in names      # nur für den Namen gelesen
                 continue
             if str(value or "").strip() == "keine Seite":
                 gone += sum(1 for rec in recs if suspect_id(rec, "JP", now)) > 0
@@ -1396,7 +1402,7 @@ def import_jp_langs(text, now=None):
         store.save_data(data)
     finally:
         _lock.release()
-    return {"read": got, "empty": empty, "unknown": unknown, "gone": gone}
+    return {"read": got, "empty": empty, "unknown": unknown, "gone": gone, "names": len(names)}
 
 
 def sync_langs(data, settings, fetch, sleep, now=None, budget=None, report_idle=True):
