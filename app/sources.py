@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.35"
+VERSION = "1.7.36"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.36", "16.12.2026", [
+        "Guthabenkarten nur mit Wert, ohne Preis und ohne Link, rechnet das Tool zum Kurs des Tages. Für sie erscheint „Kartenpreise prüfen“ nicht mehr.",
+        "Drei Widersprüche bei den Spielerzahlen sind mit Quelle geklärt: Fall Guys online bis 32, Nintendo Switch Sports Resort online bis 16, Stardew Valley an einer Konsole bis 4.",
+    ]),
     ("1.7.35", "15.12.2026", [
         "Die Versionsnummer steht als kleine Pille rechts in der Kopfzeile neben dem Knopf für die Ansicht. Nach einem Update ist sie farbig, bis du den Hinweis quittierst.",
         "Der Hinweis „Neu in Version …“ nennt gleich die Punkte der neuen Version, mit „Alle Versionen“ und „Verstanden“.",

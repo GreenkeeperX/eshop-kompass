@@ -239,6 +239,25 @@ class SourcesTest(unittest.TestCase):
 
 
 class CardsTest(unittest.TestCase):
+    @unittest.skipUnless(__import__("shutil").which("node"), "node fehlt")
+    def test_cards_at_rate_need_no_check(self):
+        # 1.7.36: Karten nur mit Wert (kein Preis, kein Link) gelten zum Tageskurs, etwa Guthaben-Codes
+        # mit festem Yen-Betrag. Sie lösen „Kartenpreise prüfen“ nicht aus, eingetragene Preise weiter
+        import subprocess
+        with open(os.path.join(os.path.dirname(__file__), "..", "app", "static", "js", "grund.js"), encoding="utf-8") as f:
+            src = f.read()
+        fn = re.search(r"function cardsOld\(code\)\{.*?\n\}", src, re.S).group(0)
+        old = (datetime.now() - timedelta(days=60)).date().isoformat()
+        cases = {"rate": [{"stock": True, "url": False, "cost": None}],
+                 "manual": [{"stock": True, "url": False, "cost": 31.0}],
+                 "link": [{"stock": True, "url": True, "cost": None}],
+                 "mixed": [{"stock": True, "url": False, "cost": None}, {"stock": True, "url": False, "cost": 9.0}]}
+        js = (f"const S={{state:{{settings:{{countries:{{X:{{cards:'500',cards_checked:'{old}'}}}}}}}}}};let R;"
+              f"function cardRows(){{return R;}}\n{fn}\nconst C={json.dumps(cases)};const o={{}};"
+              "for(const k in C){R=C[k];o[k]=cardsOld('X');}console.log(JSON.stringify(o));")
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out, {"rate": False, "manual": True, "link": True, "mixed": True})
+
     def test_card_list_formats(self):
         cards = planner.parse_card_list(
             "100 = 16,00 | https://shop/100\n"
@@ -1023,6 +1042,13 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertNotIn("https://shop.example/br25", self.data["card_prices"])
         self.assertIn("lehnt Abrufe ab", sync.status["log"][-2])
+
+    def test_card_at_rate_row(self):
+        # 1.7.36: Was cardsOld liest: Karte nur mit Wert = kein Link, kein Preis, Faktor 1 plus Gebühr
+        self.settings["countries"]["NO"].update(pay="giftcard", cards="500 1000")
+        rows = planner.card_status(self.data, self.settings, now=NOW)["NO"]
+        self.assertEqual([(r["url"], r["cost"]) for r in rows], [(False, None), (False, None)])
+        self.assertAlmostEqual(rows[0]["factor"], 1 + self.settings["card_fee_pct"] / 100, places=4)
 
     def test_card_factor_and_rating(self):
         # Faktor = Preis ÷ Wert zum Mittelkurs, bewertet je nach Land (0.53)
