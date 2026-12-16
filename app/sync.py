@@ -1073,11 +1073,13 @@ def _name_file(title, region):
 def _name_files(title, region):
     """Alle Listen, in denen ein Kauftitel gesucht wird, in dieser Reihenfolge. Lateinische Titel
     auch in der deutschen Liste (0.81): Ein deutscher Kauf, gelesen, als das Konto in Brasilien
-    stand, stand sonst nur in der brasilianischen Liste zur Wahl."""
+    stand, stand sonst nur in der brasilianischen Liste zur Wahl. Danach in der englischen (1.7.36)."""
     f = _name_file(title, region)
-    if _KANA_KANJI.search(str(title or "")) or f == "DE.de":
+    if _KANA_KANJI.search(str(title or "")):
         return [f] if f else []
-    return [x for x in (f, "DE.de") if x]
+    # Zuletzt die englische Liste (1.7.36): Käufe in Ländern ohne eindeutige Währung (Kronen, Dollar,
+    # Euro) heißen meist englisch, auch wenn das Konto beim Lesen woanders stand
+    return list(dict.fromkeys(x for x in (f, "DE.de", "GB.en") if x))
 
 
 def sync_eshop_names(data, fetch, now=None):

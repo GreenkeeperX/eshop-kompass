@@ -845,7 +845,11 @@ einmal die Woche, je Kauf frühestens nach 30 Tagen wieder). Mit dem englischen 
 oben ab; er steht grau hinter dem Kauftitel. Titel nur aus chinesischen Schriftzeichen sucht er in
 der Liste von Hongkong.
 
-Ab 1.7.36 gilt als Land eines Kaufs die Währung seines Betrags (Złoty Polen, Real Brasilien, Rand
+Ab 1.7.36 liest das Lesezeichen „Käufe lesen“ (Stand 4) auch die Shop-ID eines Kaufs mit, wenn
+Nintendo sie in der Kaufhistorie mitliefert; sie passt dann genau zu einem Titel der Sammlung. Nach
+dem Update einmal das neue Lesezeichen anlegen und „alles neu lesen“, ältere Einträge bekommen die
+ID nachgetragen. Lateinische Kauftitel sucht das Tool zuletzt auch in der englischen Liste (GB.en).
+Außerdem gilt als Land eines Kaufs die Währung seines Betrags (Złoty Polen, Real Brasilien, Rand
 Südafrika, Yen Japan, Pfund Großbritannien, Franken Schweiz), sonst das Land beim Lesen. Vorher
 suchte das Tool nach einem Wechsel des Kontos nach Japan auch polnische oder brasilianische Käufe in
 der japanischen Liste. Außerdem findet ein Kauf seinen Titel in der Sammlung jetzt auch so, jeweils

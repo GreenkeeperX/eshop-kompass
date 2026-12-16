@@ -2730,7 +2730,7 @@ class EshopHistoryTest(unittest.TestCase):
         self.imp([{"id": "", "title": "セレステ", "date": "2026-01-26"},
                   {"id": "", "title": "Algo desconhecido", "date": "2026-01-20"}], region="BR")
         lists = {"JP.ja": {"1": {"id": "0100AAA0", "name": "セレステ"}},
-                 "BR.pt": {}, "DE.de": {}, "US.en": {"3": {"id": "0100AAA0", "name": "Celeste"}}}
+                 "BR.pt": {}, "DE.de": {}, "GB.en": {}, "US.en": {"3": {"id": "0100AAA0", "name": "Celeste"}}}
         calls = []
 
         def fake(url):
@@ -2856,9 +2856,9 @@ class EshopHistoryTest(unittest.TestCase):
         data["extra"] = {"cat-journey-2-the-arena-challenge-level": {"title": "The Arena (Challenge Level)",
                                                                      "parent": "cat-journey-2", "ids": {}}}
         sync.sync_eshop_names(data, fake, now=2e9)
-        self.assertEqual(sync._name_files("Katzenreise 2", "BR"), ["BR.pt", "DE.de"])
-        self.assertEqual(sync._name_files("Katzenreise 2", "AT"), ["DE.de"])
-        self.assertEqual(data["eshop_names"]["Katzenreise 2 – Kampfarena"][2], "BR.pt,DE.de")
+        self.assertEqual(sync._name_files("Katzenreise 2", "BR"), ["BR.pt", "DE.de", "GB.en"])   # GB.en ab 1.7.36
+        self.assertEqual(sync._name_files("Katzenreise 2", "AT"), ["DE.de", "GB.en"])
+        self.assertEqual(data["eshop_names"]["Katzenreise 2 – Kampfarena"][2], "BR.pt,DE.de,GB.en")
         rows = {r["title"]: r for r in planner.eshop_matches(data)["rows"]}
         arena = rows["Katzenreise 2 – Kampfarena"]
         self.assertEqual((arena["slug"], arena["group"]), ("cat-journey-2-the-arena-challenge-level", "plan"))
@@ -2876,7 +2876,8 @@ class EshopHistoryTest(unittest.TestCase):
                   {"id": "", "title": "Sky Race (スカイレース)", "date": "2026-10-02", "amount": ""},
                   {"id": "", "title": "ほしのたび マルチプレイパック", "date": "2026-10-01", "amount": "¥1,000"},
                   {"id": "", "title": "ねこのぼうけん", "date": "2026-09-30", "amount": "¥2,000"},
-                  {"id": "", "title": "Hat", "date": "2026-09-29", "amount": "3,20 zł"}], region="JP")
+                  {"id": "", "title": "Hat", "date": "2026-09-29", "amount": "3,20 zł"},
+                  {"id": "70010000000026", "title": "そらのしま", "date": "2026-09-28", "amount": "¥3,000"}], region="JP")
         self.assertEqual([sync.amount_region(a, "JP") for a in ("3,20 zł", "R13.00", "R$ 9,90", "R$\xa02,50", "0,00 €", "¥1,000")],
                          ["PL", "ZA", "BR", "BR", "JP", "JP"])
         lists = {"PL.en": {"70050000000021": {"id": "0100AAA0001", "name": "Bunny Hat + Outfit"}},
@@ -2903,6 +2904,8 @@ class EshopHistoryTest(unittest.TestCase):
                        "star-trip": {"title": "Star Trip", "dlc": [["star-trip-multiplayer-pack", "Star Trip: Multiplayer Pack"]]},
                        "cat-trip": {"title": "Cat Trip"}}
         data["items"]["cat-trip"] = {"title": "Cat Trip", "active": False, "ids": {"JP": ["70010000000025"]}}
+        data["owned"].append("sky-island")
+        data["items"]["sky-island"] = {"title": "Sky Island", "active": False, "ids": {"JP": ["70010000000026"]}}
         sync.sync_eshop_names(data, fake, now=2e9)
         self.assertIn("PL.en.json", calls)
         self.assertIn("ZA.en.json", calls)
@@ -2914,6 +2917,7 @@ class EshopHistoryTest(unittest.TestCase):
         self.assertEqual(rows["ほしのたび マルチプレイパック"], ("coll", "star-trip-multiplayer-pack"))
         self.assertEqual(rows["ねこのぼうけん"], ("coll", "cat-trip"))     # Shop-ID eines erledigten Wunschtitels
         self.assertEqual(rows["Hat"], ("unknown", None))                  # ein Wort allein reicht nicht
+        self.assertEqual(rows["そらのしま"], ("coll", "sky-island"))       # Shop-ID vom Lesezeichen (ab 4)
 
     def test_bought_dlc_stays_matched_after_leaving_missing_list(self):
         # 0.81.3: Ein gekaufter DLC fällt aus den fehlenden DLC, sobald er als Besitz zählt. Er bleibt

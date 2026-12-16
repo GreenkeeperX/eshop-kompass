@@ -240,7 +240,10 @@ def _eshop_matches(data):
         hit = sorted({s for n, s in dl if ("upgrade pack" in n if kind == "upgrade" else n == kind)})
         return hit[0] if len(hit) == 1 else None
 
-    def in_coll(title):
+    def in_coll(title, nid=""):
+        # Shop-ID des Kaufs (ab Lesezeichen 4, wenn Nintendo sie mitliefert) gegen die IDs der Sammlung
+        if nid and str(nid) in coll_ids:
+            return coll_ids[str(nid)]
         e = eng.get(title) or ""
         # DLC heißen in titledb „Spiel: DLC“, in der Sammlung oft nur „DLC“ (0.81): auch den Teil
         # hinter dem Spielnamen versuchen
@@ -344,7 +347,7 @@ def _eshop_matches(data):
         elif (e.get("item") or "") in ("TICKET", "CATALOG_TICKET"):
             group, suggest = "ticket", []
         else:
-            in_c = in_coll(e.get("title"))
+            in_c = in_coll(e.get("title"), e.get("id"))
             m = more.get(e.get("title")) or {}
             if not in_c and _pass_kind(m.get("rest")) == "upgrade":
                 # Upgrade-Pass zu einem Spiel, das als Switch 2 Edition in der Sammlung steht (0.79)
