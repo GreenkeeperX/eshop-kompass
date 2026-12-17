@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.40"
+VERSION = "1.7.41"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.41", "17.12.2026", [
+        "Die Karten beim Überfahren eines Namens heben sich mit leicht getöntem Hintergrund und ruhigem grauem Rahmen ab.",
+    ]),
     ("1.7.40", "17.12.2026", [
         "Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du zwischen Liste, Vorschau, Kacheln und Plakat. Die Wahl merkt sich jede Seite.",
         "Fährst du mit der Maus über einen Namen, zeigt eine Karte Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC.",
