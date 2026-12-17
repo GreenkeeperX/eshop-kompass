@@ -7,7 +7,7 @@ import traceback
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
-from . import countries, planner, sources, store
+from . import bilder, countries, planner, sources, store
 
 ID_RECHECK_SECONDS = 14 * 24 * 3600   # fehlende IDs alle zwei Wochen neu suchen
 ID_RECHECK_LONG = 90 * 24 * 3600      # ... DLC, die auch titledb nicht kennt, nur alle drei Monate
@@ -2025,6 +2025,50 @@ def sync_game_info_eu(data, fetch, sleep, now=None, settings=None):
     store.save_data(data)
 
 
+BILDER_MAX = 80          # Bilder je Abgleich (1.7.39): bei rund 200 Titeln nach drei Abgleichen alle da
+BILDER_PAUSE = 0.5
+
+
+def sync_bilder(data, fetch_bytes=None, sleep=time.sleep, now=None):
+    """Bilder der Nintendo-Suche lokal speichern (1.7.39), nach und nach, höchstens BILDER_MAX je Abgleich.
+    Fehlt ein Bild (404 oder kein Bild), merkt bilder.fehlt es sich; 403 oder 429 beenden den Schritt."""
+    fetch_bytes = fetch_bytes or sources.fetch_bytes
+    now = now or datetime.now(timezone.utc)
+    weg = bilder.aufraeumen(data, now)
+    todo = bilder.offen(data, now)
+    later = max(0, len(todo) - BILDER_MAX)
+    got, miss, err, stop = [], [], 0, ""
+    for i, u in enumerate(todo[:BILDER_MAX]):
+        if i:
+            sleep(BILDER_PAUSE)
+        try:
+            body = fetch_bytes(u)
+        except sources.FetchError as e:
+            if e.status in sources.BLOCKED:
+                stop = f"Nintendo lehnt Abrufe ab (HTTP {e.status})"
+                break
+            if e.status in (404, 410):
+                miss.append(u)
+            else:
+                err += 1
+                if err >= 5:
+                    stop = f"Bildserver nicht erreichbar ({e})"
+                    break
+            continue
+        if bilder.speichern(u, body):
+            got.append(u)
+        else:
+            miss.append(u)
+    bilder.fehlt(miss, now.isoformat(timespec="seconds"), da=got)
+    st = bilder.stand()
+    if todo or weg:
+        _log(f"Bilder: {len(got)} gespeichert" + (f", {len(miss)} fehlen bei Nintendo" if miss else "")
+             + (f", {later} folgen beim nächsten Abgleich" if later else "") + (f", {weg} nicht mehr gebraucht" if weg else "")
+             + (f", abgebrochen: {stop}" if stop else "") + f"{DETAIL}{st['n']} Bilder, {st['mb']} MB")
+    elif st["n"]:
+        _log(f"Bilder: nichts fällig{DETAIL}{st['n']} Bilder, {st['mb']} MB")
+
+
 GAMESHARE_RECHECK = 7 * 24 * 3600     # Nintendos GameShare-Liste wöchentlich (1.7.2)
 
 
@@ -2470,6 +2514,7 @@ def run_sync(fetch=sources.fetch, sleep=time.sleep, by_hand=False):
         safe(sync_lows, data, settings, fetch, sleep)
         safe(sync_related, data, settings, fetch, sleep)
         safe(sync_game_info_eu, data, fetch, sleep, settings=settings)    # Spielinfos von Nintendo bestätigen (1.6.0)
+        safe(sync_bilder, data)                                             # Bilder lokal speichern (1.7.39)
         safe(sync_gameshare, data, settings, fetch)                         # GameShare-Liste, wöchentlich (1.7.2)
         safe(sync_igdb, data, settings)                                     # Koop von IGDB, mit Schlüssel (1.7.2)
         safe(sync_extra_ids, data, settings, fetch, sleep, report=False)
@@ -2516,6 +2561,7 @@ SOURCE_LINES = (
     ("lang_am", "Sprachen Amerika", r"^Sprachen Amerika"),
     ("ginfo", "Spielinfos", r"^Spielinfos (DekuDeals|Nintendo)"),
     ("gameshare", "GameShare", r"^GameShare"),
+    ("bilder", "Bilder", r"^Bilder"),
     ("igdb", "IGDB", r"^IGDB"),
     ("titledb", "titledb", r"^(titledb|IDs fehlender DLC aus titledb|Englische Namen gekaufter Titel)"),
     ("fx", "Wechselkurse", r"^Wechselkurse"),

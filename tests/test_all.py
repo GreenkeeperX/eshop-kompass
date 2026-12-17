@@ -3284,6 +3284,66 @@ class CollectionTest(unittest.TestCase):
         rows = {r["slug"]: r for r in planner.radar(data, settings)}
         self.assertEqual(rows[wish]["img"]["wide"], nin["img"]["wide"])
 
+    def test_images_saved_and_served(self):
+        # 1.7.39: Bilder im Datenordner, nach und nach; 404 merkt sich das Tool, 403 beendet den Schritt;
+        # /bild liefert gespeicherte Bilder, leitet sonst nur an Nintendos Bildserver weiter
+        import http.client
+        import threading
+        from http.server import ThreadingHTTPServer
+        from app import bilder, server
+        data, settings = sample()
+        base = "https://fs-prod-cdn.nintendo-europe.com/media/images/"
+        data["rel"] = {"game-a": {"nin": {"img": {"wide": base + "a.jpg", "square": base + "a_sq.jpg"}}},
+                       "game-b": {"nin": {"img": {"wide": base + "b.jpg"}}},
+                       "game-c": {"nin": {"img": {"wide": "https://example.org/c.jpg"}}}}
+        self.assertEqual(bilder.wanted(data), [base + "a.jpg", base + "b.jpg", base + "a_sq.jpg"])
+        jpg = b"\xff\xd8\xff\xe0" + b"0" * 100
+
+        def fb(url):
+            if url.endswith("b.jpg"):
+                raise sources.FetchError(url, 404)
+            return jpg
+        sync.sync_bilder(data, fb, lambda s: None)
+        self.assertEqual(bilder.stand()["n"], 2)
+        self.assertIn(base + "b.jpg", bilder.fehlend())
+        self.assertIn("Bilder: 2 gespeichert, 1 fehlen bei Nintendo", "\n".join(sync.status["log"]))
+        self.assertEqual(bilder.offen(data), [])
+        g = {"nin": {"img": {"wide": base + "b.jpg", "square": base + "a_sq.jpg"}}}
+        self.assertEqual(planner._img(g), {"square": base + "a_sq.jpg", "src": "Nintendo"})
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            def get(u):
+                c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+                c.request("GET", "/bild?u=" + urllib.parse.quote(u, safe=""), headers={"Host": "localhost"})
+                r = c.getresponse()
+                out = (r.status, r.getheader("Content-Type"), r.getheader("Location"), r.read())
+                c.close()
+                return out
+            self.assertEqual(get(base + "a.jpg")[:2], (200, "image/jpeg"))
+            self.assertEqual(get(base + "neu.jpg")[2], base + "neu.jpg")
+            self.assertEqual(get(base + "b.jpg")[0], 404)
+            self.assertEqual(get("https://example.org/c.jpg")[0], 404)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        # 403 beendet den Schritt nach dem ersten Bild
+        data["rel"]["game-d"] = {"nin": {"img": {"wide": base + "d.jpg"}}}
+        data["rel"]["game-e"] = {"nin": {"img": {"wide": base + "e.jpg"}}}
+        asked = []
+
+        def deny(url):
+            asked.append(url)
+            raise sources.FetchError(url, 403)
+        sync.sync_bilder(data, deny, lambda s: None)
+        self.assertEqual(len(asked), 1)
+        self.assertIn("HTTP 403", sync.status["log"][-1])
+        # Nicht mehr gebrauchte Bilder erst nach der Gnadenfrist, nie mehr als die Hälfte
+        data["rel"] = {"game-x": {"nin": {"img": {"wide": base + "x.jpg"}}}}
+        now = datetime.now(timezone.utc)
+        self.assertEqual(bilder.aufraeumen(data, now), 0)
+        self.assertEqual(bilder.aufraeumen(data, now + timedelta(days=bilder.GNADE_TAGE + 1)), 1)
+
     def test_game_infos_mark_single_source(self):
         # 1.6.1: Ansicht „Spiele“: Genre deutsch und je Quelle bestätigt, Spieler gegen Nintendos
         # Höchstzahl, Jahr und Verlag mit Widerspruch, Switch 2 aus dem Namen, ungelesene Spiele dabei

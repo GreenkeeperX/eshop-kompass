@@ -4,9 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.38:** Der Abgleich liest bei Nintendo die Bilder deiner Spiele mit, für die Wishlist
-auch Genre, Spieler und Kurzbeschreibung. Angezeigt werden sie mit den neuen Ansichten (Liste,
-Vorschau, Kacheln, Plakat) in einer der nächsten Versionen.
+**Neu in 1.7.39:** Die Bilder deiner Spiele und Wünsche liest der Abgleich bei Nintendo und speichert
+sie nach und nach im Datenordner (Ordner `bilder/`). Angezeigt werden sie mit den neuen Ansichten in der
+nächsten Version.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 

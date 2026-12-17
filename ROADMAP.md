@@ -57,8 +57,8 @@ ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-
 **Ansichten mit Bildern (Entscheidung 16.12.2026):** Wishlist (Liste) und Sammlung · Spiele bekommen
 die Ansichten Liste, Vorschau, Kacheln und Plakat wie der VR-Navigator, mit Namen im Plakat;
 Hoverkarten überall, auch in Tabelle, Korb, Sammlung · DLC und im Kaufplan; DLC bekommen keine eigenen
-Kacheln. Seit 1.7.38 liest der Abgleich die Bilder der Nintendo-Europa-Suche, auch für die Wishlist.
-Als Nächstes: Bilder lokal speichern und über den eigenen Server ausliefern, dann die Ansichten.
+Kacheln. Seit 1.7.38 liest der Abgleich die Bilder der Nintendo-Europa-Suche, auch für die Wishlist, seit 1.7.39
+speichert er sie im Datenordner. Als Nächstes: die Ansichten.
 Später: Bilder aus titledb für Spiele ohne europäische ID.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen

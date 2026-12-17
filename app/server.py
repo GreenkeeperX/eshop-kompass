@@ -12,7 +12,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import countries, planner, sources, store, sync
+from . import bilder, countries, planner, sources, store, sync
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
@@ -180,6 +180,32 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _bild(self):
+        """Bild aus dem Datenordner (1.7.39), sonst Weiterleitung an Nintendos Bildserver; andere Adressen und
+        bekannte Fehlbilder 404. Gespeicherte Bilder darf der Browser einen Tag behalten."""
+        u = (urllib.parse.parse_qs(self.path.partition("?")[2]).get("u") or [""])[0]
+        if not bilder.erlaubt(u) or u in bilder.fehlend():
+            self._send(404, {"error": "kein Bild"})
+            return
+        p, typ = bilder.datei(u)
+        if p:
+            with open(p, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", typ)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "private, max-age=86400")
+        else:
+            body = b""
+            self.send_response(302)
+            self.send_header("Location", u)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
     def _body(self, limit=1_000_000):
         # Nur JSON annehmen: Ein einfaches Formular einer fremden Seite im
         # Browser kann so keine Einstellungen ändern oder Abgleiche starten.
@@ -216,6 +242,8 @@ class Handler(BaseHTTPRequestHandler):
                                else "text/javascript; charset=utf-8")
             elif path == "/api/state":
                 self._send(200, state())
+            elif path == "/bild":
+                self._bild()
             elif path == "/api/neuigkeiten":
                 # ganze Versionsgeschichte; mit ?version=… nur dieser Eintrag für den Hinweis „Neu in Version …“ (1.7.35)
                 v = urllib.parse.parse_qs(self.path.partition("?")[2]).get("version", [None])[0]

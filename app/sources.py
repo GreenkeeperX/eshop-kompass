@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.38"
+VERSION = "1.7.39"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.39", "17.12.2026", [
+        "Die Bilder deiner Spiele und Wünsche speichert das Tool nach und nach im Datenordner, rund 80 je Abgleich. Fehlt ein Bild bei Nintendo, merkt es sich das und fragt erst nach zwei Monaten wieder.",
+    ]),
     ("1.7.38", "17.12.2026", [
         "Der Abgleich liest bei Nintendo die Bilder deiner Spiele mit, und für die Titel der Wishlist jetzt auch Genre, Spieler und Kurzbeschreibung. Angezeigt werden sie mit den neuen Ansichten in einer der nächsten Versionen.",
     ]),
@@ -906,6 +909,24 @@ def fetch(url, timeout=25, ua=None):
     if r["status"] >= 400:
         raise FetchError(url, r["status"])
     return r["text"]
+
+
+def fetch_bytes(url, timeout=25, limit=4 << 20):
+    """HTTP GET für Bilder (1.7.39): gibt Bytes zurück, höchstens `limit`. Wirft FetchError mit Statuscode."""
+    why = blocked_target(url)
+    if why:
+        raise FetchError(url, 0, why)
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/*"})
+    try:
+        with _opener.open(req, timeout=timeout) as resp:
+            raw = resp.read(limit + 1)
+    except urllib.error.HTTPError as e:
+        raise FetchError(url, e.code)
+    except Exception as e:
+        raise FetchError(url, 0, str(e)[:160])
+    if len(raw) > limit:
+        raise FetchError(url, 0, "Bild zu groß")
+    return raw
 
 
 _plain_fetch = fetch      # echter Abruf; Tests setzen eigene Funktionen ein

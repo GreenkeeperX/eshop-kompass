@@ -1323,12 +1323,19 @@ def radar(data, settings, targets=None, now=None):
 
 
 def _img(*recs):
-    """Erstes Bild der Nintendo-Suche (1.7.38) aus rel- oder items-Einträgen: {wide, square, src}."""
+    """Erstes Bild der Nintendo-Suche (1.7.38) aus rel- oder items-Einträgen: {wide, square, src}. Ab 1.7.39 ohne
+    Bilder, die bei Nintendo fehlen (bilder.fehlend): die Oberfläche zeigt dann das Plattform-Zeichen."""
+    miss = _missing_imgs()
     for r in recs:
-        im = ((r or {}).get("nin") or {}).get("img") or {}
+        im = {k: v for k, v in (((r or {}).get("nin") or {}).get("img") or {}).items() if v and v not in miss}
         if im.get("wide") or im.get("square"):
             return dict(im, src="Nintendo")
     return None
+
+
+def _missing_imgs():
+    from . import bilder              # spät geladen: bilder lädt sources, planner wird früh gebraucht
+    return bilder.fehlend()
 
 
 def wish_info(data, slug):
