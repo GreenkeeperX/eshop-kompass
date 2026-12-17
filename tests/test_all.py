@@ -3338,6 +3338,23 @@ class CollectionTest(unittest.TestCase):
             self.assertEqual([t["titel"] for t in sp["teile"]], ["Bilder", "Abgleichsdaten (data.json)"])
             self.assertEqual(sp["gesamt"], sum(t["bytes"] for t in sp["teile"]))
 
+    def test_dlc_without_parent_and_storage_lock(self):
+        # 1.7.51: ein Zusatzinhalt ohne Hauptspiel-Link ist kein Spiel der Sammlung (DLC-Liste eines Spiels oder Name);
+        # Speicherplatz liest data.json nur, wenn wirklich gezählt wird
+        from app import bilder
+        data = {"owned": ["moon-rover", "moon-rover-dlc-pack-1", "moon-rover-pass", "dlc-quest"],
+                "rel": {"moon-rover": {"title": "Moon Rover", "dlc": [["moon-rover-pass", "Moon Rover Pass"]]},
+                        "moon-rover-dlc-pack-1": {"title": "Moon Rover DLC Pack 1"},
+                        "moon-rover-pass": {"title": "Moon Rover Pass"},
+                        "dlc-quest": {"title": "DLC Quest"}}}
+        self.assertEqual(planner.owned_games(data), ["moon-rover", "dlc-quest"])
+        d = tempfile.mkdtemp()
+        calls = []
+        with mock.patch.object(store, "DATA_DIR", d):
+            first = bilder.speicherplatz(lambda: calls.append(1) or {}, force=True)
+            self.assertIs(bilder.speicherplatz(lambda: calls.append(1) or {}), first)
+        self.assertEqual(calls, [1])
+
     def test_sgdb_titles_without_image(self):
         # 1.7.50: SteamGridDB nur für Titel ganz ohne Bild (mit EU-ID erst nach Nintendo und titledb), nur bei genau
         # gleichem Namen; Bild im Bildspeicher und in planner._img mit Quelle SteamGridDB

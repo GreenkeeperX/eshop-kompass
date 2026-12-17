@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
@@ -241,18 +242,29 @@ def belegung(data):
 
 SPEICHER_S = 300            # so lange gilt eine Zählung des Speicherplatzes (1.7.49)
 _sp = {"at": 0.0, "dir": None, "data": None}
+_sp_lock = threading.Lock()   # 1.7.51 wie im Pokédex: nur eine Zählung zugleich; wer währenddessen fragt, bekommt ihr Ergebnis
 NAMEN = {"data.json": "Abgleichsdaten", "history.json": "Preisaufzeichnung", "eshop_history.json": "Kaufprotokoll",
          "ui.json": "Ansicht, Körbe und Zielpreise", "bilder.json": "Bilder: Fehlversuche, Aufräumen"}
 
 
-def speicherplatz(data, force=False):
+def speicherplatz(data_fn, force=False):
     """Speicherplatz des Datenordners wie im Pokédex und im VR-Navigator (1.7.49): {gesamt, frei, platte, teile:
     [{titel, bytes, dateien, teile?}]}, groß zuerst; Bilder nach Art, Unterordner je Datei, kleine Dateien zusammen.
-    Gezählt höchstens alle SPEICHER_S Sekunden."""
+    Gezählt höchstens alle SPEICHER_S Sekunden. Ab 1.7.51 zählt immer nur einer (Sperre wie im Pokédex 0.99.50, wo
+    mehrere Zählungen zugleich den Abgleich bremsten), und data.json liest erst, wer wirklich zählt (data_fn)."""
+    import time
+    angefragt = time.monotonic()
+    with _sp_lock:
+        if _sp["data"] and _sp["dir"] == store.DATA_DIR and _sp["at"] >= angefragt:
+            return _sp["data"]           # während des Wartens fertig gezählt
+        if not force and _sp["data"] and _sp["dir"] == store.DATA_DIR and time.monotonic() - _sp["at"] < SPEICHER_S:
+            return _sp["data"]
+        return _zaehlen(data_fn() if callable(data_fn) else data_fn)
+
+
+def _zaehlen(data):
     import shutil
     import time
-    if not force and _sp["data"] and _sp["dir"] == store.DATA_DIR and time.monotonic() - _sp["at"] < SPEICHER_S:
-        return _sp["data"]
     teile, klein = [], []
     try:
         names = sorted(os.listdir(store.DATA_DIR))

@@ -513,14 +513,39 @@ def owned_sources(data, settings=None):
     return out
 
 
+# Zusatzinhalt am Namen erkennbar (1.7.51), wenn die Seite kein Hauptspiel nennt: „<Spiel> DLC Pack 1“, „<Spiel>
+# Expansion Pass“. Nur hinter einem Namen, damit Spiele wie „DLC Quest“ Spiele bleiben
+_DLC_NAME = re.compile(r"\S\s+(?:[-–:]\s*)?(?:DLC|Expansion Pass|Season Pass|Erweiterungspass|Booster Course Pass)\b", re.I)
+
+
+def dlc_slugs(data):
+    """Was ein Zusatzinhalt ist, auch ohne Hauptspiel auf der eigenen Seite (1.7.51): DekuDeals nennt das Hauptspiel
+    (parent), ein Spiel führt den Titel unter seinen DLC, oder der Name sagt es (_DLC_NAME). Vorher stand etwa ein
+    „DLC Pack 1“ ohne Hauptspiel-Link als Spiel in der Sammlung."""
+    rel = data.get("rel") or {}
+    out = {s for s, e in rel.items() if (e or {}).get("parent")}
+    for e in rel.values():
+        for x in (e or {}).get("dlc") or []:
+            if isinstance(x, (list, tuple)) and x:
+                out.add(x[0])
+    items = data.get("items") or {}
+    for s in set(rel) | set(data.get("owned") or []):
+        t = (rel.get(s) or {}).get("title") or (items.get(s) or {}).get("title") or ""
+        if _DLC_NAME.search(t):
+            out.add(s)
+    return out
+
+
 def owned_games(data, settings=None):
     """Spiele, deren DLC die Sammlung zeigt: die der DekuDeals-Sammlung und Spiele, die du
-    nur über ein Paket hast (etwa eine Deluxe Edition), sobald ihre Seite gelesen ist."""
+    nur über ein Paket hast (etwa eine Deluxe Edition), sobald ihre Seite gelesen ist. Ab 1.7.51 ohne
+    Zusatzinhalte, die ihr Hauptspiel nicht nennen (dlc_slugs)."""
     rel = data.get("rel") or {}
-    games = list(dict.fromkeys(data.get("owned") or []))
+    dlc = dlc_slugs(data)
+    games = [s for s in dict.fromkeys(data.get("owned") or []) if s not in dlc]
     known = set(games)
     for slug in sorted(pack_parts(data, set(games) | eshop_matches(data)["owned"], pack_block(settings))):
         e = rel.get(slug)
-        if slug not in known and e and not e.get("parent"):
+        if slug not in known and e and not e.get("parent") and slug not in dlc:
             games.append(slug)
     return games

@@ -17,10 +17,17 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.50"
+VERSION = "1.7.51"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.51", "17.12.2026", [
+        "Alle Marken und Blasen (Urteil, Wechselstufe, DLC, Chips, Filter) sitzen mittig in ihrem Rahmen, Rahmen und Text gehen zusammen.",
+        "Rabatt in Blau jetzt auch bei DLC auf der Wishlist in der Sammlung; „nicht im eShop gefunden“ steht in der Tabelle nur noch bei den Preisen.",
+        "Zusatzinhalte ohne Hauptspiel-Link bei DekuDeals (etwa „DLC Pack 1“) stehen nicht mehr als Spiel in der Sammlung.",
+        "Bilder erscheinen erst, wenn ihr Format feststeht, und springen nicht mehr, auch nicht in der Hoverkarte oder beim Reiterwechsel.",
+        "Einstellungen: Abstand unter der Sprungleiste, rechts „alle aufklappen · alle zuklappen“ wie im VR-Navigator; der Speicherplatz zählt nie zweimal zugleich.",
+    ]),
     ("1.7.50", "17.12.2026", [
         "Titel ohne Bild von Nintendo bekommen Szenen und Hülle von IGDB, sonst ein Titelbild von SteamGridDB (nur bei genau gleichem Namen).",
         "Die Schlüssel stehen jetzt wie im VR-Navigator zusammen unter Quellen, „Konten und Schlüssel“: IGDB und neu SteamGridDB.",

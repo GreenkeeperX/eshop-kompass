@@ -24,13 +24,22 @@ const evPf = (s2, small) => `<span class="pf${s2 ? " pf-s2" : ""}" aria-hidden="
 // Lädt ein Bild nicht, verschwindet es, und das Zeichen darunter bleibt stehen
 // Bilder in anderem Seitenverhältnis als 2:1 (etwa nur das quadratische) ganz zeigen statt beschnitten (1.7.42)
 // 1.7.46: dahinter eine unscharfe Fassung desselben Bilds statt grauer Balken (Klasse cvp am Rahmen, --cvbg)
+// 1.7.51: Bilder erscheinen erst, wenn ihr Format feststeht (Klasse ld), statt erst beschnitten und dann ganz. Das
+// Seitenverhältnis bleibt je Bild gemerkt (EV_R): beim nächsten Zeichnen, etwa nach einem Reiterwechsel oder in der
+// Hoverkarte, sitzt es sofort richtig (evPrep direkt nach dem Einsetzen)
+const EV_R = new Map();
 const evFit = img => {
-  const r = img.naturalWidth / (img.naturalHeight || 1);
+  const u = img.getAttribute("src");
+  const r = img.naturalWidth ? img.naturalWidth / (img.naturalHeight || 1) : EV_R.get(u);
+  if(!r) return;
+  EV_R.set(u, r);
+  img.classList.add("ld");
   if(Math.abs(r - 2) <= .15) return;
   img.classList.add("cv");
   const p = img.parentElement;
   if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
 };
+const evPrep = root => { for(const im of root.querySelectorAll("img[src^='/bild']")) if(EV_R.has(im.getAttribute("src")) || (im.complete && im.naturalWidth)) evFit(im); };
 // 1.7.50: Quelle im Tooltip; SteamGridDB nur über den Namen zugeordnet, von Nutzern gestaltet
 const SGDB_TIP = "Bild von SteamGridDB, von Nutzern gestaltet; der Titel ist dort nur über den Namen zugeordnet";
 const evSrcTip = (im, small) => im.src === "SteamGridDB" ? SGDB_TIP : im.src === "IGDB" ? "Bild von IGDB" : im.src === "titledb" && !(small && im.square) ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
@@ -136,7 +145,7 @@ function evShow(el){
   if(!html) return;
   let c = document.getElementById("hc");
   if(!c){ c = document.createElement("div"); c.id = "hc"; c.className = "ghc"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); }
-  c.innerHTML = html; c.hidden = false; evPlace(c, el);
+  c.innerHTML = html; evPrep(c); c.hidden = false; evPlace(c, el);
 }
 const evHide = () => { clearTimeout(evTimer); const c = document.getElementById("hc"); if(c) c.hidden = true; };
 if(window.matchMedia && matchMedia("(hover: hover)").matches){

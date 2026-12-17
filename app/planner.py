@@ -2139,7 +2139,9 @@ def collection(data, settings, targets=None, now=None, rows=None):
                 row.update(verdict=r["verdict"], reason=r.get("reason"),
                            eur=best.get("eur") if best else None, est=bool(best and best.get("est")),
                            code=shown.get("code"), name=shown.get("name"),
-                           end=best.get("end") if best and best.get("sale") else None)
+                           end=best.get("end") if best and best.get("sale") else None,
+                           # 1.7.51: Rabatt auch bei DLC auf der Wishlist (blau vor dem Land, wie ohne Wishlist)
+                           sale=bool(best and best.get("sale")), pct=best.get("pct") if best and best.get("sale") else None)
             elif xctx and not row["have"] and not row["ignored"] and not row["gone"]:
                 best = _extra_best(xctx, d_slug)
                 if best:

@@ -65,7 +65,7 @@ function viewSettings(){
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", er.filter(r => ["unknown", "ask", "plan"].includes(r.group)).length, "Käufe offen"],
     ["set-quellen", "Quellen", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"]];
-  let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}</a>`).join("")}<span class="saved" id="saved"></span></div>
+  let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
     <form class="set" id="setForm">
     <section class="setc"><h3 class="sec" id="set-laender">Länder</h3>
     <div class="fields" style="max-width:380px"><label class="f" title="Für dieses Land gilt keine Mindestersparnis, du bist ja schon dort.">Konto steht aktuell in<select name="current_country"><option value="">nicht angegeben</option>${
