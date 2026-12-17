@@ -588,7 +588,7 @@ function pickFirst(inp){
    Wishlist, wie in der Tabelle; Angebotsende oder „normal“ zum Preisverlauf, das genaue Ende bleibt im Tooltip */
 const isWish = slug => S.state.radar.some(r => r.slug === slug);
 // Als Span mit Rolle Link, nicht als Knopf: Ein Knopf ist ein Block und brach den zweizeiligen DLC-Namen um die Marken herum
-const titleBtn = (slug, inner) => isWish(slug) ? `<span class="plain" role="link" tabindex="0" data-act="gotitle" data-s="${esc(slug)}" title="Einzelheiten in der Liste">${inner}</span>` : inner;
+const titleBtn = (slug, inner) => isWish(slug) ? `<span class="plain" role="link" tabindex="0" data-act="gotitle" data-s="${esc(slug)}" data-hc="w:${esc(slug)}">${inner}</span>` : inner;
 const endBtn = (slug, x) => String(slug).startsWith("nso-") ? (x.sale ? endCell(x.end) : `<span class="mut">normal</span>`)
   : `<button class="plain" data-act="verlauf" data-s="${esc(slug)}" title="Klick öffnet den Preisverlauf">${x.sale ? endCell(x.end, "", " · Klick öffnet den Preisverlauf") : `<span class="mut">normal</span>`}</button>`;
 /* Titel- und Bestpreisspalte bleiben stehen (1.2.0): Die zweite braucht die Breite der ersten */

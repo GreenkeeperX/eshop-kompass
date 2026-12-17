@@ -17,10 +17,21 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.37"
+VERSION = "1.7.40"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.40", "17.12.2026", [
+        "Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du zwischen Liste, Vorschau, Kacheln und Plakat. Die Wahl merkt sich jede Seite.",
+        "Fährst du mit der Maus über einen Namen, zeigt eine Karte Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC.",
+        "Aufgeklappte Einzelheiten zeigen das Bild links. In Sammlung · Spiele ist die Spalte Genre schmaler, damit die Namen mehr Platz haben.",
+    ]),
+    ("1.7.39", "17.12.2026", [
+        "Die Bilder deiner Spiele und Wünsche speichert das Tool nach und nach im Datenordner, rund 80 je Abgleich. Fehlt ein Bild bei Nintendo, merkt es sich das und fragt erst nach zwei Monaten wieder.",
+    ]),
+    ("1.7.38", "17.12.2026", [
+        "Der Abgleich liest bei Nintendo die Bilder deiner Spiele mit, und für die Titel der Wishlist jetzt auch Genre, Spieler und Kurzbeschreibung. Angezeigt werden sie mit den neuen Ansichten in einer der nächsten Versionen.",
+    ]),
     ("1.7.37", "16.12.2026", [
         "Das Lesezeichen „JP-Sprachen lesen“ liest auch die japanischen Namen deiner Sammlung, wenn ein Kauf aus Japan offen ist. So ordnen sich auch neue Switch-2-Titel zu, die titledb noch nicht kennt. Bitte das Lesezeichen einmal neu anlegen.",
     ]),
@@ -905,6 +916,24 @@ def fetch(url, timeout=25, ua=None):
     return r["text"]
 
 
+def fetch_bytes(url, timeout=25, limit=4 << 20):
+    """HTTP GET für Bilder (1.7.39): gibt Bytes zurück, höchstens `limit`. Wirft FetchError mit Statuscode."""
+    why = blocked_target(url)
+    if why:
+        raise FetchError(url, 0, why)
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/*"})
+    try:
+        with _opener.open(req, timeout=timeout) as resp:
+            raw = resp.read(limit + 1)
+    except urllib.error.HTTPError as e:
+        raise FetchError(url, e.code)
+    except Exception as e:
+        raise FetchError(url, 0, str(e)[:160])
+    if len(raw) > limit:
+        raise FetchError(url, 0, "Bild zu groß")
+    return raw
+
+
 _plain_fetch = fetch      # echter Abruf; Tests setzen eigene Funktionen ein
 
 
@@ -1535,8 +1564,22 @@ def fetch_langs_eu(nsuids, fetch=fetch, pause=None, out=None, done=None):
 INFO_EU_FIELDS = ("nsuid_txt,title,pretty_game_categories_txt,players_from,players_to,play_mode_tv_mode_b,"
                   "play_mode_tabletop_mode_b,play_mode_handheld_mode_b,multiplayer_mode,paid_subscription_online_play_b,"
                   "publisher,dates_released_dts,age_rating_type,age_rating_value,system_names_txt,playable_on_txt,"
-                  "players_from_system_i,players_to_system_i,players_from_online_i,players_to_online_i,language_availability,url,excerpt")
+                  "players_from_system_i,players_to_system_i,players_from_online_i,players_to_online_i,language_availability,url,excerpt,"
+                  "image_url_h2x1_s,image_url_sq_s")
 SOLR_DE_URL = SOLR_URL.replace("/en/", "/de/")     # Kurzbeschreibung auf Deutsch (1.7.11)
+
+
+# Bilder (1.7.38): nur von Nintendos eigenen Bildservern, nur https
+IMG_HOSTS = ("fs-prod-cdn.nintendo-europe.com", "www.nintendo.com", "assets.nintendo.com", "img-eshop.cdn.nintendo.net")
+
+
+def img_url(url):
+    """Bildadresse aus der Nintendo-Suche oder None: //… wird https://…, nur bekannte Bildserver."""
+    u = str(url or "").strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    m = re.match(r"https://([^/:?#]+)/\S+$", u)
+    return u[:400] if m and m.group(1).lower() in IMG_HOSTS else None
 
 
 def clean_desc(text, limit=1500):
@@ -1599,6 +1642,10 @@ def parse_info_eu(payload):
             x["page"] = page_id(d["url"])          # Seitenkennung, für die GameShare-Liste (1.7.2)
         if clean_desc(d.get("excerpt")):
             x["desc_en"] = clean_desc(d["excerpt"])    # englisch, falls die deutsche Suche nichts nennt (1.7.11)
+        # Bilder (1.7.38): breit 2:1 für Kacheln und Einzelheiten, quadratisch für kleine Vorschaubilder
+        im = {k: img_url(d.get(f)) for k, f in (("wide", "image_url_h2x1_s"), ("square", "image_url_sq_s"))}
+        if any(im.values()):
+            x["img"] = {k: v for k, v in im.items() if v}
         for n in d.get("nsuid_txt") or []:
             out[str(n)] = x
     return out

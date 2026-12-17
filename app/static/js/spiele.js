@@ -240,7 +240,8 @@ function gRow(g, pick){
     ["c-pl", "Koop", coop], ["r", "Metacritic", gScore(g)],
     ["r", "Spielzeit", g.hours ? `<span title="${esc(gHltbTip(g))}">${gHours(g.hours)}</span>` : ""], ["c-gen", "Genre", gGenres(g)], ["r", "Jahr", gYear(g)]];
   const tip = g.title + (g.via ? ` · aus: ${g.via}` : "") + " · Einzelheiten";
-  return `<div class="gr${open ? " open" : ""}"><span class="t"><button class="link g-n" data-act="gopen" data-s="${esc(g.slug)}" aria-expanded="${open}" title="${esc(tip)}">${esc(g.title)}</button>${gBadges(g)}${g.via ? `<small class="mut gvia" title="${esc("Hast du im Paket " + g.via)}">aus: ${esc(gPackShort(g.title, g.via))}</small>` : ""}</span>` +
+  const th = evGet("spiele") === "thumb";
+  return `<div class="gr${open ? " open" : ""}${th ? " th" : ""}"><span class="t">${th ? `<span class="gth-w" data-hc="g:${esc(g.slug)}">${evThumb(evImg(g), !!g.s2)}</span>` : ""}<button class="link g-n" data-act="gopen" data-s="${esc(g.slug)}" aria-expanded="${open}"${open || pick ? ` title="${esc(tip)}"` : ` data-hc="g:${esc(g.slug)}"`}>${esc(g.title)}</button>${gBadges(g)}${g.via ? `<small class="mut gvia" title="${esc("Hast du im Paket " + g.via)}">aus: ${esc(gPackShort(g.title, g.via))}</small>` : ""}</span>` +
     cells.map(([c, lab, v]) => `<span class="${c}${v ? "" : " nil"}" data-l="${lab}">${v || G_NIL}</span>`).join("") + `</div>` + (open ? gDetail(g) : "");
 }
 const G_FILLED = {genre: "Genre", players: "Spieler", modes: "Spielmodi", mc: "Wertung", mcu: "Wertung", oc: "Wertung", hltb: "Spielzeit",
@@ -302,7 +303,8 @@ function gDetail(g){
   const langs = g.langs && g.langs.length ? `<span title="${esc("Sprachen laut Nintendo Europa: " + langDe(g.langs.join(", ")))}">${g.langs.includes("german") ? `Deutsch${g.langs.length > 1 ? ` und ${g.langs.length - 1} weitere Sprachen` : ""}` : `<span class="gno">ohne Deutsch</span>`}</span>` : "";
   const small = [langs, g.size_gb && `${num(g.size_gb)} GB`, g.bought && `gekauft am ${dmy(g.bought)}`, pk, ed,
     `<a class="tl" href="${esc(deku(g.slug))}" target="_blank" rel="noopener">DekuDeals</a>${g.nin ? ", von Nintendo geprüft" : g.read ? ", noch nicht von Nintendo geprüft" : ", Seite noch nicht gelesen"}`].filter(Boolean).join(" · ");
-  return `<div class="gd"><div class="gdf">${facts}</div><div class="gdm"><span class="fl">Mein Stand</span><span class="gmk">${mine}</span>${desc}</div><p class="hint gds">${small}</p></div>`;
+  const im = evImg(g);
+  return `<div class="gd${im ? " gdi" : ""}">${im ? `<div class="gdl">${evDetImg(im)}<div class="gdf">${facts}</div></div>` : `<div class="gdf">${facts}</div>`}<div class="gdm"><span class="fl">Mein Stand</span><span class="gmk">${mine}</span>${desc}</div><p class="hint gds">${small}</p></div>`;
 }
 function gMenu(k, head, n, body){
   return `<details class="gmenu" data-gm="${k}" ${S.gMenu === k ? "open" : ""}><summary>${head}${n ? ` <span class="cnt">${n}</span>` : ""}</summary><div class="pop">${body}</div></details>`;
@@ -332,7 +334,7 @@ function viewGames(){
     ${label ? `<div class="chips gact">${d.how.map(h => `<button class="fb" data-act="ghowoff" data-v="${h}" title="Filter entfernen">${esc((G_HOW.find(x => x[0] === h) || [h, h])[1])} ×</button>`).join("")}${d.g.map(x => `<button class="fb" data-act="ggoff" data-v="${esc(x)}" title="Filter entfernen">${esc(x)} ×</button>`).join("")}<button class="link gres" data-act="greset">alle Filter zurücksetzen</button></div>` : ""}`;
   const tools = `<div class="tools"><span class="sbox"><input type="search" id="gq" placeholder="Spiel, Genre oder Verlag" aria-label="Spiel, Genre oder Verlag suchen" value="${esc(d.q)}">${d.q ? `<button class="sx" data-act="gqclear" title="Suche leeren (Esc)">×</button>` : ""}</span>
     <label>Sortieren <select data-gset="sort">${S.sorts.spiele ? `<option value="" selected>${G_TH[S.sorts.spiele.k] || "Spalte"} ${S.sorts.spiele.dir > 0 ? "▲" : "▼"}</option>` : ""}${opt(G_SORTS, S.sorts.spiele ? "" : d.sort)}</select></label>${d.sort === "random" && !S.sorts.spiele ? `<button class="fb" data-act="gshuffle">Neu mischen</button>` : ""}
-    <span class="foldall"><button class="link" data-act="gall" data-v="1">alle aufklappen</button> · <button class="link" data-act="gall" data-v="">alle zuklappen</button></span></div>`;
+    <span class="foldall"><button class="link" data-act="gall" data-v="1">alle aufklappen</button> · <button class="link" data-act="gall" data-v="">alle zuklappen</button></span>${evSeg("spiele")}</div>`;
   const pickCard = d.mix === "surprise" ? `<section class="box gpick"><h3>Vorschlag${label ? ` <span class="mut">${esc(label)}</span>` : ""}</h3>
     ${pick.length ? `<div class="glist">${pick.map(g => gRow(g, true)).join("")}</div>` : `<p class="hint">Nichts passt zu den Filtern.</p>`}
     <p class="gpa"><button data-act="gmixoff" data-v="surprise">Schließen</button> <button class="primary" data-act="gmix" data-v="surprise">Noch mal</button></p></section>` : "";
@@ -340,7 +342,8 @@ function viewGames(){
   const note = `<p class="hint">${rows.length === all.length ? `Alle ${all.length} Spiele` : `${rows.length} von ${all.length} Spielen`}. Angaben von DekuDeals, Nintendo prüft gegen: violett heißt, Nintendo nennt etwas anderes (Tooltip). Genre von Nintendo.</p>`;
   if(!all.length) return collTop() + tools + `<p class="mut">Noch keine Spiele bekannt.</p>`;
   return collTop() + tools + mixes + filters + pickCard + note +
-    `<div class="glist box">${head}${rows.map(g => gRow(g)).join("") || `<p class="mut">Kein Spiel passt zu den Filtern.</p>`}</div>` +
+    (["tiles", "poster"].includes(evGet("spiele")) ? (rows.length ? gTiles(rows, head, evGet("spiele") === "poster") : `<p class="mut">Kein Spiel passt zu den Filtern.</p>`) :
+    `<div class="glist box${evGet("spiele") === "thumb" ? " gth" : ""}">${head}${rows.map(g => gRow(g)).join("") || `<p class="mut">Kein Spiel passt zu den Filtern.</p>`}</div>`) +
     "";
 }
 /* Kopfzeile beider Ansichten der Sammlung (1.6.2): was in der Sammlung steht, rechts der Umschalter. Steht

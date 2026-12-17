@@ -48,7 +48,11 @@ f.addEventListener("load", () => {
       dialog.close();
       // Jeder Reiter, dazu die Ansichten Tabelle und Korb (leer und mit Titeln) der Wishlist und die Länderkarten (aus dem Kaufplan, ab 0.74 ohne Reiter)
       const views = w.eval("TABS.map(x => x[0])").map(t => [t, t, ""])
-        .concat([["titel:tabelle", "titel", "S.tview = 'table'"], ["titel:korb", "titel", "S.tview = 'korb'"], ["sammlung:spiele", "sammlung", "S.cview = 'spiele'"], ["sammlung:spiele-offen", "sammlung", "S.cview = 'spiele'; S.gOpen = (S.state.spiele.games[0] || {}).slug; S.g.mix = 'surprise'; S.g.seed = 7"], ["titel:korb-voll", "titel", "S.ui.basket = [...S.state.matrix.rows].sort((a, b) => b.title.length - a.title.length).slice(0, 4).map(r => r.slug), loadPlans()"], ["laender", "laender", "S.landFocus = null; S.dense = true"], ["laender:liste", "laender", "S.dense = false"], ["laender:land", "laender", "S.landFocus = S.plans[0].code"]]);
+        .concat([["titel:tabelle", "titel", "S.tview = 'table'"], ["titel:korb", "titel", "S.tview = 'korb'"], ["sammlung:spiele", "sammlung", "S.cview = 'spiele'"], ["sammlung:spiele-offen", "sammlung", "S.cview = 'spiele'; S.gOpen = (S.state.spiele.games[0] || {}).slug; S.g.mix = 'surprise'; S.g.seed = 7"], ["titel:korb-voll", "titel", "S.ui.basket = [...S.state.matrix.rows].sort((a, b) => b.title.length - a.title.length).slice(0, 4).map(r => r.slug), loadPlans()"], ["laender", "laender", "S.landFocus = null; S.dense = true"], ["laender:liste", "laender", "S.dense = false"], ["laender:land", "laender", "S.landFocus = S.plans[0].code"],
+          // Ansichten mit Bildern (1.7.40): Vorschau, Kacheln (aufgeklappt) und Plakat für Wishlist und Spiele
+          ["titel:vorschau", "titel", "S.tview = 'liste'; evSet('titel', 'thumb')"], ["titel:kacheln", "titel", "evSet('titel', 'tiles'); S.openTitle = (S.state.radar.find(r => !r.dlc_of) || {}).slug"],
+          ["titel:plakat", "titel", "evSet('titel', 'poster')"], ["sammlung:vorschau", "sammlung", "S.cview = 'spiele'; S.gOpen = null; evSet('spiele', 'thumb')"],
+          ["sammlung:kacheln", "sammlung", "evSet('spiele', 'tiles'); S.gOpen = (S.state.spiele.games[0] || {}).slug"], ["sammlung:plakat", "sammlung", "evSet('spiele', 'poster')"]]);
       // Prüft erst den Prüfer: Ein absichtlich zu breiter Kasten muss auffallen
       const probe = w.document.createElement("div");
       probe.style.width = "700px"; probe.textContent = "Probe";
@@ -79,7 +83,7 @@ f.addEventListener("load", () => {
       container.remove();
       f.style.width = "1280px";
       await new Promise(r => setTimeout(r, 100));
-      w.eval("S.tview = 'liste'");
+      w.eval("S.tview = 'liste'; evSet('titel', 'list')");
       w.go("titel");
       const radar = d.querySelector(".radar thead th");
       if(!radar || w.getComputedStyle(radar).position !== "sticky") res.errors.push("Wishlist-Kopf haftet auf breitem Bildschirm nicht");
