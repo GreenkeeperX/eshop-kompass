@@ -60,7 +60,7 @@ function collDlc(d){
   const inner = d.pack ? ` <small class="mut" style="display:inline">enthält ${d.pack.n} DLC${d.pack.have ? `, ${d.pack.have} schon da` : ""}</small>` : "";
   // Noch unentschieden (0.72): fehlt, steht nicht auf der Wishlist und ist nicht ignoriert. Violetter Rand links
   const undec = open && !d.wish;
-  const name = `${d.in_pack ? `<span class="mut" title="steckt in ${esc(d.in_pack)}">↳ </span>` : ""}<a class="tl" href="${esc(deku(d.slug))}" target="_blank" rel="noopener" title="${d.wish || !open ? "Bei DekuDeals ansehen" : "Bei DekuDeals ansehen; auf die Wishlist gesetzt rechnet das Tool auch Urteil und Bestpreis"}">${esc(d.title)}</a>${tag}${inner}` +
+  const name = `${d.in_pack ? `<span class="mut" title="steckt in ${esc(d.in_pack)}">↳ </span>` : ""}<a class="tl" data-hc="${d.wish ? "w:" : "d:"}${esc(d.slug)}" href="${esc(deku(d.slug))}" target="_blank" rel="noopener" title="${d.wish || !open ? "Bei DekuDeals ansehen" : "Bei DekuDeals ansehen; auf die Wishlist gesetzt rechnet das Tool auch Urteil und Bestpreis"}">${esc(d.title)}</a>${tag}${inner}` +
     (undec ? ` <span class="chip und" title="Fehlt, steht nicht auf deiner Wishlist und ist nicht ignoriert. Auf die Wishlist setzen, mit „habe ich“ abhaken oder ignorieren; in den Korb geht er auch über „Titel dazunehmen …“">nicht auf der Wishlist</span>` : "");
   return `<div class="npr cdr${undec ? " undec" : ""}${d.ignored ? " ign" : ""}${d.in_pack ? " part" : ""}"><span class="t">${name}${note ? `<small class="np-w">${note}</small>` : ""}</span>` +
     `<span class="c-vd">${st}</span><span class="r c-eur">${priced && d.at_best && d.wish ? `<span class="star" title="${esc(d.champ != null ? bestTip(d.eur, d.champ) : "Am Bestpreis")}">★</span>` : ""}${price}</span>` +
@@ -194,7 +194,7 @@ function titleGroups(rows){
     const shut = sub && !!S.folds["wl:" + k] && !S.rq;
     const tog = sub ? dlcToggle(k, u.dlc, shut) : "";
     for(const g of u.games) out.push(titleRow(g, undefined, u.games.length === 1 ? tog : ""));
-    if(!u.games.length && sub) out.push(`<tr class="tgrp"><td colspan="6"><b>${esc(k)}</b>${tog}</td></tr>`);
+    if(!u.games.length && sub){ const pg = evGameByTitle(k); out.push(`<tr class="tgrp"><td colspan="6"><b${pg ? ` data-hc="g:${esc(pg.slug)}"` : ""}>${esc(k)}</b>${tog}</td></tr>`); }
     if(!shut) for(const d of u.dlc) out.push(titleRow(d, k));
   }
   return out;

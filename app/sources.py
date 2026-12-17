@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.44"
+VERSION = "1.7.45"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.45", "17.12.2026", [
+        "Hoverkarten auch am Namen des Spiels über einer DLC-Gruppe der Wishlist und an jedem DLC in Sammlung · DLC.",
+        "Sammlung · Spiele: Die Spalten rücken nach links, Genre bekommt mehr Platz.",
+        "„Trailer suchen“ mit rotem Dreieck, Platzhalter im Plakat tiefer und mittig, Blasen wie „mittel“ sitzen auf Höhe des Texts.",
+    ]),
     ("1.7.44", "17.12.2026", [
         "In den Einzelheiten blätterst du nach dem Titelbild durch die Szenen des eShops: Pfeile, Wischen oder Pfeiltasten, ein Klick öffnet die Großansicht.",
         "Darunter sucht „Trailer suchen“ das Video auf YouTube. Fehlt das Bild von Nintendo, steht das Titelbild des eShops da.",
