@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.46"
+VERSION = "1.7.47"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.47", "17.12.2026", [
+        "Das große Bild ist jetzt das schärfere Titelbild des eShops (titledb), das von Nintendo Europa nur noch, wenn es keins gibt.",
+        "Feinschliff: Blasen wie „mittel“ auf Höhe des Texts, „Trailer suchen“ mittig zum Dreieck, Spalten der Sammlung zwischen alter und neuer Breite.",
+    ]),
     ("1.7.46", "17.12.2026", [
         "Bilder in anderem Format, etwa quadratische, stehen mittig vor einer unscharfen Fassung desselben Bilds statt zwischen grauen Balken.",
     ]),

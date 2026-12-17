@@ -31,7 +31,7 @@ const evFit = img => {
   const p = img.parentElement;
   if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
 };
-const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Bild von Nintendo Europa" onload="evFit(this)" onerror="this.remove()">` : "";
+const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="${im.src === "titledb" && !(small && im.square) ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa"}" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
 /* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg. Ab 1.7.44 wie im VR-Navigator: erst das Titelbild
    von Nintendo, dann die Szenen aus titledb; Pfeile, Wischen und Großansicht (Klick), darunter „Trailer suchen“ */
@@ -46,7 +46,7 @@ function evDetImg(im, key, name){
   if(!im) return "";
   const s = evShots(im), n = s.length, i = evAt(key, n);
   EV_G[key] = {im, name};
-  const pic = evPic(i ? {wide: s[i]} : im).replace('title="Bild von Nintendo Europa"', `title="${esc(evTip(im, i))}. Klick: Großansicht"`);
+  const pic = evPic(i ? {wide: s[i]} : im).replace(/title="[^"]*"/, `title="${esc(evTip(im, i))}. Klick: Großansicht"`);
   return `<div class="evimg"><div class="evshot" data-swipe="${esc(key)}"><button class="ev-big" data-act="evbig" data-k="${esc(key)}" aria-label="Großansicht">${pic}</button>
     <span class="ev-cap">${evCap(im, i, n)}</span>${n > 1 ? evNav(key, -1) + evNav(key, 1) : ""}</div>${evTrailer(name)}</div>`;
 }
