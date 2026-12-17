@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.45"
+VERSION = "1.7.46"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.46", "17.12.2026", [
+        "Bilder in anderem Format, etwa quadratische, stehen mittig vor einer unscharfen Fassung desselben Bilds statt zwischen grauen Balken.",
+    ]),
     ("1.7.45", "17.12.2026", [
         "Hoverkarten auch am Namen des Spiels über einer DLC-Gruppe der Wishlist und an jedem DLC in Sammlung · DLC.",
         "Sammlung · Spiele: Die Spalten rücken nach links, Genre bekommt mehr Platz.",
