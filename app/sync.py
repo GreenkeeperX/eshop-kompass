@@ -2025,6 +2025,68 @@ def sync_game_info_eu(data, fetch, sleep, now=None, settings=None):
     store.save_data(data)
 
 
+SZENEN_RECHECK = 30 * 24 * 3600     # Szenen je Titel monatlich neu nachsehen (1.7.44)
+
+
+def sync_szenen(data, fetch, now=None, settings=None):
+    """Szenen aus titledb (1.7.44): je Spiel der Sammlung und Titel der Wishlist mit europäischer ID die
+    Bildschirmfotos des eShops und dessen Titelbild aus der deutschen Liste (DE.de). Die Nintendo-Suche (9a) hat
+    Vorrang: nachgesehen wird erst, wenn sie den Titel gelesen hat; das Titelbild aus titledb zeigt die Oberfläche
+    nur, wenn Nintendo keins nennt. Eine Datei (rund 25 MB) für alle, höchstens wöchentlich, neue Titel gleich.
+    Ablage `rel[Spiel].tdbp` und `items[Titel].tdbp` {shots, banner, at}."""
+    now = now or time.time()
+    rel = data.get("rel") or {}
+    games = [s for s in planner.owned_games(data, settings) if (rel.get(s) or {}).get("eu")]
+    recs = [(rel[s], str(rel[s]["eu"])) for s in games] + [(data["items"][s], n) for s, n in _wish_nin(data).items()]
+    recs = [(r, n) for r, n in recs if (r.get("nin") or {}).get("at")]          # Nintendo zuerst
+    due = {}
+    for r, n in recs:
+        if now - ((r.get("tdbp") or {}).get("at") or 0) >= SZENEN_RECHECK:
+            due.setdefault(n, []).append(r)
+    have = sum(1 for r, _ in recs if (r.get("tdbp") or {}).get("shots"))
+    if not due:
+        if recs:
+            _log(f"Szenen titledb: nichts fällig, {have} von {len(recs)} Titeln mit Szenen")
+        return
+    fresh = any("tdbp" not in r for rs in due.values() for r in rs)
+    if _quiet(now - data.get("titledb_fail_at", 0), TITLEDB_FAIL_WAIT, "titledb einen Tag nach Fehlschlag"):
+        _log("Szenen titledb: zuletzt nicht abrufbar, nächster Versuch ab "
+             + datetime.fromtimestamp(data["titledb_fail_at"] + TITLEDB_FAIL_WAIT).strftime("%d.%m., %H:%M"))
+        return
+    if _quiet(now - data.get("szenen_at", 0), TITLEDB_FRESH_SECONDS if fresh else TITLEDB_SECONDS, "Szenen titledb einmal die Woche"):
+        _log(f"Szenen titledb: {len(due)} Titel fällig, wieder ab "
+             + datetime.fromtimestamp(data["szenen_at"] + (TITLEDB_FRESH_SECONDS if fresh else TITLEDB_SECONDS)).strftime("%d.%m., %H:%M"))
+        return
+    # Unveränderte Datei bringt für schon nachgesehene Titel nichts Neues (wie in sync_titledb)
+    stamp = sources.file_stamp(sources.head(sources.TITLEDB_URL.format("DE.de")))
+    if not fresh and stamp and data.get("szenen_stamp") == stamp:
+        data["szenen_at"] = now
+        for rs in due.values():
+            for r in rs:
+                r["tdbp"]["at"] = now
+        _log("Szenen titledb: Datei unverändert, nichts Neues zu lesen")
+        store.save_data(data)
+        return
+    _step("Szenen aus titledb")
+    try:
+        found = sources.fetch_titledb(sorted(due), fetch=fetch, region="DE.de")
+    except Exception as e:
+        _log(f"Szenen titledb nicht abrufbar ({e})")
+        data["titledb_fail_at"] = now
+        return
+    data["szenen_at"] = now
+    if stamp:
+        data["szenen_stamp"] = stamp
+    for n, rs in due.items():
+        e = found.get(n) or {}
+        for r in rs:
+            r["tdbp"] = {"shots": e.get("shots") or [], "banner": e.get("banner"), "at": now}
+    have = sum(1 for r, _ in recs if (r.get("tdbp") or {}).get("shots"))
+    _log(f"Szenen titledb: {sum(1 for n in due if (found.get(n) or {}).get('shots'))} von {len(due)} Titeln gefunden, "
+         f"zusammen {have} von {len(recs)} mit Szenen")
+    store.save_data(data)
+
+
 BILDER_MAX = 80          # Bilder je Abgleich (1.7.39): bei rund 200 Titeln nach drei Abgleichen alle da
 BILDER_PAUSE = 0.5
 
@@ -2514,6 +2576,7 @@ def run_sync(fetch=sources.fetch, sleep=time.sleep, by_hand=False):
         safe(sync_lows, data, settings, fetch, sleep)
         safe(sync_related, data, settings, fetch, sleep)
         safe(sync_game_info_eu, data, fetch, sleep, settings=settings)    # Spielinfos von Nintendo bestätigen (1.6.0)
+        safe(sync_szenen, data, fetch, settings=settings)                   # Szenen aus titledb, nach Nintendo (1.7.44)
         safe(sync_bilder, data)                                             # Bilder lokal speichern (1.7.39)
         safe(sync_gameshare, data, settings, fetch)                         # GameShare-Liste, wöchentlich (1.7.2)
         safe(sync_igdb, data, settings)                                     # Koop von IGDB, mit Schlüssel (1.7.2)
@@ -2561,6 +2624,7 @@ SOURCE_LINES = (
     ("lang_am", "Sprachen Amerika", r"^Sprachen Amerika"),
     ("ginfo", "Spielinfos", r"^Spielinfos (DekuDeals|Nintendo)"),
     ("gameshare", "GameShare", r"^GameShare"),
+    ("szenen", "Szenen", r"^Szenen"),
     ("bilder", "Bilder", r"^Bilder"),
     ("igdb", "IGDB", r"^IGDB"),
     ("titledb", "titledb", r"^(titledb|IDs fehlender DLC aus titledb|Englische Namen gekaufter Titel)"),

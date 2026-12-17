@@ -54,8 +54,9 @@ Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten st
 Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb noch nicht kennt,
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
-**Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche. Offen:
-Bilder aus titledb für Spiele ohne europäische ID.
+**Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44
+dazu die Szenen des eShops aus titledb mit Großansicht (Nintendo hat Vorrang). Offen: Bilder für Spiele ohne
+europäische ID (titledb über die Japan- oder Amerika-ID). Trailer nennt keine Quelle, daher nur eine Suche auf YouTube.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den

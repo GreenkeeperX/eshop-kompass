@@ -244,7 +244,7 @@ Sammlung · DLC und Jetzt bleiben ohne Umschalter.
 - **Einzelheiten:** Bild links, Angaben daneben, ohne Bild fällt der Bereich weg. Wishlist ohne rechte Spalte;
   Spiele: Bild und Angaben in der Spalte Spiel, Mein Stand und Beschreibung bündig unter der Spalte Konsole. Die
   Spalte Genre ist dafür schmaler (`--gcols`).
-- **Hoverkarte** (`evCard`, `#hc.ghc`): Hintergrund `--hcbg` (leicht abgesetzt, hell und dunkel), grauer Rahmen ohne Markenrot (ab 1.7.41); Bilder, die nicht 2:1 sind, ganz mit `contain` (`evFit`, Klasse `cv`, ab 1.7.42); nur mit Maus (`hover: hover`), nach 300 ms, an jedem Namen mit `data-hc`
+- **Hoverkarte** (`evCard`, `#hc.ghc`): Hintergrund `--hcbg` (leicht abgesetzt, hell und dunkel), grauer Rahmen ohne Markenrot (ab 1.7.41); Bilder, die nicht 2:1 sind, ganz mit `contain` (`evFit`, Klasse `cv`, ab 1.7.42); Einzelheiten ab 1.7.44 mit Bildfolge Titelbild und Szenen (`evDetImg`, Feld 16:9 ganz, Pfeile `evnav`, Wischen, Großansicht `evBox` im Dialog `#evbox`, Unterschrift „Titelbild“/„Szene n/m“) und Link „Trailer suchen“ (`evTrailer`, YouTube-Suche; ohne Bild in der Linkzeile von Sammlung · Spiele); nur mit Maus (`hover: hover`), nach 300 ms, an jedem Namen mit `data-hc`
   („w:“ Wishlist-Titel, „g:“ Spiel): Wishlist in allen Ansichten, Tabelle, Korb, Kaufplan (`titleBtn`),
   Sammlung · DLC am Spielnamen, Spiele. Inhalt: Bild, Name, Urteil, Preis, Bestpreis, Spieler, Jahr, Genres,
   Beschreibung (Wishlist) bzw. Spieler, Metacritic, Spielzeit, Jahr, Genres, Mein Stand, Beschreibung (Spiele).

@@ -298,7 +298,7 @@ function titleDetail(r){
   if(pk) h += `<span>Pakete</span><span>${pk}</span>`;
   // Bild links, die bisherigen Angaben daneben; keine rechte Spalte (Entscheidung 16.12.2026)
   const im = evImg(r);
-  return h.replace('<div class="dg">', `<div class="wdx${im ? " wdi" : ""}">${evDetImg(im)}<div class="dg">`) + `</div></div>`;
+  return h.replace('<div class="dg">', `<div class="wdx${im ? " wdi" : ""}">${evDetImg(im, "w:" + r.slug, r.title)}<div class="dg">`) + `</div></div>`;
 }
 /* Suchfeld mit eigenem ×, das in jedem Browser gleich aussieht (0.62.1); Esc leert ebenfalls */
 const searchBox = ph => `<span class="sbox"><input type="search" id="rq" placeholder="${esc(ph)}" value="${esc(S.rq)}">${S.rq ? `<button class="sx" data-act="rqclear" title="Suche leeren (Esc)">×</button>` : ""}</span>`;
