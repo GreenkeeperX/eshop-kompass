@@ -54,12 +54,8 @@ Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten st
 Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb noch nicht kennt,
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
-**Ansichten mit Bildern (Entscheidung 16.12.2026):** Wishlist (Liste) und Sammlung · Spiele bekommen
-die Ansichten Liste, Vorschau, Kacheln und Plakat wie der VR-Navigator, mit Namen im Plakat;
-Hoverkarten überall, auch in Tabelle, Korb, Sammlung · DLC und im Kaufplan; DLC bekommen keine eigenen
-Kacheln. Seit 1.7.38 liest der Abgleich die Bilder der Nintendo-Europa-Suche, auch für die Wishlist, seit 1.7.39
-speichert er sie im Datenordner. Als Nächstes: die Ansichten.
-Später: Bilder aus titledb für Spiele ohne europäische ID.
+**Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche. Offen:
+Bilder aus titledb für Spiele ohne europäische ID.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen
 Einzelteile (auch über Länder), Preis je Spielstunde. Nachrangig: Speicherbedarf in den

@@ -5464,6 +5464,8 @@ class UiContractTest(unittest.TestCase):
         probe = res["tabs"].pop("probe")
         self.assertTrue(probe["wide"], "Der Prüfer erkennt einen zu breiten Kasten nicht")
         self.assertGreaterEqual(len(res["tabs"]), 8)
+        for v in ("titel:vorschau", "titel:kacheln", "titel:plakat", "sammlung:kacheln", "sammlung:plakat"):
+            self.assertIn(v, res["tabs"])                 # Ansichten mit Bildern (1.7.40)
         for name, t in res["tabs"].items():
             self.assertLessEqual(t["width"], t["view"], f"{name} scrollt seitlich: {t['wide']}")
             self.assertEqual(t["wide"], [], name)

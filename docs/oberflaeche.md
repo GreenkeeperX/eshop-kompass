@@ -223,6 +223,33 @@ speichert dieselbe Anfrage die Auswahl vorher (`ui`). Drei gleichzeitige Anfrage
 Server gegenseitig. Große Antworten kommen gepackt (gzip). Gemessen mit echten Daten: Seite bis
 fertig 1,7 s → 0,9 s, Neurechnen nach × 1,6 s → 0,4 s.
 
+## Ansichten mit Bildern (ab 1.7.40)
+
+Wishlist (Liste) und Sammlung · Spiele haben vier Ansichten (`ansichten.js`, Entscheidung 16.12.2026): Liste wie
+bisher, Vorschau (kleines Bild 64 × 32 px vor dem Namen, `.gthumb`), Kacheln (`.gtiles`, Bild 2:1, darunter Name
+und die wichtigsten Angaben) und Plakat (`.gtiles.poster`, Name und Preis bzw. Spieler unten im Bild). Umschalter
+`evSeg` rechts in der Leiste, vier Symbole, je Seite gemerkt in `ek.ansicht` {titel, spiele}. Tabelle, Korb,
+Sammlung · DLC und Jetzt bleiben ohne Umschalter.
+
+- **Bilder:** `img.wide` der Nintendo-Europa-Suche (sonst `img.square`), geladen über `/bild?u=` (`evSrc`). Ohne
+  Bild, oder wenn es nicht lädt (`onerror` entfernt das Bild), steht das selbst gezeichnete Plattform-Zeichen
+  (`evPf`, keine Markenlogos): Switch in Markenrot, Switch 2 gedeckter. Ein DLC ohne eigenes Bild bekommt das seines
+  Spiels vom Server.
+- **Kacheln Wishlist:** Urteil oben links im Bild, Einkaufspreis mit Rabatt und Land, darunter „am Bestpreis“ oder
+  der Abstand (`overBest`), Genres. DLC bekommen keine eigenen Kacheln (Entscheidung 17.12.2026): sie folgen unter
+  „DLC n“ in der gewohnten gruppierten Liste (`titleGroups`). Aufgeklappt steht unter der Kachel über die ganze
+  Breite die Tabellenzeile mit Einzelheiten.
+- **Kacheln Spiele:** Spieler, Metacritic, Spielzeit, Genres; im Plakat nur Spieler. Aufgeklappt Kopfzeile, Zeile
+  und Einzelheiten wie in der Liste.
+- **Einzelheiten:** Bild links, Angaben daneben, ohne Bild fällt der Bereich weg. Wishlist ohne rechte Spalte;
+  Spiele: Bild und Angaben in der Spalte Spiel, Mein Stand und Beschreibung bündig unter der Spalte Konsole. Die
+  Spalte Genre ist dafür schmaler (`--gcols`).
+- **Hoverkarte** (`evCard`, `#hc.ghc`): nur mit Maus (`hover: hover`), nach 300 ms, an jedem Namen mit `data-hc`
+  („w:“ Wishlist-Titel, „g:“ Spiel): Wishlist in allen Ansichten, Tabelle, Korb, Kaufplan (`titleBtn`),
+  Sammlung · DLC am Spielnamen, Spiele. Inhalt: Bild, Name, Urteil, Preis, Bestpreis, Spieler, Jahr, Genres,
+  Beschreibung (Wishlist) bzw. Spieler, Metacritic, Spielzeit, Jahr, Genres, Mein Stand, Beschreibung (Spiele).
+  Aufgeklappte Zeilen zeigen statt der Karte den Tooltip zum Zuklappen.
+
 ## Sammlung: unentschiedene DLC
 
 Fehlt ein DLC, steht er nicht auf der Wishlist und ist nicht ignoriert (ab 0.72): violetter Rand links
@@ -721,7 +748,8 @@ warum eine Stelle anders bleibt. Funktionen in `app/static/js/*.js`.
 | Länder ein- und ausblenden | Preisverlauf (`drawVerlauf`, `.vl .lg`, „alle an · alle aus“ `vlall` ab 1.7.19); der Verlauf ist ein Fenster für alle Stellen, die ihn öffnen |
 | Sortierbare Tabellen | `sth()` und `sortRows()`; neue Spalten bekommen beides, die README nennt die Tabellen unter „Sortieren“ |
 | Zahlenzeilen in Klappzeilen | „Geprüft: …“ (`langSection`), Käufe (`eshopBox`), Sammlung (`collGame`): Zahl fett, violett, was dich braucht, grün, was erledigt ist |
-| Ansichten und Reiter | `TABS`, `render()`, `viewSeg()`, `collSeg()` (Sammlung DLC | Spiele), `go()`/`goKorb()`; der Handy-Test `tests/ui_selbsttest.html` zählt jede Ansicht einzeln auf |
+| Bild eines Titels und Hoverkarte (ab 1.7.40) | `evImg`, `evPic`, `evThumb`, `evDetImg`, `evCard` in `ansichten.js`; Wishlist (`titleRow`, `titleDetail`, `wTiles`), Spiele (`gRow`, `gDetail`, `gTiles`), Tabelle (`viewMatrix`), Korb und Kaufplan (`titleBtn`), Sammlung · DLC (`collGame`); Daten `img` und `wi` aus `planner.wish_info`, `img` in `planner.game_infos` |
+| Ansichten und Reiter | `TABS`, `render()`, `viewSeg()`, `collSeg()` (Sammlung DLC | Spiele), `evSeg()` (Liste, Vorschau, Kacheln, Plakat), `go()`/`goKorb()`; der Handy-Test `tests/ui_selbsttest.html` zählt jede Ansicht einzeln auf |
 | Versionsnummer und Hinweise | `renderVersion`, `showVersions`, `versionSeen` in `grund.js`, `#ver`, `#neu` und `#vdlg` in `index.html`; Texte in `app/sources.py`, Bedienung in der README |
 | Felder vom Server | Vertrag `UiContractTest.CONTRACT` in `tests/test_all.py` |
 

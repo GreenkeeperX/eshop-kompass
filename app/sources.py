@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.39"
+VERSION = "1.7.40"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.40", "17.12.2026", [
+        "Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du zwischen Liste, Vorschau, Kacheln und Plakat. Die Wahl merkt sich jede Seite.",
+        "Fährst du mit der Maus über einen Namen, zeigt eine Karte Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC.",
+        "Aufgeklappte Einzelheiten zeigen das Bild links. In Sammlung · Spiele ist die Spalte Genre schmaler, damit die Namen mehr Platz haben.",
+    ]),
     ("1.7.39", "17.12.2026", [
         "Die Bilder deiner Spiele und Wünsche speichert das Tool nach und nach im Datenordner, rund 80 je Abgleich. Fehlt ein Bild bei Nintendo, merkt es sich das und fragt erst nach zwei Monaten wieder.",
     ]),

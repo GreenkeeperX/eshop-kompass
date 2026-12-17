@@ -693,7 +693,7 @@ details.gmenu .opts{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 details.gmenu .opts label{display:flex;gap:6px;align-items:baseline;white-space:nowrap}
 details.gmenu .opts .mut{margin-left:auto;padding-left:10px;font-size:12px}
 details.gmenu .hint{margin:0}
-.glist{padding:4px 8px;--gcols:minmax(180px,1.5fr) 58px 48px 52px 50px 74px 66px minmax(0,1fr) 42px}
+.glist{padding:4px 8px;--gcols:minmax(180px,2.6fr) 58px 48px 52px 50px 74px 66px minmax(150px,.9fr) 42px}
 /* Spiele (1.7.0): einzeilig, Titel höchstens 320 px, Spieler unter einem gemeinsamen Kopf */
 .gr{display:grid;grid-template-columns:var(--gcols);gap:0 10px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-size:13px;min-height:22px}
 .gr.nph{border-top:0;padding-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);row-gap:1px;align-items:end}
@@ -788,4 +788,94 @@ button.slimp{padding-top:4px;padding-bottom:4px}
   .gdf,.gdm{grid-column:1}
   .gdf,.gd .gds{padding-left:4px}
   details.gmenu .pop{position:fixed;left:16px;right:16px;top:auto;max-width:none;min-width:0}
+}
+
+/* ---------- Ansichten mit Bildern (1.7.40): Liste, Vorschau, Kacheln, Plakat; Hoverkarte ---------- */
+.evseg{margin-left:8px}
+.tools .seg.evseg{margin-left:8px}
+.evseg button{padding:5px 8px;line-height:0}
+.evseg button svg{display:block}
+.evseg button.on{background:color-mix(in srgb,var(--ink) 16%,var(--card));color:var(--ink-hi)}
+/* Plattform-Zeichen statt eines Bilds: selbst gezeichnet, Switch rot, Switch 2 dunkler */
+.pf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:color-mix(in srgb,var(--brand) 75%,var(--muted));font-size:13px;z-index:0}
+.pf svg{width:44px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.pf.pf-s2{color:color-mix(in srgb,var(--brand) 45%,var(--ink))}
+.gt-i,.gthumb{position:relative;overflow:hidden}
+.gt-i img,.gthumb img{position:relative;z-index:1}
+/* Vorschau: kleines Bild vor dem Namen, die Spalten bleiben, wo sie sind */
+.gthumb{display:inline-flex;flex:none;width:64px;height:32px;border-radius:4px;background:var(--chip);margin-right:8px;vertical-align:middle}
+.gthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gthumb .pf svg{width:22px}
+.gth .gr .t{align-items:center}
+.gth .gr{padding:3px 0}
+.rth td.tn{display:flex;align-items:center}
+.rth td.tn .gth-w{flex:none}
+.rth tr.sub td.tn{padding-left:26px}
+/* Kacheln und Plakat */
+.gtiles{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:4px 0 12px}
+.gtiles.poster{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gtile{min-width:0}
+.gt-b{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.gt-b:hover,.gtile.open .gt-b{border-color:var(--brand)}
+.gt-i{display:flex;align-items:center;justify-content:center;aspect-ratio:2/1;background:var(--chip)}
+.gt-i img{width:100%;height:100%;object-fit:cover;display:block}
+.gt-v{position:absolute;top:6px;left:6px;z-index:2}
+.gt-t{display:grid;gap:4px;padding:7px 10px 9px;font-size:13px}
+.gt-n{font-weight:600;font-size:14px;color:var(--ink-hi)}
+.gt-f{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.gt-g,.gt-g .gtags{display:flex;flex-wrap:wrap;gap:4px}
+.gt-d{grid-column:1/-1}
+.gt-d .radar{margin:0}
+.gt-d.glist{padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.poster .gt-b{position:relative;aspect-ratio:2/1;border:0}
+.poster .gt-i{position:absolute;inset:0;aspect-ratio:auto}
+.poster .gt-t{position:absolute;inset:auto 0 0 0;padding:26px 10px 8px;background:linear-gradient(transparent,rgb(0 0 0/.85));color:#fff;z-index:2}
+.poster .gt-n{color:#fff}
+.poster .gt-t .hint{color:rgb(255 255 255/.78)}
+.poster .gt-t .abv,.poster .gt-t .bad{color:#ffb0b0}
+.poster .gt-t .gn,.poster .gt-t .best{color:#8fe3a6}
+.poster .gt-t .pct{color:#a9d4ff}
+.poster .gtile.open .gt-b{outline:2px solid var(--brand)}
+/* Hoverkarte */
+.ghc{position:absolute;z-index:30;width:380px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid color-mix(in srgb,var(--brand) 55%,var(--line));border-radius:12px;padding:0 0 10px;pointer-events:none;box-shadow:0 8px 28px rgb(0 0 0/.35);font-size:13px;overflow:hidden}
+.ghc[hidden]{display:none}
+.ghc .hc-i{position:relative;line-height:0;background:var(--chip)}
+.ghc .hc-i img{width:100%;aspect-ratio:2/1;object-fit:cover}
+.ghc .hc-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 12px 2px}
+.ghc .hc-n b{font-size:16px;color:var(--ink-hi)}
+.ghc .hc-f{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;padding:4px 12px 0}
+.ghc .hc-f .fl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;align-self:center}
+.ghc .hc-g{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px 0}
+.ghc .hc-g .gtags{display:flex;flex-wrap:wrap;gap:4px}
+.ghc .hc-s{padding:6px 12px 0;color:var(--muted)}
+.ghc .hc-d{margin:6px 12px 0;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+/* Einzelheiten: Bild links, Angaben daneben, rechts Beschreibung */
+.evimg{line-height:0}
+.evimg img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:6px;display:block}
+/* Bild und Angaben teilen sich die Spalte Spiel; Mein Stand beginnt weiter bündig unter der Spalte Konsole */
+.gd.gdi .gdl{grid-column:1/2;display:flex;gap:16px;align-items:flex-start;padding-left:14px}
+.gd.gdi .evimg{flex:0 0 220px}
+.gd.gdi .gdf{padding-left:0}
+.wdx{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;align-items:start}
+.wdx.wdi{grid-template-columns:240px minmax(0,1fr)}
+@media (max-width:700px){
+  .gtiles,.gtiles.poster{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gt-t{padding:6px 8px 8px}
+  .wdx,.wdx.wdi{grid-template-columns:1fr}
+  .gd.gdi .gdl{flex-direction:column;padding-left:0}.gd.gdi .evimg{flex:none;width:100%}
+  .evimg{max-width:360px}
+  .gthumb{width:48px;height:24px}
+}
+/* Plakat: Name, darunter Preis und Abstand (Spiele: Spieler) unten im Bild; ohne Bild das Zeichen oben */
+.poster .gt-t{padding:22px 10px 7px}
+.poster .gt-i .pf{flex-direction:row;justify-content:center;align-items:flex-start;gap:8px;padding-top:9%;font-size:15px}
+.poster .gt-i .pf svg{width:30px}
+.wt-dlc{margin:14px 0 6px;font-size:15px}
+.poster .gt-t .g-buy{color:#8fe3a6}
+.poster .gt-t .g-good{color:#cdeec0}
+@media (max-width:700px){
+  /* Plakat am Handy: Name und Preis, Land und Abstand stehen in der Hoverkarte und den Einzelheiten */
+  .poster .gt-t{padding:16px 8px 6px;gap:2px}
+  .poster .gt-n{font-size:13px}
+  .poster .gt-f .tl+.tl,.poster .gt-f .hint{display:none}
 }

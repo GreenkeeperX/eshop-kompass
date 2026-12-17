@@ -4,9 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.39:** Die Bilder deiner Spiele und Wünsche liest der Abgleich bei Nintendo und speichert
-sie nach und nach im Datenordner (Ordner `bilder/`). Angezeigt werden sie mit den neuen Ansichten in der
-nächsten Version.
+**Neu in 1.7.40:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
+zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte
+Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 
@@ -346,7 +346,11 @@ als Karten dargestellte Listen die Beschriftung je Eintrag.
 
 Vier Reiter: Jetzt, Wishlist, Sammlung, Einstellungen, erst was ansteht, dann
 die Wishlist zum Einkaufen, dann was du hast. Die Wishlist hat drei Ansichten: Liste,
-Tabelle und Korb. Die Länderkarten öffnen sich aus dem Kaufplan. Ein Klick auf den Namen oben links
+Tabelle und Korb. Die Liste und Sammlung · Spiele zeigen auf Wunsch Bilder (ab 1.7.40, Symbole rechts in
+der Leiste, je Seite gemerkt): Liste, Vorschau mit kleinem Bild, Kacheln und Plakat. DLC stehen in Kacheln
+und Plakat darunter in der gewohnten Liste. Bilder kommen aus der Nintendo-Europa-Suche, der Abgleich
+speichert sie im Datenordner; ohne Bild steht ein gezeichnetes Switch-Zeichen. Mit der Maus über einem
+Namen erscheint eine Karte mit Bild und den wichtigsten Angaben. Die Länderkarten öffnen sich aus dem Kaufplan. Ein Klick auf den Namen oben links
 lädt die Startseite neu.
 
 - **Hell oder dunkel:** Der runde Knopf rechts vom „?“ zeigt die aktuelle Ansicht (System,
@@ -1117,7 +1121,8 @@ VR-Navigator): je Spiel Name, System (Switch oder Switch 2), Genres, Spieler, Ko
 Spielzeit, Erscheinen, Firmen, USK, Sprachen, Kurzbeschreibung, Kaufdatum und Mein Stand, ab 1.7.17
 unter `kv` dazu die Zeile der Ansicht „Spiele“ (Spieler je Art mit Nintendos Gegenprobe, Koop,
 Spielmodi, GameShare, Switch 2, Paket, Wertungen, Spielzeit-Teile, Größe), damit der VR-Navigator die
-Switch-Spiele genauso zeigt. Ab 1.7.18 öffnet `#spiele?o=<slug>` ein Spiel der Ansicht „Spiele“
+Switch-Spiele genauso zeigt. Ab 1.7.38 dazu `img` {wide, square, src} mit den Bildadressen der
+Nintendo-Europa-Suche. Ab 1.7.18 öffnet `#spiele?o=<slug>` ein Spiel der Ansicht „Spiele“
 aufgeklappt (Link aus dem VR-Navigator). Preise,
 Links und Einstellungen stehen nicht darin; es gilt dieselbe Prüfung der Adresse wie überall.
 

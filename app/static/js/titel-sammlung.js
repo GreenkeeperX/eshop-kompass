@@ -104,9 +104,9 @@ function collGame(g){
   const sub = (k, rows, head) => rows.length ? `<details class="fold cgs" data-k="${esc(k + g.slug)}" ${S.folds[k + g.slug] ? "open" : ""}><summary class="hint">${head}</summary>${rows.map(collDlc).join("")}</details>` : "";
   const body = openRows.map(collDlc).join("") + sub("have:", haveRows, `${haveRows.length} vorhanden`) + sub("ign:", ign, `${ign.length} ignoriert`) + sub("gone:", gone, `${gone.length} nicht mehr erhältlich`);
   // Vollständig (nichts mehr offen): zugeklappt unter „Ohne offene DLC“ (0.53.1)
-  if(!g.missing) return `<details class="fold cgd" data-k="${esc("cg:" + g.slug)}" ${S.folds["cg:" + g.slug] || (S.rq && g.dlc.some(d => d.title.toLowerCase().includes(S.rq.toLowerCase()))) ? "open" : ""}><summary><b>${esc(g.title)}</b>${via} ${sum}</summary>${all ? `<div class="cga">${all}</div>` : ""}${g.dlc.map(collDlc).join("")}</details>`;
+  if(!g.missing) return `<details class="fold cgd" data-k="${esc("cg:" + g.slug)}" ${S.folds["cg:" + g.slug] || (S.rq && g.dlc.some(d => d.title.toLowerCase().includes(S.rq.toLowerCase()))) ? "open" : ""}><summary><b data-hc="g:${esc(g.slug)}">${esc(g.title)}</b>${via} ${sum}</summary>${all ? `<div class="cga">${all}</div>` : ""}${g.dlc.map(collDlc).join("")}</details>`;
   // Offene: klappbar, von Haus aus offen (0.99.6)
-  return `<details class="box cg cgo npf" data-kc="${esc("co:" + g.slug)}" ${S.folds["co:" + g.slug] ? "" : "open"}><summary><b>${esc(g.title)}</b>${via} ${sum}<span class="sp"></span>${all}</summary>${body}</details>`;
+  return `<details class="box cg cgo npf" data-kc="${esc("co:" + g.slug)}" ${S.folds["co:" + g.slug] ? "" : "open"}><summary><b data-hc="g:${esc(g.slug)}">${esc(g.title)}</b>${via} ${sum}<span class="sp"></span>${all}</summary>${body}</details>`;
 }
 /* Suchen ohne Akzente, Satzzeichen und Leerzeichen: „pokemon“ findet „Pokémon“, „luigis“ „Luigi’s“
    (0.69 in der Sammlung, ab 0.76 in jedem Suchfeld) */
@@ -154,10 +154,13 @@ function viewTitles(){
     title: r => r.title, verdict: r => VORDER[r.verdict], price: r => off(r)?.eur,
     over: r => off(r) && r.champ ? off(r).eur - r.champ.eur : null, end: r => off(r)?.sale && off(r).end ? +new Date(off(r).end) : null,
     alt: r => { const x = shownOffer(r); return x && x.tier >= 3 && r.easy ? r.easy.eur : null; }});
-  let h = `<div class="tools">${searchBox("Titel filtern")}${titleSortSel()}${titleFilterBar()}${viewSeg()}</div>
-    <div class="radar"><table><thead><tr>${sth("titel", "title", "Titel" + dlcAll(rows))}${sth("titel", "verdict", "Urteil", "", "l")}${sth("titel", "price", "Einkaufspreis", "Was du zahlst, mit Steuer, Kurs, Guthabenkarten und Gebühr: im Land des Kaufplans, sonst im günstigsten zählenden Land")}
+  const thead = `<thead><tr>${sth("titel", "title", "Titel" + dlcAll(rows))}${sth("titel", "verdict", "Urteil", "", "l")}${sth("titel", "price", "Einkaufspreis", "Was du zahlst, mit Steuer, Kurs, Guthabenkarten und Gebühr: im Land des Kaufplans, sonst im günstigsten zählenden Land")}
     ${sth("titel", "over", "über Bestpreis", "Einkaufspreis minus Bestpreis. Bestpreis: der niedrigste Einkaufspreis der letzten 24 Monate über alle zählenden Länder, mit deinem heutigen Einkaufsweg gerechnet")}
-    ${sth("titel", "alt", "Alternative", "Liegt das beste Angebot in einem Land der Stufe schwer: das beste Angebot in einem leichten oder mittleren Land")}<th>Korb</th></tr></thead><tbody>`;
+    ${sth("titel", "alt", "Alternative", "Liegt das beste Angebot in einem Land der Stufe schwer: das beste Angebot in einem leichten oder mittleren Land")}<th>Korb</th></tr></thead>`;
+  const ev = evGet("titel");
+  let h = `<div class="tools">${searchBox("Titel filtern")}${titleSortSel()}${titleFilterBar()}${viewSeg()}${evSeg("titel")}</div>`;
+  if(["tiles", "poster"].includes(ev)) return h + (rows.length ? wTiles(rows, thead, ev === "poster") : `<p class="mut">Kein Titel passt zum Filter.</p>`) + noDlcLine(match);
+  h += `<div class="radar${ev === "thumb" ? " rth" : ""}"><table>${thead}<tbody>`;
   h += titleGroups(rows).join("");
   if(!rows.length) h += `<tr><td colspan="6" class="mut">Kein Titel passt zum Filter.</td></tr>`;
   h += `</tbody></table></div>` + noDlcLine(match);
@@ -236,7 +239,7 @@ function titleRow(r, group, tog){
   const name = group && sameT(r.title).startsWith(sameT(group)) ? r.title.slice(group.length).replace(/^[\s:–\-+]+/, "") || r.title : r.title;
   // In der flachen Liste (nach Preis, Abstand, Ende) zweizeilig wie in den Karten: Spiel klein, darunter der DLC (1.1.10)
   const label = group ? esc(name) : dlcLabel(r);
-  let h = `<tr class="v-${r.verdict} ${open ? "open" : ""} ${group ? "sub" : ""}" data-s="${esc(r.slug)}"><td class="tn"><button class="tbtn" data-act="topen" data-s="${esc(r.slug)}" title="Einzelheiten ${open ? "zuklappen" : "aufklappen"}"><span class="chev">${open ? "▾" : "▸"}</span>${dlc}${label}</button>${r.owned ? ` <span class="chip w" title="Der Titel steht schon in deiner DekuDeals-Sammlung">schon in Sammlung</span>` : ""}${packChip(r.slug)}${((S.state.s2 || {})[r.slug] || {}).base_owned ? ` <span class="chip" title="Du hast die Switch-1-Fassung: Das Upgrade-Paket genügt, Einzelheiten aufklappen">Upgrade genügt</span>` : ""}${r.no_ids ? `<small>nicht im eShop gefunden</small>` : ""}${tog || ""}</td>
+  let h = `<tr class="v-${r.verdict} ${open ? "open" : ""} ${group ? "sub" : ""}" data-s="${esc(r.slug)}"><td class="tn">${evGet("titel") === "thumb" ? `<span class="gth-w" data-hc="w:${esc(r.slug)}">${evThumb(evImg(r))}</span>` : ""}<button class="tbtn" data-act="topen" data-s="${esc(r.slug)}"${open ? ` title="Einzelheiten zuklappen"` : ` data-hc="w:${esc(r.slug)}"`}><span class="chev">${open ? "▾" : "▸"}</span>${dlc}${label}</button>${r.owned ? ` <span class="chip w" title="Der Titel steht schon in deiner DekuDeals-Sammlung">schon in Sammlung</span>` : ""}${packChip(r.slug)}${((S.state.s2 || {})[r.slug] || {}).base_owned ? ` <span class="chip" title="Du hast die Switch-1-Fassung: Das Upgrade-Paket genügt, Einzelheiten aufklappen">Upgrade genügt</span>` : ""}${r.no_ids ? `<small>nicht im eShop gefunden</small>` : ""}${tog || ""}</td>
     <td class="l vdc">${vdBtn(r.slug, r.verdict)}${marks}${ps ? `<small>${ps}</small>` : why ? `<small>${why}</small>` : ""}</td>
     <td class="pr">${price}</td><td class="ob">${over}</td><td class="al">${alt}</td>
     <td class="kb-c"><button class="kb ${inBasket(r.slug) ? "on" : ""}" data-act="star" data-s="${esc(r.slug)}" title="in den gemeinsamen Korb">${inBasket(r.slug) ? "✓" : "+"}</button></td></tr>`;
@@ -292,7 +295,9 @@ function titleDetail(r){
   if(s2) h += `<span>Switch 2</span><span>${s2}</span>`;
   const pk = packLine(r.slug);
   if(pk) h += `<span>Pakete</span><span>${pk}</span>`;
-  return h + `</div>`;
+  // Bild links, die bisherigen Angaben daneben; keine rechte Spalte (Entscheidung 16.12.2026)
+  const im = evImg(r);
+  return h.replace('<div class="dg">', `<div class="wdx${im ? " wdi" : ""}">${evDetImg(im)}<div class="dg">`) + `</div></div>`;
 }
 /* Suchfeld mit eigenem ×, das in jedem Browser gleich aussieht (0.62.1); Esc leert ebenfalls */
 const searchBox = ph => `<span class="sbox"><input type="search" id="rq" placeholder="${esc(ph)}" value="${esc(S.rq)}">${S.rq ? `<button class="sx" data-act="rqclear" title="Suche leeren (Esc)">×</button>` : ""}</span>`;
