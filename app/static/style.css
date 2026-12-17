@@ -798,6 +798,14 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .evseg button{padding:5px 8px;line-height:0}
 .evseg button svg{display:block}
 .evseg button.on{background:color-mix(in srgb,var(--ink) 16%,var(--card));color:var(--ink-hi)}
+/* 1.7.48 wie im VR-Navigator: jeder Knopf mit eigenem Rand, beim Zeigen hervorgehoben auch neben dem gewählten */
+.seg.evseg{border:0;overflow:visible}
+.evseg button{border:1px solid var(--line);position:relative}
+.evseg button:not(:first-child){margin-left:-1px}
+.evseg button:first-child{border-radius:6px 0 0 6px}
+.evseg button:last-child{border-radius:0 6px 6px 0}
+.evseg button.on{border-color:color-mix(in srgb,var(--ink) 40%,var(--card));z-index:2}
+.evseg button:hover,.evseg button:focus-visible{border-color:var(--accent);z-index:3}
 /* Plattform-Zeichen statt eines Bilds: selbst gezeichnet, Switch rot, Switch 2 dunkler */
 .pf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:color-mix(in srgb,var(--brand) 75%,var(--muted));font-size:13px;z-index:0}
 .pf svg{width:44px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
@@ -866,8 +874,8 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .evshot{position:relative;line-height:0;border-radius:6px;overflow:hidden;background:var(--chip);touch-action:pan-y}
 .evshot img{border-radius:0;aspect-ratio:16/9;object-fit:contain;background:var(--chip)}   /* Titelbild 2:1 und Szenen 16:9 ganz, nichts beschnitten */
 .ev-big{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:0}
-.ev-cap{position:absolute;left:6px;bottom:6px;font-size:11px;line-height:1.4;padding:1px 6px;border-radius:4px;background:rgb(0 0 0/.68);color:#fff;pointer-events:none}
-.ev-nav{position:absolute;margin:0;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;font-size:20px;line-height:28px;cursor:pointer;opacity:.85}
+.ev-cap{position:absolute;z-index:2;left:6px;bottom:6px;font-size:11px;line-height:1.4;padding:1px 6px;border-radius:4px;background:rgb(0 0 0/.68);color:#fff;pointer-events:none}
+.ev-nav{position:absolute;z-index:2;margin:0;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;font-size:20px;line-height:28px;cursor:pointer;opacity:.85}
 .ev-nav:hover,.ev-nav:focus-visible{opacity:1;background:rgb(0 0 0/.8)}
 .ev-nav.prev{left:6px}
 .ev-nav.next{right:6px}
@@ -895,7 +903,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 }
 /* Plakat: Name, darunter Preis und Abstand (Spiele: Spieler) unten im Bild; ohne Bild das Zeichen oben */
 .poster .gt-t{padding:22px 10px 7px}
-.poster .gt-i .pf{flex-direction:row;justify-content:center;align-items:center;gap:8px;padding-bottom:12%;font-size:15px;line-height:1}   /* 1.7.45: mittig über dem Namen, Text mittig zum Zeichen */
+.poster .gt-i .pf{flex-direction:row;justify-content:center;align-items:center;gap:5px;padding-bottom:12%;font-size:15px;line-height:1}   /* 1.7.45: mittig über dem Namen, Text mittig zum Zeichen */
 .poster .gt-i .pf svg{width:30px}
 .poster .gt-i .pf b{position:relative;top:-.5px}   /* 1.7.47: Text mittig zur Mitte des Zeichens */
 .wt-dlc{margin:14px 0 6px;font-size:15px}
