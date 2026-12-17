@@ -4,10 +4,10 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.40 und 1.7.41:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
+**Neu in 1.7.40 bis 1.7.42:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
 zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte
 Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC. Die Karte
-hebt sich mit leicht getöntem Hintergrund und grauem Rahmen ab.
+hebt sich mit leicht getöntem Hintergrund und grauem Rahmen ab. Bilder in anderem Format als 2:1 erscheinen ganz.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 

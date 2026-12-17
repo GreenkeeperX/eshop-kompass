@@ -256,7 +256,7 @@ a.pl:hover{text-decoration:underline;text-decoration-color:var(--accent)}
 .tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .tools .seg{margin-left:auto}
 .cstatb + .tools{margin-top:16px}   /* Sammlung: Filterzeile mit Luft zum Kopf darüber (0.60) */     /* Ansichtsschalter immer rechts, in jedem Reiter gleich (0.59) */
-.tools .sbox{position:relative;display:flex;flex:1;min-width:180px;max-width:420px}
+.tools .sbox{position:relative;display:flex;flex:1;min-width:180px}
 .tools input[type=search]{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 28px 6px 10px}
 input[type=search]::-webkit-search-cancel-button{display:none}
 .sbox .sx{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:17px;line-height:1;padding:2px 6px;cursor:pointer}
@@ -792,7 +792,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 
 /* ---------- Ansichten mit Bildern (1.7.40): Liste, Vorschau, Kacheln, Plakat; Hoverkarte ---------- */
 .evseg{margin-left:8px}
-.tools .seg.evseg{margin-left:8px}
+.tools .seg.evseg{margin-left:auto}
 .evseg button{padding:5px 8px;line-height:0}
 .evseg button svg{display:block}
 .evseg button.on{background:color-mix(in srgb,var(--ink) 16%,var(--card));color:var(--ink-hi)}
@@ -851,6 +851,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .ghc .hc-d{margin:6px 12px 0;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 /* Einzelheiten: Bild links, Angaben daneben, rechts Beschreibung */
 .evimg{line-height:0}
+.gthumb img.cv,.gt-i img.cv,.ghc .hc-i img.cv,.evimg img.cv{object-fit:contain;background:var(--chip)}
 .evimg img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:6px;display:block}
 /* Bild und Angaben teilen sich die Spalte Spiel; Mein Stand beginnt weiter bündig unter der Spalte Konsole */
 .gd.gdi .gdl{grid-column:1/2;display:flex;gap:16px;align-items:flex-start;padding-left:14px}
