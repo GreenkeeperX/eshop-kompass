@@ -330,6 +330,7 @@ document.addEventListener("click", async e => {
       goKorb();
     }
     else if(a === "pickfile"){ $("impFile").click(); }
+    else if(a === "spneu"){ S.speicher = null; $("disk").innerHTML = speicherTree(); loadSpeicher(true); }
     else if(a === "copy"){
       // Ohne HTTPS (Heimnetz) gibt es keine Zwischenablage-Schnittstelle, dann über ein Textfeld
       const txt = ($(el.dataset.t) || {}).textContent || "";
@@ -462,6 +463,7 @@ document.addEventListener("toggle", e => {
   // „Alle Angebote zeigen“ gilt nur, solange „enden bald“ offen ist (1.5.3)
   if(k === "newssoon" && !e.target.open && S.allSale){ S.allSale = false; setTimeout(render); }
   if(e.target.open) S.folds[k] = 1; else delete S.folds[k];
+  if(k === "speicher" && e.target.open) loadSpeicher();
   saveView();
 }, true);
 /* Kopfleiste beim Scrollen: nach unten erst 300 px mitkommen, dann ausblenden; 40 px nach oben

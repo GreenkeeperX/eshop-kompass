@@ -915,3 +915,15 @@ button.slimp{padding-top:4px;padding-bottom:4px}
   .poster .gt-n{font-size:13px}
   .poster .gt-f .tl+.tl,.poster .gt-f .hint{display:none}
 }
+/* 1.7.49: Speicherplatz wie im Pokédex und im VR-Navigator: Name, Balken, Größe, Dateien; jede Stufe klappbar */
+.dk>summary,div.dk{display:grid;grid-template-columns:minmax(160px,1.6fr) 1fr 72px 110px;gap:8px;align-items:center;padding:3px 0;font-size:13px;font-weight:400;max-width:760px}
+.dk>summary{cursor:pointer;list-style:none}.dk>summary::-webkit-details-marker{display:none}.dk>summary::before{display:none}
+.dk>summary .dk-n::before{content:"";display:inline-block;width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;
+  border-color:transparent transparent transparent var(--muted);margin-right:8px;vertical-align:0;transition:transform .15s;transform-origin:35% 50%}
+div.dk>.dk-n{padding-left:16px}
+.dk[open]>summary .dk-n::before{transform:rotate(90deg)}
+.dk1>summary>.dk-n{padding-left:16px}div.dk1>.dk-n{padding-left:32px}.dk2>summary>.dk-n{padding-left:32px}div.dk2>.dk-n{padding-left:48px}
+.dk-b{height:8px;border-radius:4px;background:var(--chip);overflow:hidden}.dk-b i{display:block;height:100%;background:var(--accent)}
+.dk-v{text-align:right;font-variant-numeric:tabular-nums}.dk-c{font-size:12px}
+.dkt{margin:4px 0}.dkt details.dk{margin:0;padding:0;border:0}
+@media (max-width:600px){.dk>summary,div.dk{grid-template-columns:minmax(110px,1.4fr) 1fr 64px}.dk-c{display:none}}
