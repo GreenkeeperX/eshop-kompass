@@ -42,7 +42,11 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    selbst Titel in einen Schritt; Vorschläge stehen unter „Passt in den Rest“ oder „Passt dazu“.
 7. **Wiederverwenden:** bestehende Bausteine nehmen (`pill`, `star`, `ax`, `buyLink`, `priceLink`,
    `overBest`, `endCell`, `tierTag`, `needMark`, `langTag`, `.chip`), keine eigene Form für dasselbe.
-8. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
+8. **Marken und Blasen** (ab 1.7.51): `.lgt`, `.dlc`, `.chip`, `.tagwin`, `.vd`, `.mini`, `.tier`, `.tgtm`, `.nohist` und die
+   Filterblasen `.fb` liegen mit `text-box: trim-both cap alphabetic` eng um Versalhöhe und Grundlinie, oben und unten
+   gleich viel Polster; Rahmen und Text gehen zusammen. Höhe nur über `vertical-align` (allgemein .12em, `.dlc` .2em),
+   nie über einen Versatz des Texts. Neue Marken in dieselbe Regel aufnehmen.
+9. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
 ## Hell, dunkel, System
 

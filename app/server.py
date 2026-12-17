@@ -279,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/speicher":
                 # 1.7.49: Speicherplatz des Datenordners (Einstellungen, Sicherung), erst beim Aufklappen geladen
                 q = urllib.parse.parse_qs(self.path.partition("?")[2])
-                self._send(200, bilder.speicherplatz(store.load_data(), force=q.get("neu") == ["1"]))
+                self._send(200, bilder.speicherplatz(store.load_data, force=q.get("neu") == ["1"]))
             elif path == "/api/abgleich":
                 # Abgleichsdaten und Protokoll zum Nachprüfen; keine Einstellungen, also auch
                 # kein Wishlist- oder Sammlungslink, und ab 0.99.1 ohne Kaufverlauf (steht in der Sicherung)

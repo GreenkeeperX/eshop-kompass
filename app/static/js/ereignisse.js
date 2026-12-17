@@ -67,6 +67,8 @@ document.addEventListener("click", async e => {
     else if(a === "neuok"){ versionSeen(); }
     // Alle Spiele eines Kastens auf einmal auf- oder zuklappen; das toggle-Ereignis merkt sie wie von Hand (0.91)
     else if(a === "foldall"){ const box = d.scope ? document.querySelector(d.scope) : el.closest("details.box") || el.closest(".box"); if(box) box.querySelectorAll("details.cgd, details.npf").forEach(x => { x.open = !!d.v; }); }
+    // 1.7.51 wie im VR-Navigator: alle Klappen der Einstellungen auf einmal (data-k: offen gemerkt, data-kc: zu gemerkt)
+    else if(a === "setfoldall"){ for(const x of document.querySelectorAll("main details[data-k], main details[data-kc]")){ const k = x.dataset.k || x.dataset.kc; if(x.dataset.k){ if(d.v) S.folds[k] = 1; else delete S.folds[k]; } else if(d.v) delete S.folds[k]; else S.folds[k] = 1; } saveView(); render(); }
     else if(a === "thm"){ themeMenu($("thmMenu").hidden); }
     else if(a === "thmset"){ setTheme(d.v); }
     else if(a === "lgclose"){ $("legend").close(); }

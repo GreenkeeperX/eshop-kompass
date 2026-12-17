@@ -537,6 +537,7 @@ function keepImgs(el, html){
     old.has(k) ? old.get(k).push(im) : old.set(k, [im]);
   }
   el.innerHTML = html;
+  if(typeof evPrep === "function") evPrep(el);       // 1.7.51: bekannte Bilder gleich im richtigen Format
   if(!old.size) return;
   for(const im of el.querySelectorAll("img[src^='/bild']")){
     const o = old.get(im.getAttribute("src"))?.shift();

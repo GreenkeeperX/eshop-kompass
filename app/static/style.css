@@ -427,7 +427,6 @@ details.hint summary{cursor:pointer}
 .mut{color:var(--muted)}
 .q{color:var(--warn);font-weight:700;cursor:help;margin-right:2px}
 .tier{font-size:10.5px;font-weight:500;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted);vertical-align:0;white-space:nowrap}
-h1 .tier,h2 .tier,h3 .tier,.big .tier{vertical-align:2px}   /* 1.7.45: neben normaler Schrift 1 px, neben großer wie bisher */
 .tier.cur{border-color:var(--ink);color:var(--ink)}
 button.help{width:30px;height:30px;padding:0;border-radius:50%;font-weight:700}
 /* Hell, dunkel, System: sichtbar ist nur die aktuelle Wahl, ein Klick öffnet die drei Stufen */
@@ -927,3 +926,19 @@ div.dk>.dk-n{padding-left:16px}
 .dk-v{text-align:right;font-variant-numeric:tabular-nums}.dk-c{font-size:12px}
 .dkt{margin:4px 0}.dkt details.dk{margin:0;padding:0;border:0}
 @media (max-width:600px){.dk>summary,div.dk{grid-template-columns:minmax(110px,1.4fr) 1fr 64px}.dk-c{display:none}}
+/* Marken und Blasen (1.7.51): Der Kasten liegt eng um Versalhöhe und Grundlinie der Schrift (text-box), oben und unten
+   gleich viel Polster. So sitzt der Text mittig im Rahmen, auch bei Schriften mit großer Oberlänge wie Segoe UI; Rahmen
+   und Text bewegen sich zusammen. vertical-align hebt die Marke, bis ihre Mitte auf der Mitte der größeren Schrift daneben liegt */
+.lgt,.dlc,.chip,.tagwin,.vd,a.mini,button.mini,.tier,.tgtm,.nohist,details.gmenu .cnt{display:inline-block;line-height:1;text-box:trim-both cap alphabetic;padding-top:.32em;padding-bottom:.32em;vertical-align:.12em}
+.dlc{vertical-align:.2em}   /* kleinere Schrift neben dem Namen: etwas mehr heben */
+.fb{line-height:1;text-box:trim-both cap alphabetic;padding-top:7px;padding-bottom:7px}
+
+.chips.gact .fb{padding-top:6px;padding-bottom:6px}
+/* Bilder erst zeigen, wenn ihr Format feststeht (1.7.51, evFit setzt ld): kein Sprung von beschnitten zu ganz */
+.gt-i img,.gthumb img,.ghc .hc-i img,.evimg img{opacity:0;transition:opacity .12s}
+.gt-i img.ld,.gthumb img.ld,.ghc .hc-i img.ld,.evimg img.ld{opacity:1}
+/* Sprungleiste der Einstellungen (1.7.51): Abstand zur ersten Karte, rechts „alle aufklappen · alle zuklappen“ wie im VR-Navigator */
+.jump{margin-bottom:14px}
+.jump .jall{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.jump .jall .link{color:var(--muted)}
+
