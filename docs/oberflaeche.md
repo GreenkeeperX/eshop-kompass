@@ -482,6 +482,8 @@ Selbstprüfung, fehlgeschlagener Abgleich. Jeder mit „Protokoll öffnen“.
 
 ## Farben
 
+Flächen und Schrift (`--bg`, `--card`, `--ink`, `--ink-hi`, `--muted`, `--line`, `--chip`, `--best`, `--accent`, `--hcbg`) sind ab 1.7.43 dieselben wie im VR-Navigator (Entscheidung 17.12.2026); Markenrot und Bedeutungsfarben bleiben eigene.
+
 | Bedeutung | Token | Klassen | Wofür, Beispiele |
 |---|---|---|---|
 | Bestpreis | `--gold`, `--gold-ink` | `.ok`, `.star` (★), `td.champ` (Umrandung), `.pct.m-best` | nur der Bestpreis: ★ am Bestpreis, goldene Umrandung des Bestpreis-Landes, "Bestpreis" in Texten. Nie für anderes Lob |
