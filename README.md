@@ -4,9 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.37:** Das Lesezeichen „JP-Sprachen lesen“ liest auch die japanischen Namen deiner
-Sammlung, wenn ein Kauf aus Japan offen ist. So ordnen sich auch neue Switch-2-Titel zu, die titledb
-noch nicht kennt.
+**Neu in 1.7.38:** Der Abgleich liest bei Nintendo die Bilder deiner Spiele mit, für die Wishlist
+auch Genre, Spieler und Kurzbeschreibung. Angezeigt werden sie mit den neuen Ansichten (Liste,
+Vorschau, Kacheln, Plakat) in einer der nächsten Versionen.
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
 

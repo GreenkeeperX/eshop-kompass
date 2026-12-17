@@ -3246,6 +3246,44 @@ class CollectionTest(unittest.TestCase):
         sync.sync_related(data, settings, lambda u, ua=None: "<title>A | Deku Deals</title>", lambda s: None, now=t0 + 9000)
         self.assertEqual((data["rel"]["game-a"]["info"], data["rel"]["game-a"]["nin"]["none"]), ({"genre": ["Puzzle"]}, True))
 
+    def test_game_info_images_and_wishlist(self):
+        # 1.7.38: Bilder der Nintendo-Suche (nur https von Nintendos Bildservern) für Sammlung und Wishlist;
+        # Wishlist-Titel mit europäischer ID werden mit abgefragt, ein DLC ohne Bild nimmt das seines Spiels
+        doc = {"nsuid_txt": ["70010000000001"], "pretty_game_categories_txt": ["Puzzle"], "players_to_system_i": 2,
+               "players_from_system_i": 1, "excerpt": "<p>Ein ruhiges Rätselspiel am Meer.</p>",
+               "image_url_h2x1_s": "//fs-prod-cdn.nintendo-europe.com/media/images/2x1_A.jpg",
+               "image_url_sq_s": "https://example.org/sq_A.jpg"}
+        x = sources.parse_info_eu({"response": {"docs": [doc]}})["70010000000001"]
+        self.assertEqual(x["img"], {"wide": "https://fs-prod-cdn.nintendo-europe.com/media/images/2x1_A.jpg"})
+        self.assertIsNone(sources.img_url("http://fs-prod-cdn.nintendo-europe.com/a.jpg"))
+        self.assertIn("image_url_h2x1_s", sources.INFO_EU_FIELDS)
+        data, settings = sample()
+        data["owned"] = []
+        wish = next(iter(data["items"]))
+        data["items"][wish]["ids"] = {"EU": ["70010000000001"]}
+        data["items"]["wish-dlc"] = {"title": "Wish DLC", "parent": wish, "ids": {}, "ids_checked": {}, "active": True}
+        asked = []
+
+        def solr(url, ua=None):
+            asked.append(url)
+            return json.dumps({"response": {"docs": [doc] if "/en/" in url else []}})
+        t0 = NOW.timestamp()
+        sync.sync_game_info_eu(data, solr, lambda s: None, now=t0, settings=settings)
+        self.assertIn("70010000000001", asked[0])
+        nin = data["items"][wish]["nin"]
+        self.assertEqual((nin["img"]["wide"][:8], nin["v"]), ("https://", sync.NIN_V))
+        self.assertNotIn("nin", data["items"]["wish-dlc"])          # ohne europäische ID nicht gefragt
+        info = planner.wish_info(data, wish)
+        self.assertEqual((info["img"]["src"], info["wi"]["genre"], info["wi"]["offline"]), ("Nintendo", ["Puzzle"], [1, 2]))
+        self.assertEqual(info["wi"]["desc_lang"], "en")
+        dlc = planner.wish_info(data, "wish-dlc")
+        self.assertEqual((dlc["img"]["of"], "wi" in dlc), (wish, False))
+        n = len(asked)
+        sync.sync_game_info_eu(data, solr, lambda s: None, now=t0 + 86400, settings=settings)
+        self.assertEqual(len(asked), n)                               # monatlich, wie die Sammlung
+        rows = {r["slug"]: r for r in planner.radar(data, settings)}
+        self.assertEqual(rows[wish]["img"]["wide"], nin["img"]["wide"])
+
     def test_game_infos_mark_single_source(self):
         # 1.6.1: Ansicht „Spiele“: Genre deutsch und je Quelle bestätigt, Spieler gegen Nintendos
         # Höchstzahl, Jahr und Verlag mit Widerspruch, Switch 2 aus dem Namen, ungelesene Spiele dabei

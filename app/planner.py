@@ -1317,9 +1317,46 @@ def radar(data, settings, targets=None, now=None):
                      "target": target, "verdict": verdict, "at": at_info,
                      "lang_unsure": [] if both else unsure + nocard,
                      "reason": reason, "nohist": nohist, "no_ids": not any(it.get("ids", {}).values()),
-                     "rhythm": sale_rhythm(ctx, slug)})
+                     "rhythm": sale_rhythm(ctx, slug), **wish_info(data, slug)})
     rows.sort(key=lambda r: (VERDICTS.index(r["verdict"]), r["gap"] if r["gap"] is not None else 999))
     return rows
+
+
+def _img(*recs):
+    """Erstes Bild der Nintendo-Suche (1.7.38) aus rel- oder items-Einträgen: {wide, square, src}."""
+    for r in recs:
+        im = ((r or {}).get("nin") or {}).get("img") or {}
+        if im.get("wide") or im.get("square"):
+            return dict(im, src="Nintendo")
+    return None
+
+
+def wish_info(data, slug):
+    """Bild und Spielinfos eines Wishlist-Titels aus der Nintendo-Suche (1.7.38): {"img", "wi"}. Ein DLC ohne
+    eigenes Bild nimmt das seines Spiels (Bild "of": Spiel). Leere Angaben fallen weg."""
+    items, rel = data.get("items") or {}, data.get("rel") or {}
+    it = items.get(slug) or {}
+    out = {}
+    im = _img(it, rel.get(slug))
+    par = it.get("parent")
+    if not im and par:
+        im = _img(items.get(par), rel.get(par))
+        if im:
+            im["of"] = par
+    if im:
+        out["img"] = im
+    ni = it.get("nin") or {}
+    if ni.get("at") and not ni.get("none"):
+        wi = {"genre": list(dict.fromkeys(_genre(x) for x in ni.get("genre") or [])),
+              "offline": ni.get("sys_pl") or (ni.get("players") if not ni.get("on_pl") else None),
+              "online": ni.get("on_pl"), "paid_online": ni.get("online") is True,
+              "year": (ni.get("released") or "")[:4] or None, "publisher": ni.get("publisher")}
+        if ni.get("desc") or ni.get("desc_en"):
+            wi["desc"], wi["desc_lang"] = (ni["desc"], "de") if ni.get("desc") else (ni["desc_en"], "en")
+        wi = {k: v for k, v in wi.items() if v not in (None, "", [], False)}
+        if wi:
+            out["wi"] = wi
+    return out
 
 
 def sale_rhythm(ctx, slug, limit=4):
@@ -1930,6 +1967,9 @@ def game_infos(data, settings):
         if ni.get("langs"):
             g["langs"] = ni["langs"]                   # Nintendo Europa, englische Namen klein (1.7.1)
         g["mine"] = marks.get(slug) or {}              # Mein Stand von Hand (1.7.1)
+        im = _img({"nin": ni}, e, pe)                  # Bild der Nintendo-Suche (1.7.38), sonst das des Pakets
+        if im:
+            g["img"] = im
         out.append(g)
     out.sort(key=lambda g: g["title"].lower())
     # Feste Reihenfolge der Genres in jeder Zeile (1.7.0): das seltenere, also genauere zuerst, gleich
@@ -1960,7 +2000,8 @@ def games_export(data, settings):
              "coop": bool(g.get("coop")), "mc": g.get("mc"), "oc": g.get("oc"), "hours": g.get("hours"),
              "released": g.get("released") or g.get("year"), "developer": g.get("developer"),
              "publisher": g.get("publisher"), "usk": g.get("usk"), "desc": g.get("desc"), "desc_lang": g.get("desc_lang"),
-             "langs": g.get("langs"), "bought": g.get("bought"), "mine": g.get("mine") or {}}
+             "langs": g.get("langs"), "bought": g.get("bought"), "mine": g.get("mine") or {},
+             "img": g.get("img")}
         # 1.7.17 (Entscheidung 27.10.2026: der VR-Navigator zeigt die Switch-Spiele wie „Spiele“ hier):
         # die Zeile der Ansicht, wie sie ist, ohne Links und Preise
         kv = {k: g.get(k) for k in EXPORT_VIEW}
