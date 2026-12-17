@@ -854,6 +854,24 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .evimg{line-height:0}
 .gthumb img.cv,.gt-i img.cv,.ghc .hc-i img.cv,.evimg img.cv{object-fit:contain;background:var(--chip)}
 .evimg img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:6px;display:block}
+/* Bilder der Einzelheiten und Großansicht (1.7.44, wie im VR-Navigator) */
+.evimg .evtr{display:inline-block;margin-top:6px;line-height:1.4;font-size:13px}
+.evshot{position:relative;line-height:0;border-radius:6px;overflow:hidden;background:var(--chip);touch-action:pan-y}
+.evshot img{border-radius:0;aspect-ratio:16/9;object-fit:contain;background:var(--chip)}   /* Titelbild 2:1 und Szenen 16:9 ganz, nichts beschnitten */
+.ev-big{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:0}
+.ev-cap{position:absolute;left:6px;bottom:6px;font-size:11px;line-height:1.4;padding:1px 6px;border-radius:4px;background:rgb(0 0 0/.68);color:#fff;pointer-events:none}
+.ev-nav{position:absolute;margin:0;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;font-size:20px;line-height:28px;cursor:pointer;opacity:.85}
+.ev-nav:hover,.ev-nav:focus-visible{opacity:1;background:rgb(0 0 0/.8)}
+.ev-nav.prev{left:6px}
+.ev-nav.next{right:6px}
+.shotbox{padding:0;border:0;background:transparent;width:fit-content;max-width:min(96vw,1400px);margin:auto;overflow:visible}
+.shotbox::backdrop{background:rgb(0 0 0/.82)}
+.shotbox figure{margin:0;position:relative;touch-action:pan-y}
+.shotbox img{display:block;max-width:min(96vw,1400px);max-height:84vh;width:auto;height:auto;border-radius:6px}
+.shotbox figcaption{color:#fff;font-size:13px;padding:6px 2px}
+.shotbox .ev-nav{width:40px;height:40px;font-size:26px;line-height:38px;top:calc(50% - 16px)}
+.shotbox form{position:absolute;top:-6px;right:-6px}
+.sb-x{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#fff;color:#000;font-size:20px;cursor:pointer}
 /* Bild und Angaben teilen sich die Spalte Spiel; Mein Stand beginnt weiter bündig unter der Spalte Konsole */
 .gd.gdi .gdl{grid-column:1/2;display:flex;gap:16px;align-items:flex-start;padding-left:14px}
 .gd.gdi .evimg{flex:0 0 220px}

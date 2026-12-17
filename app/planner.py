@@ -1326,11 +1326,24 @@ def _img(*recs):
     """Erstes Bild der Nintendo-Suche (1.7.38) aus rel- oder items-Einträgen: {wide, square, src}. Ab 1.7.39 ohne
     Bilder, die bei Nintendo fehlen (bilder.fehlend): die Oberfläche zeigt dann das Plattform-Zeichen."""
     miss = _missing_imgs()
+    out = None
     for r in recs:
         im = {k: v for k, v in (((r or {}).get("nin") or {}).get("img") or {}).items() if v and v not in miss}
         if im.get("wide") or im.get("square"):
-            return dict(im, src="Nintendo")
-    return None
+            out = dict(im, src="Nintendo")
+            break
+    # Ab 1.7.44 Szenen aus titledb (sync_szenen); dessen Titelbild nur, wenn die Nintendo-Suche keins nennt
+    for r in recs:
+        t = (r or {}).get("tdbp") or {}
+        shots = [u for u in t.get("shots") or [] if u not in miss]
+        banner = t.get("banner") if t.get("banner") and t["banner"] not in miss else None
+        if not out and banner:
+            out = {"wide": banner, "src": "titledb"}
+        if out and shots:
+            out["shots"] = shots
+        if shots or banner:
+            break
+    return out
 
 
 def _missing_imgs():

@@ -302,9 +302,10 @@ function gDetail(g){
   const pk = g.pack ? `aus ${esc(g.pack.title)}${g.pack.filled && g.pack.filled.length ? ` <span title="${esc("Von der Seite des Pakets, weil die Seite des Spiels sie nicht nennt: " + g.pack.filled.map(k => G_FILLED[k] || k).filter((x, i, a) => a.indexOf(x) === i).join(", "))}">(Angaben teils vom Paket)</span>` : ""}` : "";
   const langs = g.langs && g.langs.length ? `<span title="${esc("Sprachen laut Nintendo Europa: " + langDe(g.langs.join(", ")))}">${g.langs.includes("german") ? `Deutsch${g.langs.length > 1 ? ` und ${g.langs.length - 1} weitere Sprachen` : ""}` : `<span class="gno">ohne Deutsch</span>`}</span>` : "";
   const small = [langs, g.size_gb && `${num(g.size_gb)} GB`, g.bought && `gekauft am ${dmy(g.bought)}`, pk, ed,
-    `<a class="tl" href="${esc(deku(g.slug))}" target="_blank" rel="noopener">DekuDeals</a>${g.nin ? ", von Nintendo geprüft" : g.read ? ", noch nicht von Nintendo geprüft" : ", Seite noch nicht gelesen"}`].filter(Boolean).join(" · ");
+    `<a class="tl" href="${esc(deku(g.slug))}" target="_blank" rel="noopener">DekuDeals</a>${g.nin ? ", von Nintendo geprüft" : g.read ? ", noch nicht von Nintendo geprüft" : ", Seite noch nicht gelesen"}`,
+    !evImg(g) && evTrailer(g.title)].filter(Boolean).join(" · ");
   const im = evImg(g);
-  return `<div class="gd${im ? " gdi" : ""}">${im ? `<div class="gdl">${evDetImg(im)}<div class="gdf">${facts}</div></div>` : `<div class="gdf">${facts}</div>`}<div class="gdm"><span class="fl">Mein Stand</span><span class="gmk">${mine}</span>${desc}</div><p class="hint gds">${small}</p></div>`;
+  return `<div class="gd${im ? " gdi" : ""}">${im ? `<div class="gdl">${evDetImg(im, "g:" + g.slug, g.title)}<div class="gdf">${facts}</div></div>` : `<div class="gdf">${facts}</div>`}<div class="gdm"><span class="fl">Mein Stand</span><span class="gmk">${mine}</span>${desc}</div><p class="hint gds">${small}</p></div>`;
 }
 function gMenu(k, head, n, body){
   return `<details class="gmenu" data-gm="${k}" ${S.gMenu === k ? "open" : ""}><summary>${head}${n ? ` <span class="cnt">${n}</span>` : ""}</summary><div class="pop">${body}</div></details>`;

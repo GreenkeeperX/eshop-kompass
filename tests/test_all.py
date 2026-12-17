@@ -3284,6 +3284,38 @@ class CollectionTest(unittest.TestCase):
         rows = {r["slug"]: r for r in planner.radar(data, settings)}
         self.assertEqual(rows[wish]["img"]["wide"], nin["img"]["wide"])
 
+    def test_scenes_from_titledb(self):
+        # 1.7.44: Szenen aus titledb (DE.de) erst nach der Nintendo-Suche; titledb-Titelbild nur ohne Bild von Nintendo;
+        # Reihenfolge im Bildspeicher: breit, quadratisch, Titelbild titledb, Szenen
+        from app import bilder
+        data, settings = sample()
+        nin = "https://fs-prod-cdn.nintendo-europe.com/media/images/"
+        cdn = "https://img-eshop.cdn.nintendo.net/i/"
+        data["rel"] = {"game-a": {"eu": "70010000000001", "nin": {"at": 1, "img": {"wide": nin + "a.jpg"}}},
+                       "game-b": {"eu": "70010000000002", "nin": {"at": 1, "none": True}},
+                       "game-c": {"eu": "70010000000003"}}                       # Nintendo noch nicht gelesen
+        tdb = json.dumps({"70010000000001": {"id": "0100A", "screenshots": [cdn + "s1.jpg", cdn + "s1.jpg", cdn + "s2.jpg", "https://example.org/x.jpg"],
+                                             "bannerUrl": cdn + "ba.jpg"},
+                          "70010000000002": {"id": "0100B", "screenshots": [cdn + "s3.jpg"], "bannerUrl": cdn + "bb.jpg"},
+                          "70010000000003": {"id": "0100C", "screenshots": [cdn + "s4.jpg"]}})
+        asked = []
+
+        def fetch(url, *a, **k):
+            asked.append(url)
+            return tdb
+        with mock.patch.object(planner, "owned_games", lambda d, s=None: ["game-a", "game-b", "game-c"]):
+            sync.sync_szenen(data, fetch, now=10**9, settings=settings)
+            self.assertEqual(asked, [sources.TITLEDB_URL.format("DE.de")])
+            self.assertEqual(data["rel"]["game-a"]["tdbp"]["shots"], [cdn + "s1.jpg", cdn + "s2.jpg"])
+            self.assertNotIn("tdbp", data["rel"]["game-c"])
+            self.assertIn("Szenen titledb: 2 von 2 Titeln gefunden", "\n".join(sync.status["log"]))
+            sync.sync_szenen(data, fetch, now=10**9 + 99, settings=settings)    # nichts fällig
+            self.assertEqual(len(asked), 1)
+        a = planner._img(data["rel"]["game-a"])
+        self.assertEqual((a["wide"], a["src"], a["shots"]), (nin + "a.jpg", "Nintendo", [cdn + "s1.jpg", cdn + "s2.jpg"]))
+        self.assertEqual(planner._img(data["rel"]["game-b"]), {"wide": cdn + "bb.jpg", "src": "titledb", "shots": [cdn + "s3.jpg"]})
+        self.assertEqual(bilder.wanted(data), [nin + "a.jpg", cdn + "bb.jpg", cdn + "s1.jpg", cdn + "s2.jpg", cdn + "s3.jpg"])
+
     def test_images_saved_and_served(self):
         # 1.7.39: Bilder im Datenordner, nach und nach; 404 merkt sich das Tool, 403 beendet den Schritt;
         # /bild liefert gespeicherte Bilder, leitet sonst nur an Nintendos Bildserver weiter

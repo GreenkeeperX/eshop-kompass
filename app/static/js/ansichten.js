@@ -26,8 +26,48 @@ const evPf = (s2, small) => `<span class="pf${s2 ? " pf-s2" : ""}" aria-hidden="
 const evFit = img => { const r = img.naturalWidth / (img.naturalHeight || 1); if(Math.abs(r - 2) > .15) img.classList.add("cv"); };
 const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Bild von Nintendo Europa" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
-/* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg */
-const evDetImg = im => im ? `<div class="evimg">${evPic(im)}</div>` : "";
+/* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg. Ab 1.7.44 wie im VR-Navigator: erst das Titelbild
+   von Nintendo, dann die Szenen aus titledb; Pfeile, Wischen und Großansicht (Klick), darunter „Trailer suchen“ */
+const evShots = im => im ? [im.wide || im.square, ...(im.shots || [])].filter((u, i, a) => u && a.indexOf(u) === i) : [];
+const EV_IX = {}, EV_G = {};
+const evAt = (key, n) => ((EV_IX[key] || 0) % n + n) % n;
+const evCap = (im, i, n) => (i ? "Szene" : im.src === "titledb" ? "Titelbild laut titledb" : "Titelbild") + (n > 1 ? ` ${i + 1}/${n}` : "");
+const evTip = (im, i) => i || im.src === "titledb" ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
+const evNav = (key, d) => `<button class="ev-nav ${d < 0 ? "prev" : "next"}" data-act="evnav" data-k="${esc(key)}" data-v="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Bild" title="${d < 0 ? "Vorheriges" : "Nächstes"} Bild">${d < 0 ? "‹" : "›"}</button>`;
+const evTrailer = name => name ? `<a class="tl evtr" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " Nintendo Switch Trailer")}" target="_blank" rel="noopener noreferrer" title="Sucht den Trailer auf YouTube. Keine der Quellen nennt Videos">▷ Trailer suchen</a>` : "";
+function evDetImg(im, key, name){
+  if(!im) return "";
+  const s = evShots(im), n = s.length, i = evAt(key, n);
+  EV_G[key] = {im, name};
+  const pic = evPic(i ? {wide: s[i]} : im).replace('title="Bild von Nintendo Europa"', `title="${esc(evTip(im, i))}. Klick: Großansicht"`);
+  return `<div class="evimg"><div class="evshot" data-swipe="${esc(key)}"><button class="ev-big" data-act="evbig" data-k="${esc(key)}" aria-label="Großansicht">${pic}</button>
+    <span class="ev-cap">${evCap(im, i, n)}</span>${n > 1 ? evNav(key, -1) + evNav(key, 1) : ""}</div>${evTrailer(name)}</div>`;
+}
+// Großansicht: eigener Dialog, Pfeiltasten, Knöpfe und Wischen blättern, Esc oder Klick daneben schließt
+function evBox(key){
+  const g = EV_G[key];
+  if(!g) return;
+  const s = evShots(g.im), n = s.length, i = evAt(key, n);
+  let box = document.getElementById("evbox");
+  if(!box){
+    box = document.createElement("dialog");
+    box.id = "evbox"; box.className = "shotbox"; box.setAttribute("aria-label", "Bild groß");
+    box.addEventListener("click", ev => { if(ev.target === box) box.close(); });
+    box.addEventListener("keydown", ev => { if(ev.key === "ArrowLeft" || ev.key === "ArrowRight"){ ev.preventDefault(); evStep(box.dataset.k, ev.key === "ArrowLeft" ? -1 : 1); } });
+    document.body.appendChild(box);
+  }
+  box.dataset.k = key;
+  box.innerHTML = `<figure data-swipe="${esc(key)}"><img src="${esc(evSrc({wide: s[i]}))}" alt="${esc(`${g.name || ""}, Bild ${i + 1}`)}" referrerpolicy="no-referrer">
+    <figcaption>${esc(g.name || "")} · ${evCap(g.im, i, n)}</figcaption></figure>${n > 1 ? evNav(key, -1) + evNav(key, 1) : ""}
+    <form method="dialog"><button class="sb-x" aria-label="Schließen" title="Schließen (Esc)">×</button></form>`;
+  if(!box.open) box.showModal();
+}
+function evStep(key, d){
+  EV_IX[key] = (EV_IX[key] || 0) + d;
+  const box = document.getElementById("evbox");
+  if(box && box.open) evBox(key);
+  render();
+}
 const evPl = v => Array.isArray(v) && v[1] ? (v[0] && v[0] !== v[1] ? `${v[0]}–${v[1]}` : `${v[1]}`) : "";
 const evOff = r => planOffer(r) || shownOffer(r) || cheapestOffer(r);
 
@@ -83,10 +123,30 @@ if(window.matchMedia && matchMedia("(hover: hover)").matches){
   document.addEventListener("scroll", evHide, {passive: true});
 }
 document.addEventListener("click", e => {
-  const el = e.target.closest && e.target.closest('[data-act="eview"]');
+  const el = e.target.closest && e.target.closest('[data-act="eview"],[data-act="evnav"],[data-act="evbig"]');
   if(!el) return;
-  e.stopPropagation(); evSet(el.dataset.p, el.dataset.v); evHide(); render();
+  e.stopPropagation();
+  if(el.dataset.act === "evnav") return evStep(el.dataset.k, Number(el.dataset.v) || 0);
+  if(el.dataset.act === "evbig"){ if(evSwiped) return; evHide(); return evBox(el.dataset.k); }
+  evSet(el.dataset.p, el.dataset.v); evHide(); render();
 }, true);
+// Wischen (1.7.44): am Bild der Einzelheiten und in der Großansicht, waagrecht ab 40 px
+let evSwipe = null, evSwiped = false;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest("[data-swipe]");
+  evSwipe = el && e.pointerType !== "mouse" ? {k: el.dataset.swipe, x: e.clientX, y: e.clientY} : null;
+  evSwiped = false;
+}, {passive: true});
+document.addEventListener("pointerup", e => {
+  if(!evSwipe) return;
+  const dx = e.clientX - evSwipe.x, dy = e.clientY - evSwipe.y, k = evSwipe.k;
+  evSwipe = null;
+  const g = EV_G[k];
+  if(Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy) && g && evShots(g.im).length > 1){
+    evSwiped = true; setTimeout(() => { evSwiped = false; }, 400);
+    evStep(k, dx < 0 ? 1 : -1);
+  }
+}, {passive: true});
 
 /* ---------- Kacheln und Plakat ---------- */
 // Sammlung · Spiele: Spieler und Metacritic, darunter die Genres; aufgeklappt Kopfzeile, Zeile und Einzelheiten über die ganze Breite

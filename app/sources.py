@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.43"
+VERSION = "1.7.44"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.44", "17.12.2026", [
+        "In den Einzelheiten blätterst du nach dem Titelbild durch die Szenen des eShops: Pfeile, Wischen oder Pfeiltasten, ein Klick öffnet die Großansicht.",
+        "Darunter sucht „Trailer suchen“ das Video auf YouTube. Fehlt das Bild von Nintendo, steht das Titelbild des eShops da.",
+    ]),
     ("1.7.43", "17.12.2026", [
         "Hintergründe und Flächen haben jetzt dieselben Farben wie im VR-Navigator: hell ein kühles Grau statt Beige, dunkel leicht bläulich.",
     ]),
@@ -1759,6 +1763,7 @@ def jp_words(text):
 # benannt; store-jp und der Browser-Helfer gehen vor. Die Datei ist groß (rund 24 MB
 # gepackt), das Tool liest sie deshalb Stück für Stück und behält nur die eigenen IDs.
 TITLEDB_URL = "https://raw.githubusercontent.com/blawar/titledb/master/{}.json"
+TDB_SHOTS_MAX = 8        # Szenen je Spiel aus titledb (1.7.44)
 _TDB_LANGS = {"ja": "japanese", "en": "english", "es": "spanish", "fr": "french", "de": "german",
               "it": "italian", "nl": "dutch", "pt": "portuguese", "ru": "russian", "ko": "korean",
               "zh": "chinese", "pl": "polish", "th": "thai"}
@@ -1823,8 +1828,15 @@ def titledb_scan(chunks, wanted, apps=()):
             by_app[app] = key
         if key in wanted and isinstance(val, dict):
             langs = val.get("languages") if isinstance(val.get("languages"), list) else []
+            shots = val.get("screenshots") if isinstance(val.get("screenshots"), list) else []
             out[key] = {"langs": ", ".join(dict.fromkeys(_TDB_LANGS.get(str(l), str(l)) for l in langs)) or None,
                         "app": str(val.get("id") or "").upper() or None}
+            # Szenen und Titelbild des eShops (1.7.44), nur von Nintendos Bildservern, nur wenn vorhanden
+            shots = [u for u in dict.fromkeys(img_url(x) for x in shots) if u][:TDB_SHOTS_MAX]
+            if shots:
+                out[key]["shots"] = shots
+            if img_url(val.get("bannerUrl")):
+                out[key]["banner"] = img_url(val.get("bannerUrl"))
 
 
 def _stream(url, timeout=60):
