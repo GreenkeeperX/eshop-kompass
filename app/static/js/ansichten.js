@@ -22,7 +22,9 @@ const evSrc = (im, small) => "/bild?u=" + encodeURIComponent(small && im.square 
 const EV_GLYPH = '<rect x="2" y="6" width="20" height="12" rx="2.5"/><rect x="6.5" y="8" width="11" height="8" rx=".6"/><circle cx="4.3" cy="10" r=".8"/><circle cx="19.7" cy="14" r=".8"/>';
 const evPf = (s2, small) => `<span class="pf${s2 ? " pf-s2" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${EV_GLYPH}</svg>${small ? "" : `<b>${s2 ? "Switch 2" : "Switch"}</b>`}</span>`;
 // Lädt ein Bild nicht, verschwindet es, und das Zeichen darunter bleibt stehen
-const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Bild von Nintendo Europa" onerror="this.remove()">` : "";
+// Bilder in anderem Seitenverhältnis als 2:1 (etwa nur das quadratische) ganz zeigen statt beschnitten (1.7.42)
+const evFit = img => { const r = img.naturalWidth / (img.naturalHeight || 1); if(Math.abs(r - 2) > .15) img.classList.add("cv"); };
+const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Bild von Nintendo Europa" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
 /* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg */
 const evDetImg = im => im ? `<div class="evimg">${evPic(im)}</div>` : "";

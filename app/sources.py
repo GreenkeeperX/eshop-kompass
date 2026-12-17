@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.41"
+VERSION = "1.7.42"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.42", "17.12.2026", [
+        "Bilder, die nicht im Format 2:1 vorliegen, erscheinen ganz statt beschnitten, in Karten, Kacheln, Vorschau und Einzelheiten.",
+        "In der Wishlist ist die Suche breiter, rechts daneben stehen Liste, Tabelle, Korb und die Ansichten; Sortieren und Filter folgen darunter.",
+    ]),
     ("1.7.41", "17.12.2026", [
         "Die Karten beim Überfahren eines Namens heben sich mit leicht getöntem Hintergrund und ruhigem grauem Rahmen ab.",
     ]),

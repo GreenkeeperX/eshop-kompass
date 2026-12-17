@@ -158,7 +158,8 @@ function viewTitles(){
     ${sth("titel", "over", "über Bestpreis", "Einkaufspreis minus Bestpreis. Bestpreis: der niedrigste Einkaufspreis der letzten 24 Monate über alle zählenden Länder, mit deinem heutigen Einkaufsweg gerechnet")}
     ${sth("titel", "alt", "Alternative", "Liegt das beste Angebot in einem Land der Stufe schwer: das beste Angebot in einem leichten oder mittleren Land")}<th>Korb</th></tr></thead>`;
   const ev = evGet("titel");
-  let h = `<div class="tools">${searchBox("Titel filtern")}${titleSortSel()}${titleFilterBar()}${viewSeg()}${evSeg("titel")}</div>`;
+  // Suche breit, rechts daneben Liste/Tabelle/Korb und die Ansichten wie im VR-Navigator; Sortieren und Filter darunter (1.7.42)
+  let h = `<div class="tools">${searchBox("Titel filtern")}${viewSeg()}${evSeg("titel")}</div><div class="tools">${titleSortSel()}${titleFilterBar()}</div>`;
   if(["tiles", "poster"].includes(ev)) return h + (rows.length ? wTiles(rows, thead, ev === "poster") : `<p class="mut">Kein Titel passt zum Filter.</p>`) + noDlcLine(match);
   h += `<div class="radar${ev === "thumb" ? " rth" : ""}"><table>${thead}<tbody>`;
   h += titleGroups(rows).join("");
