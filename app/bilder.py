@@ -114,19 +114,21 @@ def speichern(url, body):
 
 def wanted(data):
     """Adressen in der Reihenfolge, in der sie geholt werden: zuerst das breite Bild jedes Titels (Kacheln,
-    Plakat, Einzelheiten), dann die quadratischen, dann Titelbilder aus titledb, zuletzt die Szenen. Sammlung (rel) und Wishlist (items)."""
+    Plakat, Einzelheiten; ab 1.7.47 das Titelbild aus titledb, sonst das von Nintendo), dann die quadratischen,
+    zuletzt die Szenen. Sammlung (rel) und Wishlist (items)."""
     wide, square, banner, shots, seen = [], [], [], [], set()
     recs = list((data.get("rel") or {}).values()) + [it for it in (data.get("items") or {}).values() if it.get("active")]
     for r in recs:
         im = ((r or {}).get("nin") or {}).get("img") or {}
         t = (r or {}).get("tdbp") or {}
-        # Ab 1.7.44 danach das Titelbild aus titledb (nur ohne Bild von Nintendo) und zuletzt die Szenen
-        alt = t.get("banner") if not (im.get("wide") or im.get("square")) else None
-        for lst, u in ((wide, im.get("wide")), (square, im.get("square")), (banner, alt), *((shots, x) for x in t.get("shots") or [])):
+        # Ab 1.7.47 zuerst das Titelbild aus titledb (schärfer), das breite Bild von Nintendo nur ohne es; dann die
+        # quadratischen und zuletzt die Szenen
+        nw = None if t.get("banner") else im.get("wide")
+        for lst, u in ((banner, t.get("banner")), (wide, nw), (square, im.get("square")), *((shots, x) for x in t.get("shots") or [])):
             if u and u not in seen and erlaubt(u):
                 seen.add(u)
                 lst.append(u)
-    return wide + square + banner + shots
+    return banner + wide + square + shots
 
 
 def offen(data, now=None):

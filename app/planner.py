@@ -1332,13 +1332,14 @@ def _img(*recs):
         if im.get("wide") or im.get("square"):
             out = dict(im, src="Nintendo")
             break
-    # Ab 1.7.44 Szenen aus titledb (sync_szenen); dessen Titelbild nur, wenn die Nintendo-Suche keins nennt
+    # Ab 1.7.44 Szenen aus titledb (sync_szenen). Ab 1.7.47 hat dessen Titelbild Vorrang vor dem breiten Bild der
+    # Nintendo-Suche (dort nur 500 px breit); das quadratische Bild von Nintendo bleibt für die kleinen Bilder
     for r in recs:
         t = (r or {}).get("tdbp") or {}
         shots = [u for u in t.get("shots") or [] if u not in miss]
         banner = t.get("banner") if t.get("banner") and t["banner"] not in miss else None
-        if not out and banner:
-            out = {"wide": banner, "src": "titledb"}
+        if banner:
+            out = dict(out or {}, wide=banner, src="titledb")
         if out and shots:
             out["shots"] = shots
         if shots or banner:

@@ -3312,9 +3312,10 @@ class CollectionTest(unittest.TestCase):
             sync.sync_szenen(data, fetch, now=10**9 + 99, settings=settings)    # nichts fällig
             self.assertEqual(len(asked), 1)
         a = planner._img(data["rel"]["game-a"])
-        self.assertEqual((a["wide"], a["src"], a["shots"]), (nin + "a.jpg", "Nintendo", [cdn + "s1.jpg", cdn + "s2.jpg"]))
+        # Ab 1.7.47 hat das Titelbild aus titledb Vorrang vor dem breiten Bild von Nintendo
+        self.assertEqual((a["wide"], a["src"], a["shots"]), (cdn + "ba.jpg", "titledb", [cdn + "s1.jpg", cdn + "s2.jpg"]))
         self.assertEqual(planner._img(data["rel"]["game-b"]), {"wide": cdn + "bb.jpg", "src": "titledb", "shots": [cdn + "s3.jpg"]})
-        self.assertEqual(bilder.wanted(data), [nin + "a.jpg", cdn + "bb.jpg", cdn + "s1.jpg", cdn + "s2.jpg", cdn + "s3.jpg"])
+        self.assertEqual(bilder.wanted(data), [cdn + "ba.jpg", cdn + "bb.jpg", cdn + "s1.jpg", cdn + "s2.jpg", cdn + "s3.jpg"])
 
     def test_images_saved_and_served(self):
         # 1.7.39: Bilder im Datenordner, nach und nach; 404 merkt sich das Tool, 403 beendet den Schritt;
