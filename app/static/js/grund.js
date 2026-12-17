@@ -527,6 +527,25 @@ function masonry(){
   if(MASONRY_RO) MASONRY_RO.disconnect();
   document.querySelectorAll(".grid.masonry > *").forEach(el => { spanCard(el); if(MASONRY_RO) MASONRY_RO.observe(el); });
 }
+/* Geladene Bilder überleben das Neuzeichnen (1.7.48, wie im VR-Navigator): sonst flackern Vorschau und Kacheln beim
+   Auf- und Zuklappen, weil jedes Bild neu lädt. Gleiche Adresse, gleiches Element; evFit setzt den Rahmen neu */
+function keepImgs(el, html){
+  const old = new Map();
+  for(const im of el.querySelectorAll("img[src^='/bild']")){
+    if(!im.complete || !im.naturalWidth) continue;
+    const k = im.getAttribute("src");
+    old.has(k) ? old.get(k).push(im) : old.set(k, [im]);
+  }
+  el.innerHTML = html;
+  if(!old.size) return;
+  for(const im of el.querySelectorAll("img[src^='/bild']")){
+    const o = old.get(im.getAttribute("src"))?.shift();
+    if(!o) continue;
+    o.title = im.title;
+    im.replaceWith(o);
+    if(typeof evFit === "function") evFit(o);
+  }
+}
 function render(){
   if(S.handover) return;          // Fenster für das JP-Lesezeichen, siehe jpHandOver
   renderHead();
@@ -535,9 +554,9 @@ function render(){
   const keep = S.drawnTab === S.tab ? [...m.querySelectorAll(".scroll,.fitbox")].map(e => [e.scrollLeft, e.scrollTop]) : [];
   S.drawnTab = S.tab;
   m.className = "";     // Einstellungen ab 0.76 so breit wie der Bildschirm, alle Karten gleich (vorher 1280 px, nur Sprachen breiter)
-  if(S.tab === "jetzt") m.innerHTML = banners() + viewJetzt();
-  else if(S.tab === "titel") m.innerHTML = banners() + (S.tview === "table" ? viewMatrix() : S.tview === "korb" ? (S.ui.basket ? viewCompare() : viewKorbEmpty()) : viewTitles());
-  else if(S.tab === "sammlung") m.innerHTML = banners() + (S.cview === "spiele" ? viewGames() : viewCollection());
+  if(S.tab === "jetzt") keepImgs(m, banners() + viewJetzt());
+  else if(S.tab === "titel") keepImgs(m, banners() + (S.tview === "table" ? viewMatrix() : S.tview === "korb" ? (S.ui.basket ? viewCompare() : viewKorbEmpty()) : viewTitles()));
+  else if(S.tab === "sammlung") keepImgs(m, banners() + (S.cview === "spiele" ? viewGames() : viewCollection()));
   else if(S.tab === "laender") m.innerHTML = banners() + viewCards();
   else { m.innerHTML = viewSettings(); showLog(S.state.status.log); }
   // Tabellen mit eigenem Scrollkasten, fensterhoch: Titel-Tabelle und Korb (0.61)
