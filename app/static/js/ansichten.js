@@ -23,7 +23,14 @@ const EV_GLYPH = '<rect x="2" y="6" width="20" height="12" rx="2.5"/><rect x="6.
 const evPf = (s2, small) => `<span class="pf${s2 ? " pf-s2" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${EV_GLYPH}</svg>${small ? "" : `<b>${s2 ? "Switch 2" : "Switch"}</b>`}</span>`;
 // Lädt ein Bild nicht, verschwindet es, und das Zeichen darunter bleibt stehen
 // Bilder in anderem Seitenverhältnis als 2:1 (etwa nur das quadratische) ganz zeigen statt beschnitten (1.7.42)
-const evFit = img => { const r = img.naturalWidth / (img.naturalHeight || 1); if(Math.abs(r - 2) > .15) img.classList.add("cv"); };
+// 1.7.46: dahinter eine unscharfe Fassung desselben Bilds statt grauer Balken (Klasse cvp am Rahmen, --cvbg)
+const evFit = img => {
+  const r = img.naturalWidth / (img.naturalHeight || 1);
+  if(Math.abs(r - 2) <= .15) return;
+  img.classList.add("cv");
+  const p = img.parentElement;
+  if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
+};
 const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="Bild von Nintendo Europa" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
 /* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg. Ab 1.7.44 wie im VR-Navigator: erst das Titelbild

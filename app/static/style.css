@@ -853,7 +853,12 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .ghc .hc-d{margin:6px 12px 0;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 /* Einzelheiten: Bild links, Angaben daneben, rechts Beschreibung */
 .evimg{line-height:0}
-.gthumb img.cv,.gt-i img.cv,.ghc .hc-i img.cv,.evimg img.cv{object-fit:contain;background:var(--chip)}
+.gthumb img.cv,.gt-i img.cv,.ghc .hc-i img.cv,.evimg img.cv{object-fit:contain}
+/* 1.7.46: statt grauer Balken eine unscharfe, abgedunkelte Fassung desselben Bilds dahinter */
+.cvp{position:relative;overflow:hidden}
+.cvp::before{content:"";position:absolute;inset:-14px;background:var(--cvbg) center/cover no-repeat;filter:blur(14px) brightness(.75);z-index:0}
+.cvp>img.cv{position:relative;z-index:1;background:transparent}
+.cvp>.pf{visibility:hidden}
 .evimg img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:6px;display:block}
 /* Bilder der Einzelheiten und Großansicht (1.7.44, wie im VR-Navigator) */
 .evimg .evtr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;line-height:1.4;font-size:13px}
