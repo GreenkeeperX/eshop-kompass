@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.48"
+VERSION = "1.7.49"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.49", "17.12.2026", [
+        "Je Titel höchstens fünf Szenen neben dem Titelbild. Das spart Platz; ältere Szenen darüber räumt der Bildspeicher weg.",
+        "Neu unter Einstellungen, Sicherung: der Speicherplatz auf dem Server wie im Pokédex, mit Balken und Stufe für Stufe aufklappbar, die Bilder nach Art.",
+    ]),
     ("1.7.48", "17.12.2026", [
         "Die Pfeile zum Blättern in den Einzelheiten bleiben sichtbar, auch bei Bildern mit unscharfem Hintergrund.",
         "Vorschau und Kacheln flackern beim Auf- und Zuklappen nicht mehr.",
@@ -1780,7 +1784,7 @@ def jp_words(text):
 # benannt; store-jp und der Browser-Helfer gehen vor. Die Datei ist groß (rund 24 MB
 # gepackt), das Tool liest sie deshalb Stück für Stück und behält nur die eigenen IDs.
 TITLEDB_URL = "https://raw.githubusercontent.com/blawar/titledb/master/{}.json"
-TDB_SHOTS_MAX = 8        # Szenen je Spiel aus titledb (1.7.44)
+TDB_SHOTS_MAX = 5        # Szenen je Spiel aus titledb (1.7.44); ab 1.7.49 5 statt 8 (Entscheidung 17.12.2026: Titelbild und 5 Szenen)
 _TDB_LANGS = {"ja": "japanese", "en": "english", "es": "spanish", "fr": "french", "de": "german",
               "it": "italian", "nl": "dutch", "pt": "portuguese", "ru": "russian", "ko": "korean",
               "zh": "chinese", "pl": "polish", "th": "thai"}

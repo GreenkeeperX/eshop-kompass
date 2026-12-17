@@ -112,10 +112,18 @@ def speichern(url, body):
     return len(body)
 
 
+SZENEN = 5                    # 1.7.49 (Entscheidung 17.12.2026): je Titel das Titelbild und höchstens 5 Szenen
+ARTEN = ("Titelbild titledb", "Titelbild Nintendo", "quadratisch (kleine Bilder)", "Szenen")
+
+
 def wanted(data):
+    return [u for part in _teile(data) for u in part]
+
+
+def _teile(data):
     """Adressen in der Reihenfolge, in der sie geholt werden: zuerst das breite Bild jedes Titels (Kacheln,
     Plakat, Einzelheiten; ab 1.7.47 das Titelbild aus titledb, sonst das von Nintendo), dann die quadratischen,
-    zuletzt die Szenen. Sammlung (rel) und Wishlist (items)."""
+    zuletzt die Szenen (ab 1.7.49 höchstens SZENEN je Titel). Sammlung (rel) und Wishlist (items)."""
     wide, square, banner, shots, seen = [], [], [], [], set()
     recs = list((data.get("rel") or {}).values()) + [it for it in (data.get("items") or {}).values() if it.get("active")]
     for r in recs:
@@ -124,11 +132,11 @@ def wanted(data):
         # Ab 1.7.47 zuerst das Titelbild aus titledb (schärfer), das breite Bild von Nintendo nur ohne es; dann die
         # quadratischen und zuletzt die Szenen
         nw = None if t.get("banner") else im.get("wide")
-        for lst, u in ((banner, t.get("banner")), (wide, nw), (square, im.get("square")), *((shots, x) for x in t.get("shots") or [])):
+        for lst, u in ((banner, t.get("banner")), (wide, nw), (square, im.get("square")), *((shots, x) for x in (t.get("shots") or [])[:SZENEN])):
             if u and u not in seen and erlaubt(u):
                 seen.add(u)
                 lst.append(u)
-    return banner + wide + square + shots
+    return banner, wide, square, shots
 
 
 def offen(data, now=None):
@@ -200,6 +208,75 @@ def aufraeumen(data, now=None):
         d["ungenutzt"] = seit
         _save(d)
     return n
+
+
+def belegung(data):
+    """Speicherplatz der Bilder nach Art (1.7.49, Einstellungen, Sicherung): [{titel, bytes, dateien}], in der
+    Reihenfolge von ARTEN; Bilder, die kein Titel mehr braucht, zuletzt (aufraeumen löscht sie nach GNADE_TAGE)."""
+    have = vorhanden()
+    wo = {}
+    for i, part in enumerate(_teile(data)):
+        for u in part:
+            k = kennung(u)
+            if k in have and k not in wo:
+                wo[k] = ARTEN[i]
+    out = {a: {"titel": a, "bytes": 0, "dateien": 0} for a in ARTEN + ("nicht mehr gebraucht",)}
+    for k, b in have.items():
+        x = out[wo.get(k, "nicht mehr gebraucht")]
+        x["bytes"] += b
+        x["dateien"] += 1
+    return [x for x in out.values() if x["dateien"]]
+
+
+SPEICHER_S = 300            # so lange gilt eine Zählung des Speicherplatzes (1.7.49)
+_sp = {"at": 0.0, "dir": None, "data": None}
+NAMEN = {"data.json": "Abgleichsdaten", "history.json": "Preisaufzeichnung", "eshop_history.json": "Kaufprotokoll",
+         "ui.json": "Ansicht, Körbe und Zielpreise", "bilder.json": "Bilder: Fehlversuche, Aufräumen"}
+
+
+def speicherplatz(data, force=False):
+    """Speicherplatz des Datenordners wie im Pokédex und im VR-Navigator (1.7.49): {gesamt, frei, platte, teile:
+    [{titel, bytes, dateien, teile?}]}, groß zuerst; Bilder nach Art, Unterordner je Datei, kleine Dateien zusammen.
+    Gezählt höchstens alle SPEICHER_S Sekunden."""
+    import shutil
+    import time
+    if not force and _sp["data"] and _sp["dir"] == store.DATA_DIR and time.monotonic() - _sp["at"] < SPEICHER_S:
+        return _sp["data"]
+    teile, klein = [], []
+    try:
+        names = sorted(os.listdir(store.DATA_DIR))
+    except OSError:
+        names = []
+    for n in names:
+        p = os.path.join(store.DATA_DIR, n)
+        if n == ORDNER and os.path.isdir(p):
+            b = belegung(data)
+            teile.append({"titel": "Bilder", "bytes": sum(x["bytes"] for x in b), "dateien": sum(x["dateien"] for x in b), "teile": b})
+        elif os.path.isdir(p):
+            kids = []
+            for root, _, files in os.walk(p):
+                for f in files:
+                    try:
+                        kids.append({"titel": os.path.relpath(os.path.join(root, f), p), "bytes": os.path.getsize(os.path.join(root, f)), "dateien": 1})
+                    except OSError:
+                        pass
+            kids.sort(key=lambda x: -x["bytes"])
+            teile.append({"titel": n + "/", "bytes": sum(x["bytes"] for x in kids), "dateien": len(kids), "teile": kids[:30]})
+        elif os.path.isfile(p):
+            e = {"titel": f"{NAMEN[n]} ({n})" if n in NAMEN else n, "bytes": os.path.getsize(p), "dateien": 1}
+            (teile if e["bytes"] >= 1 << 20 or n in NAMEN else klein).append(e)
+    if klein:
+        teile.append({"titel": "Sonstiges (Einstellungen, Stand)", "bytes": sum(x["bytes"] for x in klein), "dateien": len(klein),
+                      "teile": sorted(klein, key=lambda x: -x["bytes"])})
+    teile.sort(key=lambda x: -x["bytes"])
+    out = {"gesamt": sum(x["bytes"] for x in teile), "teile": teile}
+    try:
+        du = shutil.disk_usage(store.DATA_DIR)
+        out.update(frei=du.free, platte=du.total)
+    except OSError:
+        pass
+    _sp.update(at=time.monotonic(), dir=store.DATA_DIR, data=out)
+    return out
 
 
 def stand():

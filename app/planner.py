@@ -1336,7 +1336,7 @@ def _img(*recs):
     # Nintendo-Suche (dort nur 500 px breit); das quadratische Bild von Nintendo bleibt für die kleinen Bilder
     for r in recs:
         t = (r or {}).get("tdbp") or {}
-        shots = [u for u in t.get("shots") or [] if u not in miss]
+        shots = [u for u in t.get("shots") or [] if u not in miss][:5]     # 1.7.49: höchstens 5 Szenen (bilder.SZENEN)
         banner = t.get("banner") if t.get("banner") and t["banner"] not in miss else None
         if banner:
             out = dict(out or {}, wide=banner, src="titledb")

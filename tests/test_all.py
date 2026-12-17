@@ -3317,6 +3317,27 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(planner._img(data["rel"]["game-b"]), {"wide": cdn + "bb.jpg", "src": "titledb", "shots": [cdn + "s3.jpg"]})
         self.assertEqual(bilder.wanted(data), [cdn + "ba.jpg", cdn + "bb.jpg", cdn + "s1.jpg", cdn + "s2.jpg", cdn + "s3.jpg"])
 
+    def test_scene_cap_and_storage(self):
+        # 1.7.49: je Titel höchstens fünf Szenen (Anzeige und Bildspeicher); Speicherplatz nach Art der Bilder
+        from app import bilder
+        data, settings = sample()
+        cdn = "https://img-eshop.cdn.nintendo.net/i/"
+        data["rel"] = {"game-a": {"eu": "70010000000001", "tdbp": {"banner": cdn + "ba.jpg", "shots": [cdn + f"s{i}.jpg" for i in range(8)]}}}
+        self.assertEqual(len(planner._img(data["rel"]["game-a"])["shots"]), bilder.SZENEN)
+        self.assertEqual(len(bilder.wanted(data)), 1 + bilder.SZENEN)
+        d = tempfile.mkdtemp()
+        with mock.patch.object(store, "DATA_DIR", d):
+            bilder.speichern(cdn + "ba.jpg", b"\xff\xd8\xff" + b"0" * 3000)
+            bilder.speichern(cdn + "s0.jpg", b"\xff\xd8\xff" + b"0" * 1000)
+            bilder.speichern(cdn + "s7.jpg", b"\xff\xd8\xff" + b"0" * 1000)       # über der Grenze: nicht mehr gebraucht
+            with open(os.path.join(d, "data.json"), "w") as f:
+                f.write("{}")
+            self.assertEqual([(x["titel"], x["dateien"]) for x in bilder.belegung(data)],
+                             [("Titelbild titledb", 1), ("Szenen", 1), ("nicht mehr gebraucht", 1)])
+            sp = bilder.speicherplatz(data, force=True)
+            self.assertEqual([t["titel"] for t in sp["teile"]], ["Bilder", "Abgleichsdaten (data.json)"])
+            self.assertEqual(sp["gesamt"], sum(t["bytes"] for t in sp["teile"]))
+
     def test_images_saved_and_served(self):
         # 1.7.39: Bilder im Datenordner, nach und nach; 404 merkt sich das Tool, 403 beendet den Schritt;
         # /bild liefert gespeicherte Bilder, leitet sonst nur an Nintendos Bildserver weiter

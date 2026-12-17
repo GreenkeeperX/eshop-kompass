@@ -248,6 +248,9 @@ Sammlung · DLC und Jetzt bleiben ohne Umschalter.
   („w:“ Wishlist-Titel, „g:“ Spiel): Wishlist in allen Ansichten, Tabelle, Korb, Kaufplan (`titleBtn`),
   Sammlung · DLC am Spielnamen, Spiele. Inhalt: Bild, Name, Urteil, Preis, Bestpreis, Spieler, Jahr, Genres,
   Beschreibung (Wishlist) bzw. Spieler, Metacritic, Spielzeit, Jahr, Genres, Mein Stand, Beschreibung (Spiele).
+- **Speicherplatz** (ab 1.7.49, Einstellungen, Sicherung, wie im Pokédex und im VR-Navigator): eingeklappt (`speicher`),
+  lädt erst beim Aufklappen; je Teil Name, Balken (`--accent` auf `--chip`), Größe und Dateien (`.dk`), jede Stufe
+  klappbar (`sp:<Pfad>`); Bilder nach Art (Titelbild titledb, Titelbild Nintendo, quadratisch, Szenen, nicht mehr gebraucht).
   Aufgeklappte Zeilen zeigen statt der Karte den Tooltip zum Zuklappen.
 
 ## Sammlung: unentschiedene DLC

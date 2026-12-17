@@ -113,8 +113,41 @@ function viewSettings(){
     <p class="hint">Enthält Einstellungen, Guthabenkarten, Zielpreise, Körbe, Kaufprotokoll und die eigene Preisaufzeichnung, keine Schlüssel. Beim Einlesen wird die Aufzeichnung ergänzt, nicht ersetzt. Preise, Sammlung und DekuDeals-Verläufe holt das Tool selbst neu.</p>
     <p style="margin-top:8px"><a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a>
       <a class="btn" style="margin-left:8px" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
-      <label style="margin-left:8px"><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label></p></section>`;
+      <label style="margin-left:8px"><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label></p>
+    ${speicherBox()}</section>`;
   return h;
+}
+/* Speicherplatz des Datenordners (1.7.49, wie im Pokédex und im VR-Navigator): Teile nach Größe mit Balken, jede Stufe
+   klappbar, Bilder nach Art. Lädt erst beim Aufklappen (/api/speicher, der Server zählt höchstens alle fünf Minuten) */
+const fmtBytes = b => b >= 1e9 ? `${(b / 1e9).toLocaleString("de-DE", {maximumFractionDigits: 1})} GB` : b >= 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`;
+let SPL = null;
+async function loadSpeicher(force){
+  if(SPL || (!force && S.speicher && Date.now() - S.speicherAt < 300000)) return;
+  SPL = api("/api/speicher" + (force ? "?neu=1" : "")).then(d => { S.speicher = d; }, e => { S.speicher = {error: e.message}; });
+  await SPL;
+  SPL = null;
+  S.speicherAt = Date.now();
+  const el = $("disk");
+  if(el) el.innerHTML = speicherTree();
+}
+function speicherTree(){
+  const d = S.speicher;
+  if(!d) return `<p class="hint">Lädt …</p>`;
+  if(d.error) return `<p class="hint">Nicht lesbar (${esc(d.error)}).</p>`;
+  const row = (t, lv, path) => {
+    const pct = d.gesamt ? t.bytes / d.gesamt * 100 : 0, kids = (t.teile || []).filter(x => x.bytes > 0), k = `sp:${path}`;
+    const head = `<span class="dk-n">${esc(t.titel)}</span><span class="dk-b"><i style="width:${Math.max(.5, pct).toFixed(1)}%"></i></span><span class="dk-v">${fmtBytes(t.bytes)}</span><span class="mut dk-c">${t.dateien > 1 ? t.dateien.toLocaleString("de-DE") + " Dateien" : ""}</span>`;
+    return kids.length ? `<details class="dk dk${lv}" data-k="${esc(k)}" ${S.folds[k] ? "open" : ""}><summary>${head}</summary>${kids.map(x => row(x, lv + 1, `${path}/${x.titel}`)).join("")}</details>` : `<div class="dk dk${lv}">${head}</div>`;
+  };
+  return `<p>Zusammen <b>${fmtBytes(d.gesamt)}</b>${d.frei != null ? `, auf dem Laufwerk frei: <b>${fmtBytes(d.frei)}</b> von ${fmtBytes(d.platte)}` : ""}.
+      <button class="link" type="button" data-act="spneu" title="Neu zählen (sonst gilt die Zählung fünf Minuten)">neu zählen</button></p>
+    <div class="dkt">${d.teile.filter(t => t.bytes > 0).map(t => row(t, 0, t.titel)).join("")}</div>
+    <p class="hint">Bilder holt der Abgleich nach und nach: je Titel das Titelbild, ein quadratisches für die kleinen Bilder und höchstens fünf Szenen.</p>`;
+}
+function speicherBox(){
+  if(S.folds.speicher && !S.speicher) setTimeout(() => loadSpeicher());
+  return `<details class="fold" data-k="speicher" ${S.folds.speicher ? "open" : ""} style="margin-top:10px"><summary class="hint">Speicherplatz <span class="mut">(Abgleichsdaten, Aufzeichnung und Bilder auf dem Server)</span></summary>
+    <div id="disk">${speicherTree()}</div></details>`;
 }
 // Zustand der Quellen (1.5.0): eine Zeile je Quelle aus dem letzten Abgleich, der sie gebraucht hat
 function srcSummary(){
