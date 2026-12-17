@@ -69,6 +69,7 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
 - `app/kaufplan.py`: Kaufplan; `app/membership.py`: Online-Mitgliedschaft. Beide laden `planner`;
   wer in Tests eine Funktion für den Kaufplan ersetzt, ersetzt sie in `kaufplan`
 - `app/sync.py`: Abgleich, Zeitplan, Verbindungstest
+- `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
 - `app/server.py`: Webserver und JSON-Schnittstelle
 - `app/static/`: Oberfläche, reines JavaScript ohne Build: `index.html` (Gerüst und Ladereihenfolge),
   `style.css`, `js/*.js` (Teile nach Reitern, gemeinsame Namen; Code oben in einer Datei darf nur

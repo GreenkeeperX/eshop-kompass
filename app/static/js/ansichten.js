@@ -31,15 +31,18 @@ const evFit = img => {
   const p = img.parentElement;
   if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
 };
-const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="${im.src === "titledb" && !(small && im.square) ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa"}" onload="evFit(this)" onerror="this.remove()">` : "";
+// 1.7.50: Quelle im Tooltip; SteamGridDB nur über den Namen zugeordnet, von Nutzern gestaltet
+const SGDB_TIP = "Bild von SteamGridDB, von Nutzern gestaltet; der Titel ist dort nur über den Namen zugeordnet";
+const evSrcTip = (im, small) => im.src === "SteamGridDB" ? SGDB_TIP : im.src === "IGDB" ? "Bild von IGDB" : im.src === "titledb" && !(small && im.square) ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
+const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="${esc(evSrcTip(im, small))}" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
 /* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg. Ab 1.7.44 wie im VR-Navigator: erst das Titelbild
    von Nintendo, dann die Szenen aus titledb; Pfeile, Wischen und Großansicht (Klick), darunter „Trailer suchen“ */
 const evShots = im => im ? [im.wide || im.square, ...(im.shots || [])].filter((u, i, a) => u && a.indexOf(u) === i) : [];
 const EV_IX = {}, EV_G = {};
 const evAt = (key, n) => ((EV_IX[key] || 0) % n + n) % n;
-const evCap = (im, i, n) => (i ? "Szene" : im.src === "titledb" ? "Titelbild laut titledb" : "Titelbild") + (n > 1 ? ` ${i + 1}/${n}` : "");
-const evTip = (im, i) => i || im.src === "titledb" ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
+const evCap = (im, i, n) => (im.src === "IGDB" ? (i ? "Szene laut IGDB" : im.wide === im.square ? "Hülle laut IGDB" : "Szene laut IGDB") : im.src === "SteamGridDB" ? (i ? "Hintergrund laut SteamGridDB" : "Titelbild laut SteamGridDB") : i ? "Szene" : im.src === "titledb" ? "Titelbild laut titledb" : "Titelbild") + (n > 1 ? ` ${i + 1}/${n}` : "");
+const evTip = (im, i) => im.src === "SteamGridDB" ? SGDB_TIP : im.src === "IGDB" ? "Bild von IGDB; das Spiel ist dort über den Namen zugeordnet" : i || im.src === "titledb" ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
 const evNav = (key, d) => `<button class="ev-nav ${d < 0 ? "prev" : "next"}" data-act="evnav" data-k="${esc(key)}" data-v="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Bild" title="${d < 0 ? "Vorheriges" : "Nächstes"} Bild">${d < 0 ? "‹" : "›"}</button>`;
 const evTrailer = name => name ? `<a class="tl evtr" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " Nintendo Switch Trailer")}" target="_blank" rel="noopener noreferrer" title="Sucht den Trailer auf YouTube. Keine der Quellen nennt Videos"><svg class="yt" viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1.6v10.8a1 1 0 0 0 1.5.9l8.4-5.4a1 1 0 0 0 0-1.8L3.5.7A1 1 0 0 0 2 1.6z"/></svg>Trailer suchen</a>` : "";
 function evDetImg(im, key, name){

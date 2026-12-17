@@ -97,10 +97,7 @@ function viewSettings(){
     <p class="hint">${S.state.last_sync ? `Letzter Abgleich ${esc(dmy(S.state.last_sync))}, ${esc(new Date(S.state.last_sync).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}))}. ` : ""}Wechselkurse vom ${esc(fxStamp())}, die Quelle erneuert sie einmal am Tag.</p>
     <details class="fold" data-k="dekulinks" ${S.folds.dekulinks || !s.wishlist_url ? "open" : ""}><summary class="hint">DekuDeals: ${s.wishlist_url ? `<b class="gn">Wishlist</b>` : `<b class="warnc">keine Wishlist</b>`} und Sammlung <span class="mut">(${S.state.owned_count} Titel gelesen)</span></summary>
     <div class="fields"><div class="pair"><label class="f">DekuDeals-Wishlist-Link<input form="setForm" name="wishlist_url" value="${esc(s.wishlist_url)}" placeholder="https://www.dekudeals.com/wishlist/…"></label><label class="f">DekuDeals-Sammlung <small>(leer: dieselbe Kennung wie die Wishlist)</small><input form="setForm" name="collection_url" value="${esc(s.collection_url || "")}" placeholder="https://www.dekudeals.com/collection/…"></label></div></div></details>
-    <details class="fold" data-k="igdbkey" ${S.folds.igdbkey ? "open" : ""}><summary class="hint">IGDB-Schlüssel für Spielinfos: ${S.state.keys && S.state.keys.igdb ? `<b class="gn">eingetragen</b>` : "keiner"} <span class="mut">(freiwillig)</span></summary>
-      <p class="hint">IGDB kennt Spielmodi wie Koop und Splitscreen und je Plattform die Spielerzahl. Den Schlüssel gibt es kostenlos als App unter <a class="tl" href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv</a> (Applications, „Register Your Application“, Kategorie beliebig, als Adresse genügt http://localhost). Client-ID und Secret bleiben auf dem Server: nicht in der Sicherung, nie zurück an den Browser, nie im Protokoll. Der Abgleich holt damit Koop je Spiel der Sammlung, 30 Spiele je Abgleich, danach halbjährlich.</p>
-      <div class="fields"><div class="pair"><label class="f">Client-ID<input id="igdbId" type="password" autocomplete="off" placeholder="${S.state.keys && S.state.keys.igdb ? "eingetragen, neu eingeben zum Ändern" : ""}"></label><label class="f">Client-Secret<input id="igdbSecret" type="password" autocomplete="off"></label></div></div>
-      <p style="margin-top:6px"><button type="button" data-act="savekeys">Schlüssel speichern</button>${S.state.keys && S.state.keys.igdb ? ` <button class="link" type="button" data-act="dropkeys">entfernen</button>` : ""}</p></details>
+    ${keysBox()}
     <details class="fold" data-k="srcstate" ${S.folds.srcstate ? "open" : ""}><summary class="hint">Zustand der Quellen: ${srcSummary()}</summary>${srcTable()}</details>
     ${contraBox()}
     <p class="autos" title="Wie oft Wishlist und Preise neu geholt werden. Wechselkurse nur, wenn die Quelle neue hat (einmal am Tag); was sonst wie oft geholt wird, steht in docs/abrufe.md. Ohne Häkchen gleicht das Tool nur ab, wenn du „Aktualisieren“ klickst."><label><input form="setForm" type="checkbox" name="auto_sync" ${s.auto_sync !== false ? "checked" : ""}> automatisch alle</label> <input form="setForm" class="numh" name="refresh_hours" type="number" step="1" min="1" value="${s.refresh_hours}" aria-label="Stunden zwischen zwei Abgleichen"> Stunden</p>
@@ -148,6 +145,23 @@ function speicherBox(){
   if(S.folds.speicher && !S.speicher) setTimeout(() => loadSpeicher());
   return `<details class="fold" data-k="speicher" ${S.folds.speicher ? "open" : ""} style="margin-top:10px"><summary class="hint">Speicherplatz <span class="mut">(Abgleichsdaten, Aufzeichnung und Bilder auf dem Server)</span></summary>
     <div id="disk">${speicherTree()}</div></details>`;
+}
+/* Konten und Schlüssel (ab 1.7.50 wie im VR-Navigator): IGDB für Spielinfos, SteamGridDB für Titelbilder. Schlüssel
+   bleiben auf dem Server (keys.json): nicht in der Sicherung, nie zurück an den Browser, nie im Protokoll */
+function keysBox(){
+  const k = S.state.keys || {}, on = [k.igdb && "IGDB", k.sgdb && "SteamGridDB"].filter(Boolean);
+  const kept = "eingetragen, neu eingeben zum Ändern";
+  return `<details class="fold" data-k="igdbkey" ${S.folds.igdbkey ? "open" : ""}><summary class="hint">Konten und Schlüssel: ${on.length ? `<b class="gn">${on.join(", ")}</b>` : "keiner"} <span class="mut">(freiwillig)</span></summary>
+      <div class="fields"><div class="pair"><label class="f">IGDB Client-ID<input id="igdbId" type="password" autocomplete="off" placeholder="${k.igdb ? kept : "derselbe Twitch-Schlüssel wie im VR-Navigator"}"></label><label class="f">IGDB Client-Secret<input id="igdbSecret" type="password" autocomplete="off" placeholder="${k.igdb ? kept : ""}"></label></div>
+      ${k.igdb ? `<label class="clr"><input type="checkbox" id="igdbClear"> IGDB-Schlüssel löschen</label>` : ""}
+      <div class="pair"><label class="f">SteamGridDB-Schlüssel<input id="sgdbKey" type="password" autocomplete="off" placeholder="${k.sgdb ? kept : "API-Schlüssel (steamgriddb.com, Einstellungen, API)"}"></label><span></span></div>
+      ${k.sgdb ? `<label class="clr"><input type="checkbox" id="sgdbClear"> SteamGridDB-Schlüssel löschen</label>` : ""}</div>
+      <p style="margin-top:6px"><button type="button" data-act="savekeys">Speichern</button> <span class="err" id="keyErr"></span></p>
+      <ul class="hint">
+        <li><b>IGDB:</b> Spielmodi wie Koop und Splitscreen und je Plattform die Spielerzahl, ab 1.7.50 auch Szenen und Hülle für Spiele ohne Bild von Nintendo; 30 Spiele der Sammlung je Abgleich, danach halbjährlich. Den Schlüssel gibt es kostenlos als App unter <a class="tl" href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv</a> (Applications, „Register Your Application“, Kategorie beliebig, als Adresse genügt http://localhost); derselbe wie im VR-Navigator geht.</li>
+        <li><b>SteamGridDB:</b> Titelbilder für Titel, die auch bei IGDB kein Bild haben, etwa ohne europäische ID; 30 Titel je Abgleich. Zugeordnet nur bei genau gleichem Namen, die Bilder gestalten Nutzer. Den Schlüssel gibt es kostenlos: auf <a class="tl" href="https://www.steamgriddb.com" target="_blank" rel="noopener">steamgriddb.com</a> anmelden, unter Einstellungen, API einen erzeugen; derselbe wie im VR-Navigator geht.</li>
+      </ul>
+      <p class="hint">Schlüssel bleiben auf dem Server: nicht in der Sicherung, nie zurück an den Browser, nie im Protokoll.</p></details>`;
 }
 // Zustand der Quellen (1.5.0): eine Zeile je Quelle aus dem letzten Abgleich, der sie gebraucht hat
 function srcSummary(){

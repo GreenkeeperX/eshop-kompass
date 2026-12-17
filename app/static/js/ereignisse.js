@@ -340,14 +340,24 @@ document.addEventListener("click", async e => {
         document.body.appendChild(ta); ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.remove(); }
       toast(ok ? "Kopiert" : "Kopieren nicht möglich, bitte markieren");
     }
-    else if(a === "savekeys" || a === "dropkeys"){
-      // Eigene Schnittstelle (1.4.3): Schlüssel gehören nicht in die Einstellungen und die Sicherung
-      const id = a === "dropkeys" ? "" : $("igdbId").value.trim(), sec = a === "dropkeys" ? "" : $("igdbSecret").value.trim();
-      if(a === "savekeys" && !(id && sec)){ toast("Bitte Client-ID und Secret eintragen"); return; }
-      const r = await api("/api/keys", {igdb_id: id, igdb_secret: sec});
-      S.state.keys = r.keys;
-      render();
-      toast(a === "dropkeys" ? "Schlüssel entfernt" : "Schlüssel gespeichert");
+    else if(a === "savekeys"){
+      // Eigene Schnittstelle (1.4.3): Schlüssel gehören nicht in die Einstellungen und die Sicherung. Ab 1.7.50 wie im
+      // VR-Navigator: nur geänderte Felder, Löschen über ein Häkchen
+      const id = $("igdbId").value.trim(), sec = $("igdbSecret").value.trim(), sg = $("sgdbKey").value.trim(), body = {};
+      if(id || sec){
+        if(!(id && sec)){ toast("Bitte IGDB Client-ID und Secret eintragen"); return; }
+        Object.assign(body, {igdb_id: id, igdb_secret: sec});
+      }
+      if($("igdbClear")?.checked) Object.assign(body, {igdb_id: "", igdb_secret: ""});
+      if(sg) body.sgdb_key = sg;
+      if($("sgdbClear")?.checked) body.sgdb_key = "";
+      if(!Object.keys(body).length){ toast("Nichts geändert"); return; }
+      try{
+        const r = await api("/api/keys", body);
+        S.state.keys = r.keys;
+        render();
+        toast("Gespeichert, gilt ab dem nächsten Abgleich");
+      }catch(e){ const el = $("keyErr"); if(el) el.textContent = e.message; }
     }
     else if(a === "diag"){
       // Eigene Box: Das Protokoll des Abgleichs läuft daneben weiter

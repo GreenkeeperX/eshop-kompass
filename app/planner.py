@@ -1322,6 +1322,27 @@ def radar(data, settings, targets=None, now=None):
     return rows
 
 
+IGDB_IMG = "https://images.igdb.com/igdb/image/upload/"
+
+
+def igdb_pics(ig, miss=()):
+    """Bild aus IGDB (1.7.50): erste Szene groß als breites Bild, die Hülle für kleine Bilder, die übrigen Szenen; ohne
+    Szenen die Hülle. None ohne Bilder."""
+    img = (ig or {}).get("img") or {}
+    s = [f"{IGDB_IMG}t_screenshot_big/{x}.jpg" for x in img.get("s") or []]
+    s = [u for u in s if u not in miss]
+    c = f"{IGDB_IMG}t_cover_big/{img['c']}.jpg" if img.get("c") else None
+    c = c if c not in miss else None
+    if not (s or c):
+        return None
+    out = {"wide": s[0] if s else c, "src": "IGDB"}
+    if c:
+        out["square"] = c
+    if len(s) > 1:
+        out["shots"] = s[1:]
+    return out
+
+
 def _img(*recs):
     """Erstes Bild der Nintendo-Suche (1.7.38) aus rel- oder items-Einträgen: {wide, square, src}. Ab 1.7.39 ohne
     Bilder, die bei Nintendo fehlen (bilder.fehlend): die Oberfläche zeigt dann das Plattform-Zeichen."""
@@ -1344,6 +1365,24 @@ def _img(*recs):
             out["shots"] = shots
         if shots or banner:
             break
+    # Ab 1.7.50 SteamGridDB, nur wenn sonst gar kein Bild da ist (sync_sgdb): Banner, dazu das Heldenbild; nur über den
+    # Namen zugeordnet (name), die Oberfläche sagt das im Tooltip
+    # Ab 1.7.50 IGDB vor SteamGridDB (wie im VR-Navigator): Szenen und Hülle des Spiels, das sync_igdb zugeordnet hat
+    if not out:
+        for r in recs:
+            ig = igdb_pics((r or {}).get("igdb"), miss)
+            if ig:
+                out = ig
+                break
+    if not out:
+        for r in recs:
+            sg = (r or {}).get("sgdb") or {}
+            pics = [p for p in (sg.get("g"), sg.get("h")) if isinstance(p, list) and len(p) == 2 and p[1] not in miss]
+            if pics:
+                out = {"wide": pics[0][1], "square": pics[0][0], "src": "SteamGridDB", "name": True}
+                if len(pics) > 1:
+                    out["shots"] = [pics[1][1]]
+                break
     return out
 
 

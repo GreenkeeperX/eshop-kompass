@@ -55,7 +55,7 @@ Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb 
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
 **Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44
-dazu die Szenen des eShops aus titledb mit Großansicht (ab 1.7.47 hat das Titelbild aus titledb Vorrang, weil schärfer; ab 1.7.49 höchstens fünf Szenen, Speicherplatz unter Sicherung). Offen: Bilder für Spiele ohne
+dazu die Szenen des eShops aus titledb mit Großansicht (ab 1.7.47 hat das Titelbild aus titledb Vorrang, weil schärfer; ab 1.7.49 höchstens fünf Szenen, Speicherplatz unter Sicherung; ab 1.7.50 ohne Bild von Nintendo erst IGDB, dann SteamGridDB). Offen: Bilder für Spiele ohne
 europäische ID (titledb über die Japan- oder Amerika-ID). Trailer nennt keine Quelle, daher nur eine Suche auf YouTube.
 
 Danach, in dieser Reihenfolge: Erscheinungstermine mit Vorbestellpreis je Land, Paket gegen

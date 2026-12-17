@@ -221,7 +221,7 @@ def _own_offer(e, known):
 
 # Schlüssel für Quellen (ab 1.4.3): eigene Datei, nicht in den Einstellungen, damit sie weder in
 # der Sicherung noch im Browser landen. Die Oberfläche erfährt nur, ob einer eingetragen ist.
-KEYS = {"igdb_id": "", "igdb_secret": ""}
+KEYS = {"igdb_id": "", "igdb_secret": "", "sgdb_key": ""}     # ab 1.7.50 SteamGridDB
 
 
 def load_keys():
@@ -242,7 +242,7 @@ def save_keys(new):
 
 def keys_view(k=None):
     k = load_keys() if k is None else k
-    return {"igdb": bool(k["igdb_id"] and k["igdb_secret"])}
+    return {"igdb": bool(k["igdb_id"] and k["igdb_secret"]), "sgdb": bool(k["sgdb_key"])}
 
 
 def save_settings(new):

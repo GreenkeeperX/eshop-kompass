@@ -2091,6 +2091,97 @@ BILDER_MAX = 80          # Bilder je Abgleich (1.7.39): bei rund 200 Titeln nach
 BILDER_PAUSE = 0.5
 
 
+SGDB_PER_SYNC = 30          # Titel je Abgleich (1.7.50), je drei Abrufe
+SGDB_PAUSE = 1.0
+SGDB_RECHECK = 180 * 24 * 3600
+SGDB_MISS = 60 * 24 * 3600
+
+
+def sgdb_due(data, settings=None, now=None, keys_igdb=False):
+    """Titel ganz ohne Bild (1.7.50): Spiele der Sammlung und Titel der Wishlist ohne DLC. Mit europäischer ID erst, wenn
+    die Nintendo-Suche (9a) und titledb (9a1) den Titel gelesen haben; Ergebnis am Eintrag `sgdb`."""
+    now = now or time.time()
+    rel, items = data.get("rel") or {}, data.get("items") or {}
+    wish = _wish_nin(data)
+    out = []
+    recs = [(s, rel[s], (rel[s] or {}).get("eu")) for s in planner.owned_games(data, settings) if s in rel and not rel[s].get("parent")]
+    recs += [(s, it, wish.get(s)) for s, it in items.items() if it.get("active") and not it.get("nso") and not it.get("parent")]
+    for s, r, eu in recs:
+        if eu and not ((r.get("nin") or {}).get("at") and "tdbp" in r):
+            continue
+        im = (r.get("nin") or {}).get("img") or {}
+        t = r.get("tdbp") or {}
+        if im.get("wide") or im.get("square") or t.get("banner") or t.get("shots") or (r.get("igdb") or {}).get("img"):
+            continue
+        if s in rel and keys_igdb and (r.get("igdb") or {}).get("v", 0) < IGDB_V:
+            continue                    # 1.7.50: IGDB zuerst, dessen Bilder gehen vor
+        sg = r.get("sgdb") or {}
+        if now - (sg.get("at") or 0) >= (SGDB_MISS if sg.get("none") else SGDB_RECHECK):
+            out.append((s, r))
+    return out
+
+
+def sync_sgdb(data, settings=None, now=None, sleep=time.sleep, keys=None, request=None):
+    """SteamGridDB (1.7.50, sgdb.py): Banner und Heldenbild für Titel ganz ohne Bild, nur bei genau gleichem Namen.
+    Höchstens SGDB_PER_SYNC Titel je Abgleich, Pause SGDB_PAUSE, Abbruch bei 401, 403 und 429. Der Schlüssel steht nie
+    im Protokoll."""
+    from . import sgdb
+    now = now or time.time()
+    keys = store.load_keys() if keys is None else keys
+    request = request or sources.request
+    due = sgdb_due(data, settings, now, keys_igdb=bool(keys.get("igdb_id") and keys.get("igdb_secret")))
+    if not keys.get("sgdb_key"):
+        if due:
+            _log(f"SteamGridDB: kein Schlüssel eingetragen, {len(due)} Titel ohne Bild")
+        return
+    if not due:
+        return
+    _step("Titelbilder von SteamGridDB")
+    head = sgdb.headers(keys["sgdb_key"])
+    found = done = 0
+    stop = False
+
+    def ask(url, title):
+        nonlocal stop
+        r = request(url, headers=head)
+        if r["error"] or r["status"] != 200:
+            stop = r["status"] in sources.BLOCKED or r["status"] == 401
+            _log(f"SteamGridDB: HTTP {r['status'] or r['error']} bei „{title[:40]}“" + (", abgebrochen" if stop else ""))
+            return None
+        return r["text"]
+    for s, r in due[:SGDB_PER_SYNC]:
+        if stop:
+            break
+        title = r.get("title") or s.replace("-", " ")
+        if done:
+            sleep(SGDB_PAUSE)
+        text = ask(sgdb.search_url(title), title)
+        if text is None:
+            continue
+        done += 1
+        gid = sgdb.pick(text, title, ((r.get("nin") or {}).get("released") or ""))
+        out = {"id": gid} if gid else {}
+        for kind, url in (("g", sgdb.grids_url(gid)), ("h", sgdb.heroes_url(gid))) if gid else ():
+            sleep(SGDB_PAUSE)
+            t = ask(url, title)
+            if t is None:
+                break
+            p = sgdb.image(t)
+            if p:
+                out[kind] = p
+        if stop:
+            break
+        if out.get("g") or out.get("h"):
+            found += 1
+            r["sgdb"] = dict(out, at=now)
+        else:
+            r["sgdb"] = {"none": True, "at": now}
+    if done:
+        left = len(due) - done
+        _log(f"SteamGridDB: {found} von {done} Titeln ohne Bild gefunden" + (f", {left} folgen beim nächsten Abgleich" if left > 0 else ""))
+        store.save_data(data)
+
+
 def sync_bilder(data, fetch_bytes=None, sleep=time.sleep, now=None):
     """Bilder der Nintendo-Suche lokal speichern (1.7.39), nach und nach, höchstens BILDER_MAX je Abgleich.
     Fehlt ein Bild (404 oder kein Bild), merkt bilder.fehlt es sich; 403 oder 429 beenden den Schritt."""
@@ -2159,13 +2250,26 @@ def sync_gameshare(data, settings, fetch, now=None):
 
 # IGDB (1.7.2): Koop genau (lokal, online, Höchstzahl, Splitscreen), mit deinem Twitch-Schlüssel. Ein Abruf
 # je Spiel, höchstens IGDB_PER_SYNC je Abgleich, danach halbjährlich. Ohne Schlüssel nichts
-IGDB_V = 1
+IGDB_V = 2                # 2 (1.7.50): dazu Hülle und Szenen für Titel ohne Bild von Nintendo
 IGDB_PER_SYNC = 30
 IGDB_RECHECK = 182 * 24 * 3600
 IGDB_PAUSE = 0.3          # IGDB erlaubt 4 Anfragen je Sekunde
 IGDB_GAME_FIELDS = ("fields name,game_modes.name,platforms.name,parent_game,version_parent,"
                     "multiplayer_modes.platform.name,multiplayer_modes.onlinecoop,multiplayer_modes.onlinecoopmax,"
-                    "multiplayer_modes.offlinecoop,multiplayer_modes.offlinecoopmax,multiplayer_modes.splitscreen; limit 10;")
+                    "multiplayer_modes.offlinecoop,multiplayer_modes.offlinecoopmax,multiplayer_modes.splitscreen,"
+                    "cover.image_id,screenshots.image_id; limit 10;")
+IGDB_IMG_ID = re.compile(r"[a-z0-9]{4,40}")
+
+
+def igdb_img(g):
+    """Bildkennungen eines IGDB-Spiels (1.7.50): {"c": Hülle, "s": [Szenen, höchstens bilder.SZENEN]}; {} ohne Bilder."""
+    c = str((g.get("cover") or {}).get("image_id") or "")
+    s = [str((x or {}).get("image_id") or "") for x in g.get("screenshots") or [] if isinstance(x, dict)]
+    s = [x for x in s if IGDB_IMG_ID.fullmatch(x)][:5]
+    out = {"c": c} if IGDB_IMG_ID.fullmatch(c) else {}
+    if s:
+        out["s"] = s
+    return out
 
 
 def _igdb_name(t):
@@ -2263,7 +2367,7 @@ def sync_igdb(data, settings, now=None, sleep=time.sleep, keys=None, request=Non
             found += 1
             rel[s]["igdb"] = {"id": g.get("id"), "name": str(g.get("name") or "")[:150], "coop": igdb_coop(g),
                               "modes": [str((m or {}).get("name", "")) for m in g.get("game_modes") or []][:8],
-                              "at": now, "v": IGDB_V}
+                              "at": now, "v": IGDB_V, **({"img": igdb_img(g)} if igdb_img(g) else {})}
         else:
             rel[s]["igdb"] = {"none": True, "at": now, "v": IGDB_V}
     if done:
@@ -2577,9 +2681,10 @@ def run_sync(fetch=sources.fetch, sleep=time.sleep, by_hand=False):
         safe(sync_related, data, settings, fetch, sleep)
         safe(sync_game_info_eu, data, fetch, sleep, settings=settings)    # Spielinfos von Nintendo bestätigen (1.6.0)
         safe(sync_szenen, data, fetch, settings=settings)                   # Szenen aus titledb, nach Nintendo (1.7.44)
+        safe(sync_igdb, data, settings)                                     # Koop von IGDB, mit Schlüssel (1.7.2), ab 1.7.50 auch Bilder
+        safe(sync_sgdb, data, settings)                                     # Titelbilder von SteamGridDB, ohne andere Bilder (1.7.50)
         safe(sync_bilder, data)                                             # Bilder lokal speichern (1.7.39)
         safe(sync_gameshare, data, settings, fetch)                         # GameShare-Liste, wöchentlich (1.7.2)
-        safe(sync_igdb, data, settings)                                     # Koop von IGDB, mit Schlüssel (1.7.2)
         safe(sync_extra_ids, data, settings, fetch, sleep, report=False)
         safe(sync_titledb, data, settings, fetch)     # nach der ID-Suche, damit neue IDs gleich dabei sind
         safe(sync_eshop_names, data, fetch)           # Kauftitel aus Japan und anderen Ländern zuordnen (0.72)
@@ -2627,6 +2732,7 @@ SOURCE_LINES = (
     ("szenen", "Szenen", r"^Szenen"),
     ("bilder", "Bilder", r"^Bilder"),
     ("igdb", "IGDB", r"^IGDB"),
+    ("sgdb", "SteamGridDB", r"^SteamGridDB"),
     ("titledb", "titledb", r"^(titledb|IDs fehlender DLC aus titledb|Englische Namen gekaufter Titel)"),
     ("fx", "Wechselkurse", r"^Wechselkurse"),
     ("cards", "Kartenshops", r"^Kartenpreise"),
