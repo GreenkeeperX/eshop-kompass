@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.49"
+VERSION = "1.7.50"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.50", "17.12.2026", [
+        "Titel ohne Bild von Nintendo bekommen Szenen und Hülle von IGDB, sonst ein Titelbild von SteamGridDB (nur bei genau gleichem Namen).",
+        "Die Schlüssel stehen jetzt wie im VR-Navigator zusammen unter Quellen, „Konten und Schlüssel“: IGDB und neu SteamGridDB.",
+    ]),
     ("1.7.49", "17.12.2026", [
         "Je Titel höchstens fünf Szenen neben dem Titelbild. Das spart Platz; ältere Szenen darüber räumt der Bildspeicher weg.",
         "Neu unter Einstellungen, Sicherung: der Speicherplatz auf dem Server wie im Pokédex, mit Balken und Stufe für Stufe aufklappbar, die Bilder nach Art.",
@@ -1605,7 +1609,8 @@ SOLR_DE_URL = SOLR_URL.replace("/en/", "/de/")     # Kurzbeschreibung auf Deutsc
 
 
 # Bilder (1.7.38): nur von Nintendos eigenen Bildservern, nur https
-IMG_HOSTS = ("fs-prod-cdn.nintendo-europe.com", "www.nintendo.com", "assets.nintendo.com", "img-eshop.cdn.nintendo.net")
+IMG_HOSTS = ("fs-prod-cdn.nintendo-europe.com", "www.nintendo.com", "assets.nintendo.com", "img-eshop.cdn.nintendo.net",
+             "cdn2.steamgriddb.com", "cdn.steamgriddb.com", "images.igdb.com")   # ab 1.7.50 SteamGridDB (sgdb.py) und IGDB
 
 
 def img_url(url):

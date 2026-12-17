@@ -250,7 +250,9 @@ Sammlung · DLC und Jetzt bleiben ohne Umschalter.
   Beschreibung (Wishlist) bzw. Spieler, Metacritic, Spielzeit, Jahr, Genres, Mein Stand, Beschreibung (Spiele).
 - **Speicherplatz** (ab 1.7.49, Einstellungen, Sicherung, wie im Pokédex und im VR-Navigator): eingeklappt (`speicher`),
   lädt erst beim Aufklappen; je Teil Name, Balken (`--accent` auf `--chip`), Größe und Dateien (`.dk`), jede Stufe
-  klappbar (`sp:<Pfad>`); Bilder nach Art (Titelbild titledb, Titelbild Nintendo, quadratisch, Szenen, nicht mehr gebraucht).
+  klappbar (`sp:<Pfad>`); Bilder nach Art (Titelbild titledb, Titelbild Nintendo, Titelbild IGDB oder SteamGridDB, quadratisch, Szenen, nicht mehr gebraucht).
+- **Bilder ohne Nintendo** (ab 1.7.50): IGDB vor SteamGridDB; Unterschrift „Szene laut IGDB“, „Hülle laut IGDB“,
+  „Titelbild laut SteamGridDB“, Tooltip nennt die Quelle und bei SteamGridDB „nur über den Namen zugeordnet“.
   Aufgeklappte Zeilen zeigen statt der Karte den Tooltip zum Zuklappen.
 
 ## Sammlung: unentschiedene DLC
@@ -710,7 +712,7 @@ nachtragen) und Quellen (mit Problem) eine violette Zahl (`.warnc`), wenn dort e
 Werkzeuge bleiben in ihren Karten (Entscheidung 26.10.2026). Regeln und Gebühren stehen je als Satz,
 die Felder in „Grenzen anpassen“ und „Gebühren anpassen“. „Quellen und Abgleich“: Klappen „DekuDeals“
 (Links; offen, solange keine Wishlist eingetragen ist), „IGDB-Schlüssel für Spielinfos“ (`data-k`
-igdbkey, ab 1.4.3: Kopf „eingetragen“ grün oder „keiner“, Passwortfelder ohne gespeicherten Wert; ab 1.7.13 „dev.twitch.tv“ im Hinweis als Link zu den Apps),
+igdbkey, ab 1.4.3 (ab 1.7.50 „Konten und Schlüssel“ mit IGDB und SteamGridDB wie im VR-Navigator, Löschen per Häkchen): Kopf „eingetragen“ grün oder „keiner“, Passwortfelder ohne gespeicherten Wert; ab 1.7.13 „dev.twitch.tv“ im Hinweis als Link zu den Apps),
 „Zustand der Quellen“ (`data-k` srcstate, zu von Haus aus; Kopf „n ok, m mit Problem (…)“, Zahl ok
 grün, Problem violett; Tabelle je Quelle mit Zustand, Zeit und Zeile aus dem Protokoll; ab 1.7.19 bei
 langen Zeilen nur der Teil vor „ · Einzelheiten: “ (`sync.DETAIL`), der Rest als Tooltip an `small.lg` mit grauem ⓘ), dann

@@ -2363,16 +2363,16 @@ class SafetyTest(unittest.TestCase):
 
     def test_keys_stay_out_of_settings_and_backup(self):
         # 1.4.3: Schlüssel in keys.json, nicht in den Einstellungen; die Oberfläche sieht nur „eingetragen“
-        self.addCleanup(store.save_keys, {"igdb_id": "", "igdb_secret": ""})
-        self.assertEqual(store.keys_view(), {"igdb": False})
+        self.addCleanup(store.save_keys, {"igdb_id": "", "igdb_secret": "", "sgdb_key": ""})
+        self.assertEqual(store.keys_view(), {"igdb": False, "sgdb": False})
         store.save_keys({"igdb_id": " cid ", "igdb_secret": "geheim123", "other": "x"})
-        self.assertEqual(store.load_keys(), {"igdb_id": "cid", "igdb_secret": "geheim123"})
-        self.assertEqual(store.keys_view(), {"igdb": True})
+        self.assertEqual(store.load_keys(), {"igdb_id": "cid", "igdb_secret": "geheim123", "sgdb_key": ""})
+        self.assertEqual(store.keys_view(), {"igdb": True, "sgdb": False})
         store.save_settings({"igdb_secret": "nein"})
         self.assertNotIn("igdb_secret", store.load_settings())
         self.assertNotIn("geheim123", json.dumps(store.load_settings()))
         store.save_keys({"igdb_secret": ""})
-        self.assertEqual(store.keys_view(), {"igdb": False})
+        self.assertEqual(store.keys_view(), {"igdb": False, "sgdb": False})
 
     def test_diagnose_reads_history_from_item_page(self):
         # Bis 0.37 suchte der Verbindungstest den Verlauf in robots.txt statt in der Artikelseite
@@ -3337,6 +3337,61 @@ class CollectionTest(unittest.TestCase):
             sp = bilder.speicherplatz(data, force=True)
             self.assertEqual([t["titel"] for t in sp["teile"]], ["Bilder", "Abgleichsdaten (data.json)"])
             self.assertEqual(sp["gesamt"], sum(t["bytes"] for t in sp["teile"]))
+
+    def test_sgdb_titles_without_image(self):
+        # 1.7.50: SteamGridDB nur für Titel ganz ohne Bild (mit EU-ID erst nach Nintendo und titledb), nur bei genau
+        # gleichem Namen; Bild im Bildspeicher und in planner._img mit Quelle SteamGridDB
+        from app import bilder, sgdb
+        data, settings = sample()
+        data["rel"] = {"quiet-harbor": {"title": "Quiet Harbor"},                                     # ohne EU-ID
+                       "other-thing": {"title": "Other Thing"},
+                       "waiting": {"title": "Waiting Game", "eu": "70010000000009"},                   # Nintendo noch nicht gelesen
+                       "has-img": {"title": "Has Image", "eu": "70010000000008", "tdbp": {"banner": "https://img-eshop.cdn.nintendo.net/i/b.jpg"},
+                                   "nin": {"at": 1}}}
+        asked = []
+
+        def request(url, headers=None, **k):
+            asked.append(url)
+            self.assertEqual((headers or {}).get("Authorization"), "Bearer " + "k" * 32)
+            if "/search/autocomplete/Quiet%20Harbor" in url:
+                body = {"success": True, "data": [{"id": 42, "name": "Quiet Harbor"}, {"id": 43, "name": "Quiet Harbor 2"}]}
+            elif "/search/autocomplete/Other%20Thing" in url:
+                body = {"success": True, "data": [{"id": 50, "name": "Other Thing Deluxe"}]}
+            elif "/grids/game/42" in url:
+                body = {"success": True, "data": [{"url": "https://cdn2.steamgriddb.com/grid/a.png", "thumb": "https://cdn2.steamgriddb.com/thumb/a.jpg"}]}
+            elif "/heroes/game/42" in url:
+                body = {"success": True, "data": [{"url": "https://example.org/h.png"}]}
+            else:
+                body = {"success": True, "data": []}
+            return {"status": 200, "text": json.dumps(body), "error": ""}
+        with mock.patch.object(planner, "owned_games", lambda d, s=None: list(d["rel"])), mock.patch.object(store, "save_data", lambda d: None):
+            sync.sync_sgdb(data, settings, now=10**9, sleep=lambda s: None, keys={"sgdb_key": "k" * 32}, request=request)
+            self.assertFalse(any("Waiting" in u or "Has%20Image" in u for u in asked))
+            self.assertEqual(data["rel"]["quiet-harbor"]["sgdb"]["g"], ["https://cdn2.steamgriddb.com/thumb/a.jpg", "https://cdn2.steamgriddb.com/grid/a.png"])
+            self.assertTrue(data["rel"]["other-thing"]["sgdb"]["none"])
+            n = len(asked)
+            sync.sync_sgdb(data, settings, now=10**9 + 99, sleep=lambda s: None, keys={"sgdb_key": "k" * 32}, request=request)
+            self.assertEqual(len(asked), n)                                   # nichts fällig
+        im = planner._img(data["rel"]["quiet-harbor"])
+        self.assertEqual((im["src"], im["wide"], im["name"]), ("SteamGridDB", "https://cdn2.steamgriddb.com/grid/a.png", True))
+        w = bilder.wanted(data)
+        self.assertIn("https://cdn2.steamgriddb.com/grid/a.png", w)
+        self.assertTrue(bilder.erlaubt("https://cdn2.steamgriddb.com/thumb/a.jpg"))
+        self.assertFalse(sgdb.key_ok("kurz"))
+        # IGDB geht vor: Szenen und Hülle aus sync_igdb, dann wartet SteamGridDB nicht mehr auf diesen Titel
+        g = {"cover": {"image_id": "cov1"}, "screenshots": [{"image_id": f"scr{i}"} for i in range(7)]}
+        self.assertEqual(sync.igdb_img(g), {"c": "cov1", "s": [f"scr{i}" for i in range(5)]})
+        data["rel"]["quiet-harbor"]["igdb"] = {"id": 1, "img": sync.igdb_img(g)}
+        im = planner._img(data["rel"]["quiet-harbor"])
+        self.assertEqual((im["src"], im["wide"], im["square"], len(im["shots"])),
+                         ("IGDB", planner.IGDB_IMG + "t_screenshot_big/scr0.jpg", planner.IGDB_IMG + "t_cover_big/cov1.jpg", 4))
+        self.assertNotIn("https://cdn2.steamgriddb.com/grid/a.png", bilder.wanted(data))
+        self.assertIn(planner.IGDB_IMG + "t_screenshot_big/scr0.jpg", bilder.wanted(data))
+        self.assertTrue(bilder.erlaubt(planner.IGDB_IMG + "t_cover_big/cov1.jpg"))
+        with mock.patch.object(planner, "owned_games", lambda d, s=None: list(d["rel"])):
+            data["rel"]["new-one"] = {"title": "New One"}
+            self.assertEqual([s for s, _ in sync.sgdb_due(data, settings, now=2 * 10**9, keys_igdb=True)], [])
+            self.assertEqual([s for s, _ in sync.sgdb_due(data, settings, now=2 * 10**9)], ["other-thing", "new-one"])
 
     def test_images_saved_and_served(self):
         # 1.7.39: Bilder im Datenordner, nach und nach; 404 merkt sich das Tool, 403 beendet den Schritt;

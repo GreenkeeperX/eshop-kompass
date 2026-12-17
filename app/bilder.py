@@ -113,7 +113,7 @@ def speichern(url, body):
 
 
 SZENEN = 5                    # 1.7.49 (Entscheidung 17.12.2026): je Titel das Titelbild und höchstens 5 Szenen
-ARTEN = ("Titelbild titledb", "Titelbild Nintendo", "quadratisch (kleine Bilder)", "Szenen")
+ARTEN = ("Titelbild titledb", "Titelbild Nintendo", "Titelbild IGDB oder SteamGridDB", "quadratisch (kleine Bilder)", "Szenen")
 
 
 def wanted(data):
@@ -124,7 +124,7 @@ def _teile(data):
     """Adressen in der Reihenfolge, in der sie geholt werden: zuerst das breite Bild jedes Titels (Kacheln,
     Plakat, Einzelheiten; ab 1.7.47 das Titelbild aus titledb, sonst das von Nintendo), dann die quadratischen,
     zuletzt die Szenen (ab 1.7.49 höchstens SZENEN je Titel). Sammlung (rel) und Wishlist (items)."""
-    wide, square, banner, shots, seen = [], [], [], [], set()
+    wide, square, banner, shots, sgdb, seen = [], [], [], [], [], set()
     recs = list((data.get("rel") or {}).values()) + [it for it in (data.get("items") or {}).values() if it.get("active")]
     for r in recs:
         im = ((r or {}).get("nin") or {}).get("img") or {}
@@ -132,11 +132,22 @@ def _teile(data):
         # Ab 1.7.47 zuerst das Titelbild aus titledb (schärfer), das breite Bild von Nintendo nur ohne es; dann die
         # quadratischen und zuletzt die Szenen
         nw = None if t.get("banner") else im.get("wide")
-        for lst, u in ((banner, t.get("banner")), (wide, nw), (square, im.get("square")), *((shots, x) for x in (t.get("shots") or [])[:SZENEN])):
+        # Ab 1.7.50 ohne Bild von Nintendo und titledb erst IGDB, dann SteamGridDB (wie planner._img)
+        sgu = []
+        if not (im or t.get("banner") or t.get("shots")):
+            from .planner import igdb_pics
+            ig = igdb_pics((r or {}).get("igdb"))
+            sg = (r or {}).get("sgdb") or {}
+            sgp = [p for p in (sg.get("g"), sg.get("h")) if isinstance(p, list) and len(p) == 2]
+            if ig:
+                sgu = [(sgdb, ig["wide"])] + ([(square, ig["square"])] if ig.get("square") else []) + [(shots, x) for x in ig.get("shots") or []]
+            elif sgp:
+                sgu = [(sgdb, sgp[0][1]), (square, sgp[0][0])] + ([(shots, sgp[1][1])] if len(sgp) > 1 else [])
+        for lst, u in ((banner, t.get("banner")), (wide, nw), *sgu, (square, im.get("square")), *((shots, x) for x in (t.get("shots") or [])[:SZENEN])):
             if u and u not in seen and erlaubt(u):
                 seen.add(u)
                 lst.append(u)
-    return banner, wide, square, shots
+    return banner, wide, sgdb, square, shots
 
 
 def offen(data, now=None):

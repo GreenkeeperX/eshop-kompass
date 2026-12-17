@@ -328,6 +328,10 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/settings":
                 self._send(200, {"settings": store.save_settings(body)})
             elif path == "/api/keys":
+                from . import sgdb
+                if body.get("sgdb_key") and not sgdb.key_ok(str(body["sgdb_key"]).strip()):
+                    self._send(400, {"error": "SteamGridDB: den API-Schlüssel aus den Einstellungen bei steamgriddb.com einfügen (Buchstaben und Ziffern)"})
+                    return
                 self._send(200, {"keys": store.keys_view(store.save_keys(body))})
             elif path == "/api/ui":
                 self._send(200, {"ui": store.save_ui(body)})
