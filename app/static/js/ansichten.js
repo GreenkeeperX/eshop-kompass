@@ -34,7 +34,7 @@ const evAt = (key, n) => ((EV_IX[key] || 0) % n + n) % n;
 const evCap = (im, i, n) => (i ? "Szene" : im.src === "titledb" ? "Titelbild laut titledb" : "Titelbild") + (n > 1 ? ` ${i + 1}/${n}` : "");
 const evTip = (im, i) => i || im.src === "titledb" ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
 const evNav = (key, d) => `<button class="ev-nav ${d < 0 ? "prev" : "next"}" data-act="evnav" data-k="${esc(key)}" data-v="${d}" aria-label="${d < 0 ? "Vorheriges" : "Nächstes"} Bild" title="${d < 0 ? "Vorheriges" : "Nächstes"} Bild">${d < 0 ? "‹" : "›"}</button>`;
-const evTrailer = name => name ? `<a class="tl evtr" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " Nintendo Switch Trailer")}" target="_blank" rel="noopener noreferrer" title="Sucht den Trailer auf YouTube. Keine der Quellen nennt Videos">▷ Trailer suchen</a>` : "";
+const evTrailer = name => name ? `<a class="tl evtr" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " Nintendo Switch Trailer")}" target="_blank" rel="noopener noreferrer" title="Sucht den Trailer auf YouTube. Keine der Quellen nennt Videos"><svg class="yt" viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1.6v10.8a1 1 0 0 0 1.5.9l8.4-5.4a1 1 0 0 0 0-1.8L3.5.7A1 1 0 0 0 2 1.6z"/></svg>Trailer suchen</a>` : "";
 function evDetImg(im, key, name){
   if(!im) return "";
   const s = evShots(im), n = s.length, i = evAt(key, n);
@@ -88,6 +88,17 @@ function evCard(key){
     return `${im ? `<div class="hc-i">${evPic(im)}</div>` : ""}<div class="hc-n"><b>${esc(r.title)}</b>${r.dlc_of ? `<span class="dlc">DLC</span>` : ""}</div>
       ${r.dlc_of ? `<div class="hc-s">zu ${esc(r.dlc_of)}</div>` : ""}<div class="hc-f">${facts}</div>${wi.genre ? `<div class="hc-g"><span class="gtags">${wi.genre.map(gTag).join("")}</span></div>` : ""}${wi.desc ? `<p class="hc-d"${wi.desc_lang === "en" ? ' lang="en"' : ""}>${esc(wi.desc)}</p>` : ""}`;
   }
+  if(k === "d"){
+    // DLC der Sammlung, der nicht auf der Wishlist steht (1.7.45): Bild des Spiels, Stand und Preis
+    let d = null, cg = null;
+    for(const x of (S.state.collection || {}).games || []){ d = (x.dlc || []).find(y => y.slug === slug); if(d){ cg = x; break; } }
+    if(!d) return "";
+    const pg = ((S.state.spiele || {}).games || []).find(x => x.slug === cg.slug), im = pg ? evImg(pg) : null;
+    const st = d.owned || d.by_hand ? "hast du" : d.ignored ? "ignoriert" : d.gone ? "nicht mehr erhältlich" : "fehlt";
+    const facts = row("Stand", esc(st)) + row("Preis", !d.owned && !d.by_hand && d.eur != null ? (d.eur < 0.005 ? "kostenlos" : `<b>${eur(d.eur)}</b> ${esc(d.name || "")}${d.sale && d.pct ? ` <span class="pct">−${d.pct} %</span>` : ""}`) : "");
+    return `${im ? `<div class="hc-i">${evPic(im)}</div>` : ""}<div class="hc-n"><b>${esc(d.title)}</b><span class="dlc">DLC</span></div>
+      <div class="hc-s">zu ${esc(cg.title)}${d.via ? ` · im Paket ${esc(d.via)}` : ""}</div><div class="hc-f">${facts}</div>`;
+  }
   const g = ((S.state.spiele || {}).games || []).find(x => x.slug === slug);
   if(!g) return "";
   const im = evImg(g), m = g.mine || {}, st = (typeof G_ST !== "undefined" ? G_ST : []).find(x => x[0] === m.s);
@@ -96,6 +107,8 @@ function evCard(key){
   return `${im ? `<div class="hc-i">${evPic(im)}</div>` : ""}<div class="hc-n"><b>${esc(g.title)}</b>${gBadges(g)}</div>
     <div class="hc-f">${facts}</div><div class="hc-g">${gGenres(g)}</div>${st ? `<div class="hc-s">${mIcon(st[0])} ${st[1]}</div>` : ""}${g.desc ? `<p class="hc-d"${g.desc_lang === "en" ? ' lang="en"' : ""}>${esc(g.desc)}</p>` : ""}`;
 }
+// Spiel der Sammlung zum Namen, etwa für die Kopfzeile einer DLC-Gruppe auf der Wishlist (1.7.45)
+const evGameByTitle = t => ((S.state.spiele || {}).games || []).find(x => sameT(x.title) === sameT(t)) || null;
 let evTimer = 0;
 function evPlace(card, el){
   const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, m = 8;
