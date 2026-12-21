@@ -2745,8 +2745,14 @@ SOURCE_BAD = re.compile(r"(?i)lehnt|gesperrt|sperre|\b(403|429)\b|warteraum|fehl
                         r"keine verbindung|abgebrochen|ruht")
 
 
+# 1.7.53: Zeilen ohne Abruf bei der Quelle; sie zählen als ok, erneuern aber „zuletzt erfolgreich“ nicht
+NO_CONTACT = re.compile(r"(?i)nichts fällig|nicht angefragt|kein schlüssel|übersprungen")
+
+
 def remember_sources(data, log, now=None):
-    """data.sources {Quelle: {ok, note, at}}: ein Problem in diesem Lauf zählt vor jeder guten Zeile."""
+    """data.sources {Quelle: {ok, note, at, ok_at}}: ein Problem in diesem Lauf zählt vor jeder guten Zeile. Ab 1.7.53
+    zusätzlich ok_at, wann die Quelle zuletzt mit Abruf erfolgreich war: nur eine gute Zeile mit Abruf erneuert es,
+    ein Problem behält es. Ältere Stände ohne ok_at nehmen ihr at, wenn sie ok waren."""
     at = datetime.fromtimestamp(now or time.time(), timezone.utc).isoformat(timespec="seconds")
     out = data.setdefault("sources", {})
     for key, label, rx in SOURCE_LINES:
@@ -2757,7 +2763,12 @@ def remember_sources(data, log, now=None):
         bad = [x for x in mine if SOURCE_BAD.search(x)]
         note = re.sub(r"/(wishlist|collection)/[^/?\s]+", r"/\1/…", (bad or mine)[-1])
         note, _, detail = note.partition(DETAIL)
-        out[key] = {"ok": not bad, "note": note[:240], "at": at, **({"detail": detail[:600]} if detail else {})}
+        prev = out.get(key) if isinstance(out.get(key), dict) else {}
+        last = prev.get("ok_at") or (prev.get("at") if prev.get("ok") and prev.get("at") else "")
+        contact = not bad and any(not NO_CONTACT.search(x) for x in mine)
+        ok_at = at if contact else last
+        out[key] = {"ok": not bad, "note": note[:240], "at": at, **({"detail": detail[:600]} if detail else {}),
+                    **({"ok_at": ok_at} if ok_at else {})}
 
 
 def diagnose(sleep=time.sleep):

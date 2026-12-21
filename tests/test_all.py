@@ -2343,6 +2343,21 @@ class SafetyTest(unittest.TestCase):
         self.assertEqual(data["sources"]["lang_jp"]["detail"], "Offen: 1 Wishlist-Titel.")
         self.assertFalse(data["sources"]["lang_jp"]["ok"])
 
+    def test_sources_last_success(self):
+        # 1.7.53: ok_at = zuletzt erfolgreich mit Abruf; ein Problem und „nichts fällig“ behalten es, Altstände ohne
+        # ok_at nehmen ihr at, wenn sie ok waren
+        data = {"sources": {"titledb": {"ok": True, "note": "titledb: 3 Listen", "at": "2026-12-01T10:00:00+00:00"}}}
+        sync.remember_sources(data, ["01:00:00 titledb: nicht abrufbar (HTTP 503)"], now=1e9)
+        self.assertEqual(data["sources"]["titledb"]["ok_at"], "2026-12-01T10:00:00+00:00")
+        self.assertFalse(data["sources"]["titledb"]["ok"])
+        sync.remember_sources(data, ["01:00:00 titledb: nichts fällig"], now=1e9 + 60)
+        self.assertEqual(data["sources"]["titledb"]["ok_at"], "2026-12-01T10:00:00+00:00")
+        sync.remember_sources(data, ["01:00:00 titledb: 3 Listen gelesen"], now=1e9 + 120)
+        self.assertEqual(data["sources"]["titledb"]["ok_at"], data["sources"]["titledb"]["at"])
+        data = {}
+        sync.remember_sources(data, ["01:00:00 Wechselkurse: nicht abrufbar"], now=1e9)
+        self.assertNotIn("ok_at", data["sources"]["fx"])                     # nie erfolgreich: unbekannt
+
     def test_wishlist_env_only_as_start_value(self):
         # 1.5.0: WISHLIST_URL füllt nur eine frische Installation, ein geleertes Feld bleibt leer
         path = store._path("settings.json")

@@ -724,7 +724,7 @@ die Felder in „Grenzen anpassen“ und „Gebühren anpassen“. „Quellen un
 igdbkey, ab 1.4.3 (ab 1.7.50 „Konten und Schlüssel“ mit IGDB und SteamGridDB wie im VR-Navigator, Löschen per Häkchen): Kopf „eingetragen“ grün oder „keiner“, Passwortfelder ohne gespeicherten Wert; ab 1.7.13 „dev.twitch.tv“ im Hinweis als Link zu den Apps),
 „Zustand der Quellen“ (`data-k` srcstate, zu von Haus aus; Kopf „n ok, m mit Problem (…)“, Zahl ok
 grün, Problem violett; Tabelle je Quelle mit Zustand, Zeit und Zeile aus dem Protokoll; ab 1.7.19 bei
-langen Zeilen nur der Teil vor „ · Einzelheiten: “ (`sync.DETAIL`), der Rest als Tooltip an `small.lg` mit grauem ⓘ), dann
+langen Zeilen nur der Teil vor „ · Einzelheiten: “ (`sync.DETAIL`), der Rest als Tooltip an `small.lg` mit grauem ⓘ; ab 1.7.53 bei einem Problem unter der Zeit grau „zuletzt erfolgreich …“ oder „unbekannt“, `srcWhen`), dann
 „☑ automatisch alle [6] Stunden“ (ab 1.7.4 wie im VR-Navigator: Häkchen `auto_sync`, schmales Zahlenfeld
 `.numh`; ohne Häkchen zeigt die Kopfzeile „Abgleich nur von Hand“), „Aktualisieren“ (ab 1.5.2, wie der
 Knopf oben, ab 1.7.4 so flach wie „Verbindung testen“, `.slimp`) und „Verbindung testen“, die Klappe „Verbindungstest“ (erst nach einem Test) und
