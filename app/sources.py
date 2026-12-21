@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.52"
+VERSION = "1.7.53"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.53", "21.12.2026", [
+        "Zustand der Quellen: Hat eine Quelle ein Problem, steht unter der Zeit, wann sie zuletzt erfolgreich war. So siehst du, seit wann Daten fehlen.",
+    ]),
     ("1.7.52", "21.12.2026", [
         "Bilder laden schneller: Kacheln, Plakat, Vorschau und Hoverkarte nehmen eine verkleinerte Kopie der großen Titelbilder, die dein Browser einmal anlegt; solange ein großes Titelbild noch nicht gespeichert ist, steht das schon gespeicherte von Nintendo da.",
         "Der Abgleich speichert bis zu 200 Bilder je Lauf statt 80, und der Server hält die Verbindung für viele Bilder offen.",

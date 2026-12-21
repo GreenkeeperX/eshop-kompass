@@ -70,6 +70,8 @@ geprüft und nur übernommen, wenn es hier nützt.
 
 - Kompakte Ansicht „Was ist neu?“ wie im Pokédex, umgesetzt in 1.7.34 (E-4); Pille, Hinweis mit
   Punkten und ganze Versionsgeschichte wie dort in 1.7.35.
+- „Zuletzt erfolgreich“ je Quelle wie im VR-Navigator 0.11.50, umgesetzt in 1.7.53. Offen, nur als Kür:
+  aufklappbare Einzelheiten mit Abrufen, Fehlern und Dauer je Quelle wie im Pokédex.
 - Grundflächen und Hintergründe schrittweise an Pokédex und VR-Navigator angleichen, die
   gemeinsame Hervorhebungsfarbe bleibt; eine sichtbare Schnellsuche mit Strg+K und `/`.
 
