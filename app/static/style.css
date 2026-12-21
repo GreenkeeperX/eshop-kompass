@@ -822,7 +822,6 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .rth tr.sub td.tn{padding-left:26px}
 /* Kacheln und Plakat */
 .gtiles{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:4px 0 12px}
-.gtiles.poster{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .gtile{min-width:0}
 .gt-b{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .gt-b:hover,.gtile.open .gt-b{border-color:var(--brand)}
@@ -838,8 +837,8 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gt-d.glist{padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .poster .gt-b{position:relative;aspect-ratio:2/1;border:0}
 .poster .gt-i{position:absolute;inset:0;aspect-ratio:auto}
-.poster .gt-t{position:absolute;inset:auto 0 0 0;padding:26px 10px 8px;background:linear-gradient(transparent,rgb(0 0 0/.85));color:#fff;z-index:2}
-.poster .gt-n{color:#fff}
+.poster .gt-t{position:absolute;inset:auto 0 0 0;padding:7px 10px 8px;background:rgb(14 16 18/.6);backdrop-filter:blur(8px) saturate(1.15);color:#fff;z-index:2}   /* 1.7.54: fester, leicht unscharfer Streifen, auf jedem Bild lesbar */
+.poster .gt-n{color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* ganzer Name in der Hoverkarte */
 .poster .gt-t .hint{color:rgb(255 255 255/.78)}
 .poster .gt-t .abv,.poster .gt-t .bad{color:#ffb0b0}
 .poster .gt-t .gn,.poster .gt-t .best{color:#8fe3a6}
@@ -899,7 +898,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .wdx{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;align-items:start}
 .wdx.wdi{grid-template-columns:240px minmax(0,1fr)}
 @media (max-width:700px){
-  .gtiles,.gtiles.poster{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .gt-t{padding:6px 8px 8px}
   .wdx,.wdx.wdi{grid-template-columns:1fr}
   .gd.gdi .gdl{flex-direction:column;padding-left:0}.gd.gdi .evimg{flex:none;width:100%}
@@ -907,7 +906,6 @@ button.slimp{padding-top:4px;padding-bottom:4px}
   .gthumb{width:48px;height:24px}
 }
 /* Plakat: Name, darunter Preis und Abstand (Spiele: Spieler) unten im Bild; ohne Bild das Zeichen oben */
-.poster .gt-t{padding:22px 10px 7px}
 .poster .gt-i .pf{flex-direction:row;justify-content:center;align-items:center;gap:5px;padding-bottom:12%;font-size:15px;line-height:1}   /* 1.7.45: mittig über dem Namen, Text mittig zum Zeichen */
 .poster .gt-i .pf svg{width:30px}
 .poster .gt-i .pf b{position:relative;top:-.5px}   /* 1.7.47: Text mittig zur Mitte des Zeichens */
@@ -916,7 +914,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .poster .gt-t .g-good{color:#cdeec0}
 @media (max-width:700px){
   /* Plakat am Handy: Name und Preis, Land und Abstand stehen in der Hoverkarte und den Einzelheiten */
-  .poster .gt-t{padding:16px 8px 6px;gap:2px}
+  .poster .gt-t{padding:6px 8px 6px;gap:2px}
   .poster .gt-n{font-size:13px}
   .poster .gt-f .tl+.tl,.poster .gt-f .hint{display:none}
 }

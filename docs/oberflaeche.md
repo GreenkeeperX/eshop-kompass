@@ -51,6 +51,8 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
 10. **Plakat** (ab 1.7.52): Zusatzangaben eines Spiels (`gBadges(g, true)`) stehen oben rechts im Bild (`.gt-k`), jede auf
    fester Fläche in Kartenfarbe (`.gt-kb`), nicht am Namen. Die Kopfzeile über einem aufgeklappten Titel in Kacheln und
    Plakat klappt ihn zu (`tshut`, `evHead`), statt zu sortieren.
+   Ab 1.7.54 so breit wie die Kacheln (220 px); Name und Angabe unten auf einem festen, leicht unscharfen Streifen
+   (`.gt-t`, dunkel in beiden Farbschemata) statt auf einem Verlauf, der Name höchstens zweizeilig.
 11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
 ## Hell, dunkel, System
