@@ -1359,6 +1359,10 @@ def _img(*recs):
         t = (r or {}).get("tdbp") or {}
         shots = [u for u in t.get("shots") or [] if u not in miss][:5]     # 1.7.49: höchstens 5 Szenen (bilder.SZENEN)
         banner = t.get("banner") if t.get("banner") and t["banner"] not in miss else None
+        # 1.7.52: solange das Titelbild aus titledb noch nicht gespeichert ist, das schon gespeicherte von Nintendo
+        # (sonst holte der Browser jedes große Titelbild einzeln von Nintendos Server, langsam und durcheinander)
+        if banner and out and out.get("wide") and not _saved(banner) and _saved(out["wide"]):
+            banner = None
         if banner:
             out = dict(out or {}, wide=banner, src="titledb")
         if out and shots:
@@ -1384,6 +1388,11 @@ def _img(*recs):
                     out["shots"] = [pics[1][1]]
                 break
     return out
+
+
+def _saved(url):
+    from . import bilder
+    return bilder.kennung(url) in bilder.gespeichert()
 
 
 def _missing_imgs():

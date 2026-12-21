@@ -2087,7 +2087,7 @@ def sync_szenen(data, fetch, now=None, settings=None):
     store.save_data(data)
 
 
-BILDER_MAX = 80          # Bilder je Abgleich (1.7.39): bei rund 200 Titeln nach drei Abgleichen alle da
+BILDER_MAX = 200         # Bilder je Abgleich (1.7.39: 80; ab 1.7.52 200, Nintendos Bildserver sind CDNs, Pause bleibt)
 BILDER_PAUSE = 0.5
 
 

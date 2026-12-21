@@ -17,7 +17,9 @@ const evSeg = p => `<span class="seg evseg" role="group" aria-label="Ansicht">${
 
 /* Bild einer Zeile (Wishlist oder Spiel); ein DLC ohne eigenes Bild bringt das seines Spiels schon vom Server mit */
 const evImg = x => x && x.img && (x.img.wide || x.img.square) ? x.img : null;
-const evSrc = (im, small) => "/bild?u=" + encodeURIComponent(small && im.square ? im.square : im.wide || im.square);
+// 1.7.52: Kacheln, Plakat, Vorschau und Hoverkarte nehmen die verkleinerte Kopie (k=1), die Einzelheiten und die
+// Großansicht das ganze Bild (full)
+const evSrc = (im, small, full) => "/bild?u=" + encodeURIComponent(small && im.square ? im.square : im.wide || im.square) + (full ? "" : "&k=1");
 /* Plattform-Zeichen statt eines Bilds: selbst gezeichnete Konsole, kein Markenlogo; Switch rot, Switch 2 gedeckter */
 const EV_GLYPH = '<rect x="2" y="6" width="20" height="12" rx="2.5"/><rect x="6.5" y="8" width="11" height="8" rx=".6"/><circle cx="4.3" cy="10" r=".8"/><circle cx="19.7" cy="14" r=".8"/>';
 const evPf = (s2, small) => `<span class="pf${s2 ? " pf-s2" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${EV_GLYPH}</svg>${small ? "" : `<b>${s2 ? "Switch 2" : "Switch"}</b>`}</span>`;
@@ -34,16 +36,48 @@ const evFit = img => {
   if(!r) return;
   EV_R.set(u, r);
   img.classList.add("ld");
+  evKlein(img);
   if(Math.abs(r - 2) <= .15) return;
   img.classList.add("cv");
   const p = img.parentElement;
   if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
 };
+/* 1.7.52: Große Titelbilder (titledb: 1920 px) brauchen lange, obwohl eine Kachel höchstens ein Viertel davon zeigt. Kommt
+   ein solches Bild aus dem Speicher des Tools, rechnet der Browser einmal eine Kopie mit EV_KW px Breite und schickt sie
+   dem Server; ab dann laden Kacheln, Plakat und Hoverkarte die Kopie. Eins nach dem anderen, wenn der Browser Zeit hat */
+const EV_KW = 960, EV_KDONE = new Set(), EV_KQ = [];
+let evKBusy = false;
+function evKlein(img){
+  const src = img.getAttribute("src") || "";
+  if(!src.endsWith("&k=1") || img.naturalWidth < EV_KW * 1.25 || EV_KDONE.has(src)) return;
+  EV_KDONE.add(src);
+  EV_KQ.push(img);
+  evKNext();
+}
+function evKNext(){
+  if(evKBusy || !EV_KQ.length) return;
+  evKBusy = true;
+  (window.requestIdleCallback || (f => setTimeout(f, 50)))(() => {
+    const img = EV_KQ.shift(), done = () => { evKBusy = false; evKNext(); };
+    try{
+      const c = document.createElement("canvas");
+      c.width = EV_KW;
+      c.height = Math.round(EV_KW * img.naturalHeight / img.naturalWidth);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      // Kam das Bild per Weiterleitung von Nintendo (noch nicht gespeichert), wirft toBlob: dann keine Kopie
+      c.toBlob(b => {
+        if(!b) return done();
+        const u = new URLSearchParams(img.getAttribute("src").split("?")[1]).get("u");
+        fetch("/api/kleinbild?u=" + encodeURIComponent(u), {method: "POST", headers: {"Content-Type": "image/jpeg"}, body: b}).catch(() => {}).finally(done);
+      }, "image/jpeg", .85);
+    }catch(e){ done(); }
+  });
+}
 const evPrep = root => { for(const im of root.querySelectorAll("img[src^='/bild']")) if(EV_R.has(im.getAttribute("src")) || (im.complete && im.naturalWidth)) evFit(im); };
 // 1.7.50: Quelle im Tooltip; SteamGridDB nur über den Namen zugeordnet, von Nutzern gestaltet
 const SGDB_TIP = "Bild von SteamGridDB, von Nutzern gestaltet; der Titel ist dort nur über den Namen zugeordnet";
 const evSrcTip = (im, small) => im.src === "SteamGridDB" ? SGDB_TIP : im.src === "IGDB" ? "Bild von IGDB" : im.src === "titledb" && !(small && im.square) ? "Bild des Nintendo eShops laut titledb" : "Bild von Nintendo Europa";
-const evPic = (im, small) => im ? `<img src="${esc(evSrc(im, small))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="${esc(evSrcTip(im, small))}" onload="evFit(this)" onerror="this.remove()">` : "";
+const evPic = (im, small, full) => im ? `<img src="${esc(evSrc(im, small, full))}" alt="" loading="lazy" referrerpolicy="no-referrer" title="${esc(evSrcTip(im, small))}" onload="evFit(this)" onerror="this.remove()">` : "";
 const evThumb = (im, s2) => `<span class="gthumb">${evPic(im)}${evPf(s2, true)}</span>`;
 /* Bild in den Einzelheiten: links, ohne Bild fällt der Bereich ganz weg. Ab 1.7.44 wie im VR-Navigator: erst das Titelbild
    von Nintendo, dann die Szenen aus titledb; Pfeile, Wischen und Großansicht (Klick), darunter „Trailer suchen“ */
@@ -58,7 +92,7 @@ function evDetImg(im, key, name){
   if(!im) return "";
   const s = evShots(im), n = s.length, i = evAt(key, n);
   EV_G[key] = {im, name};
-  const pic = evPic(i ? {wide: s[i]} : im).replace(/title="[^"]*"/, `title="${esc(evTip(im, i))}. Klick: Großansicht"`);
+  const pic = evPic(i ? {wide: s[i]} : im, false, true).replace(/title="[^"]*"/, `title="${esc(evTip(im, i))}. Klick: Großansicht"`);
   return `<div class="evimg"><div class="evshot" data-swipe="${esc(key)}"><button class="ev-big" data-act="evbig" data-k="${esc(key)}" aria-label="Großansicht">${pic}</button>
     <span class="ev-cap">${evCap(im, i, n)}</span>${n > 1 ? evNav(key, -1) + evNav(key, 1) : ""}</div>${evTrailer(name)}</div>`;
 }
@@ -76,7 +110,7 @@ function evBox(key){
     document.body.appendChild(box);
   }
   box.dataset.k = key;
-  box.innerHTML = `<figure data-swipe="${esc(key)}"><img src="${esc(evSrc({wide: s[i]}))}" alt="${esc(`${g.name || ""}, Bild ${i + 1}`)}" referrerpolicy="no-referrer">
+  box.innerHTML = `<figure data-swipe="${esc(key)}"><img src="${esc(evSrc({wide: s[i]}, false, true))}" alt="${esc(`${g.name || ""}, Bild ${i + 1}`)}" referrerpolicy="no-referrer">
     <figcaption>${esc(g.name || "")} · ${evCap(g.im, i, n)}</figcaption></figure>${n > 1 ? evNav(key, -1) + evNav(key, 1) : ""}
     <form method="dialog"><button class="sb-x" aria-label="Schließen" title="Schließen (Esc)">×</button></form>`;
   if(!box.open) box.showModal();
@@ -181,6 +215,9 @@ document.addEventListener("pointerup", e => {
 }, {passive: true});
 
 /* ---------- Kacheln und Plakat ---------- */
+// 1.7.52: Die Kopfzeile über dem aufgeklappten Titel klappt ihn zu, statt zu sortieren (sortiert ordnete sich die ganze
+// Ansicht neu, und der offene Titel stand woanders). Sortieren geht in Liste und Vorschau
+const evHead = h => h.replace(/data-act="tsort"/g, 'data-act="tshut"').replace(/Klick sortiert"/g, 'Klick klappt zu; sortieren in Liste und Vorschau"');
 // Sammlung · Spiele: Spieler und Metacritic, darunter die Genres; aufgeklappt Kopfzeile, Zeile und Einzelheiten über die ganze Breite
 function gTiles(rows, head, poster){
   return `<div class="gtiles${poster ? " poster" : ""}">` + rows.map(g => {
@@ -189,9 +226,9 @@ function gTiles(rows, head, poster){
     const facts = [pl && `<span class="tl"><span class="hint">Spieler</span> ${pl}</span>`, !poster && sc && `<span class="tl"><span class="hint">Metacritic</span> ${sc}</span>`,
       !poster && g.hours && `<span class="tl">${gHours(g.hours)}</span>`].filter(Boolean).join("");
     return `<div class="gtile${open ? " open" : ""}${im ? "" : " noimg"}"><button class="gt-b" data-act="gopen" data-s="${esc(g.slug)}" data-hc="g:${esc(g.slug)}" aria-expanded="${open}" aria-label="${esc(g.title)} · Einzelheiten">
-      <span class="gt-i">${evPic(im)}${evPf(!!g.s2)}</span>
-      <span class="gt-t"><span class="gt-n">${esc(g.title)} ${gBadges(g)}</span><span class="gt-f">${facts}</span>${poster ? "" : `<span class="gt-g">${gGenres(g)}</span>`}</span></button></div>` +
-      (open ? `<div class="gt-d glist">${head}${gRow(g)}</div>` : "");
+      <span class="gt-i">${evPic(im)}${evPf(!!g.s2)}${poster ? `<span class="gt-k">${gBadges(g, true)}</span>` : ""}</span>
+      <span class="gt-t"><span class="gt-n">${esc(g.title)}${poster ? "" : " " + gBadges(g)}</span><span class="gt-f">${facts}</span>${poster ? "" : `<span class="gt-g">${gGenres(g)}</span>`}</span></button></div>` +
+      (open ? `<div class="gt-d glist">${evHead(head)}${gRow(g)}</div>` : "");
   }).join("") + `</div>`;
 }
 // Wishlist: Urteil, Einkaufspreis mit Land, über Bestpreis, Genres; im Plakat Name, Preis und Abstand unten im Bild.
@@ -205,7 +242,7 @@ function wTiles(rows, head, poster){
     return `<div class="gtile${open ? " open" : ""}${im ? "" : " noimg"}"><button class="gt-b" data-act="topen" data-s="${esc(r.slug)}" data-hc="w:${esc(r.slug)}" aria-expanded="${open}" aria-label="${esc(r.title)} · Einzelheiten">
       <span class="gt-i">${evPic(im)}${evPf(false)}${poster ? "" : `<span class="gt-v">${pill(r.verdict)}</span>`}</span>
       <span class="gt-t"><span class="gt-n">${esc(r.title)}</span><span class="gt-f">${price}${over}</span>${poster || !(wi.genre || []).length ? "" : `<span class="gt-g"><span class="gtags">${wi.genre.map(gTag).join("")}</span></span>`}</span></button></div>` +
-      (open ? `<div class="gt-d"><div class="radar"><table>${head}<tbody>${titleRow(r)}</tbody></table></div></div>` : "");
+      (open ? `<div class="gt-d"><div class="radar"><table>${evHead(head)}<tbody>${titleRow(r)}</tbody></table></div></div>` : "");
   }).join("") + `</div>` : "";
   if(dlc.length) h += `<h3 class="wt-dlc">DLC <span class="mut">${dlc.length}</span></h3><div class="radar"><table>${head}<tbody>${titleGroups(dlc).join("")}</tbody></table></div>`;
   return h;

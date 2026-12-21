@@ -45,8 +45,13 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
 8. **Marken und Blasen** (ab 1.7.51): `.lgt`, `.dlc`, `.chip`, `.tagwin`, `.vd`, `.mini`, `.tier`, `.tgtm`, `.nohist` und die
    Filterblasen `.fb` liegen mit `text-box: trim-both cap alphabetic` eng um Versalhöhe und Grundlinie, oben und unten
    gleich viel Polster; Rahmen und Text gehen zusammen. Höhe nur über `vertical-align` (allgemein .12em, `.dlc` .2em),
-   nie über einen Versatz des Texts. Neue Marken in dieselbe Regel aufnehmen.
-9. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
+   nie über einen Versatz des Texts. Neue Marken in dieselbe Regel aufnehmen. Ab 1.7.52 heben `.chip`, `.vd`, `.tgtm`,
+   `.nohist` und `.mini` nur .06em (gemessen); Firefox kennt `text-box` noch nicht, dort gilt im Block
+   `@supports not (text-box: …)` oben .1em und unten .2em Polster.
+10. **Plakat** (ab 1.7.52): Zusatzangaben eines Spiels (`gBadges(g, true)`) stehen oben rechts im Bild (`.gt-k`), jede auf
+   fester Fläche in Kartenfarbe (`.gt-kb`), nicht am Namen. Die Kopfzeile über einem aufgeklappten Titel in Kacheln und
+   Plakat klappt ihn zu (`tshut`, `evHead`), statt zu sortieren.
+11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
 ## Hell, dunkel, System
 

@@ -845,6 +845,12 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .poster .gt-t .gn,.poster .gt-t .best{color:#8fe3a6}
 .poster .gt-t .pct{color:#a9d4ff}
 .poster .gtile.open .gt-b{outline:2px solid var(--brand)}
+/* 1.7.52: Zusatzangaben (Mein Stand, Switch 2, GameShare, ohne Deutsch …) oben rechts im Bild statt am Namen; jede Marke
+   auf einer festen Fläche in Kartenfarbe, ihre eigene Tönung liegt darüber */
+.poster .gt-k{position:absolute;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none}
+.poster .gt-k:empty{display:none}
+.poster .gt-kb{display:inline-flex;background:var(--card);border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.35)}
+.poster .gt-kb>*{margin:0}
 /* Hoverkarte */
 .ghc{position:absolute;z-index:30;width:380px;max-width:calc(100vw - 16px);background:var(--hcbg);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--line));border-radius:12px;padding:0 0 10px;pointer-events:none;box-shadow:0 8px 28px rgb(0 0 0/.35);font-size:13px;overflow:hidden}
 .ghc[hidden]{display:none}
@@ -931,12 +937,20 @@ div.dk>.dk-n{padding-left:16px}
    und Text bewegen sich zusammen. vertical-align hebt die Marke, bis ihre Mitte auf der Mitte der größeren Schrift daneben liegt */
 .lgt,.dlc,.chip,.tagwin,.vd,a.mini,button.mini,.tier,.tgtm,.nohist,details.gmenu .cnt{display:inline-block;line-height:1;text-box:trim-both cap alphabetic;padding-top:.32em;padding-bottom:.32em;vertical-align:.12em}
 .dlc{vertical-align:.2em}   /* kleinere Schrift neben dem Namen: etwas mehr heben */
+.chip,.vd,.tgtm,.nohist,a.mini,button.mini{vertical-align:.06em}   /* 1.7.52: größere Marken weniger heben (gemessen) */
+/* Ohne text-box (Firefox, Stand 2026): Kasten aus Ober- und Unterlänge der Schrift. Bei Segoe UI liegt der Text darin
+   tiefer, deshalb oben weniger Polster als unten; die Höhe bleibt wie mit text-box (gemessen, 1.7.52) */
+@supports not (text-box: trim-both cap alphabetic){
+  .lgt,.dlc,.chip,.tagwin,.vd,a.mini,button.mini,.tier,.tgtm,.nohist,details.gmenu .cnt{padding-top:.1em;padding-bottom:.2em}
+  .fb{padding-top:3px;padding-bottom:4px;line-height:1.25}
+}
 .fb{line-height:1;text-box:trim-both cap alphabetic;padding-top:7px;padding-bottom:7px}
 
 .chips.gact .fb{padding-top:6px;padding-bottom:6px}
-/* Bilder erst zeigen, wenn ihr Format feststeht (1.7.51, evFit setzt ld): kein Sprung von beschnitten zu ganz */
-.gt-i img,.gthumb img,.ghc .hc-i img,.evimg img{opacity:0;transition:opacity .12s}
-.gt-i img.ld,.gthumb img.ld,.ghc .hc-i img.ld,.evimg img.ld{opacity:1}
+/* Bilder von Anfang an ganz im 2:1-Rahmen (1.7.52): Ein Bild im Format 2:1 füllt ihn wie bisher, ein anderes springt nicht
+   mehr von beschnitten zu ganz. Sichtbar, sobald es lädt (1.7.51 wartete auf das ganze Bild, das wirkte langsam);
+   evFit legt danach nur noch den unscharfen Hintergrund unter abweichende Formate */
+.gt-i img,.gthumb img,.ghc .hc-i img,.evimg img{object-fit:contain}
 /* Sprungleiste der Einstellungen (1.7.51): Abstand zur ersten Karte, rechts „alle aufklappen · alle zuklappen“ wie im VR-Navigator */
 .jump{margin-bottom:14px}
 .jump .jall{margin-left:auto;font-size:12.5px;color:var(--muted)}

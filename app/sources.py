@@ -17,10 +17,17 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.51"
+VERSION = "1.7.52"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.52", "21.12.2026", [
+        "Bilder laden schneller: Kacheln, Plakat, Vorschau und Hoverkarte nehmen eine verkleinerte Kopie der großen Titelbilder, die dein Browser einmal anlegt; solange ein großes Titelbild noch nicht gespeichert ist, steht das schon gespeicherte von Nintendo da.",
+        "Der Abgleich speichert bis zu 200 Bilder je Lauf statt 80, und der Server hält die Verbindung für viele Bilder offen.",
+        "Marken und Blasen sitzen auch in Firefox mittig zum Text daneben.",
+        "Kacheln und Plakat: Ein Klick auf die Kopfzeile über einem aufgeklappten Titel klappt ihn zu, statt die Ansicht neu zu sortieren. Sortieren geht in Liste und Vorschau.",
+        "Plakat: Zusatzangaben wie Switch 2, GameShare oder „ohne Deutsch“ stehen oben rechts im Bild auf fester Fläche statt am Namen.",
+    ]),
     ("1.7.51", "17.12.2026", [
         "Alle Marken und Blasen (Urteil, Wechselstufe, DLC, Chips, Filter) sitzen mittig in ihrem Rahmen, Rahmen und Text gehen zusammen.",
         "Rabatt in Blau jetzt auch bei DLC auf der Wishlist in der Sammlung; „nicht im eShop gefunden“ steht in der Tabelle nur noch bei den Preisen.",
