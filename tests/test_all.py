@@ -3338,6 +3338,54 @@ class CollectionTest(unittest.TestCase):
             self.assertEqual([t["titel"] for t in sp["teile"]], ["Bilder", "Abgleichsdaten (data.json)"])
             self.assertEqual(sp["gesamt"], sum(t["bytes"] for t in sp["teile"]))
 
+    def test_saved_first_small_copies_keep_alive(self):
+        # 1.7.52: solange das große Titelbild aus titledb fehlt, das gespeicherte von Nintendo; verkleinerte Kopien nur als
+        # JPEG und nur zu einem gespeicherten Bild; HTTP/1.1 hält die Verbindung für mehrere Bilder offen
+        import http.client
+        import threading
+        from http.server import ThreadingHTTPServer
+        from app import bilder, server
+        wide = "https://fs-prod-cdn.nintendo-europe.com/media/images/10_share_images/games_15/moon_rover.jpg"
+        banner = "https://img-eshop.cdn.nintendo.net/i/0123456789abcdef.jpg"
+        jpg = b"\xff\xd8\xff\xe0" + b"0" * 64
+        rec = {"nin": {"img": {"wide": wide}}, "tdbp": {"banner": banner}}
+        d = tempfile.mkdtemp()
+        with mock.patch.object(store, "DATA_DIR", d):
+            self.assertEqual(planner._img(rec)["src"], "titledb")        # nichts gespeichert: titledb hat Vorrang
+            bilder.speichern(wide, jpg)
+            self.assertEqual(planner._img(rec)["wide"], wide)            # nur Nintendos Bild liegt schon da
+            self.assertEqual(bilder.klein_speichern(banner, jpg), 0)     # ohne gespeichertes Bild keine Kopie
+            bilder.speichern(banner, jpg)
+            self.assertEqual(planner._img(rec)["wide"], banner)
+            self.assertEqual(bilder.klein_speichern(banner, b"\x89PNG\r\n\x1a\n" + b"0" * 64), 0)
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+                q = urllib.parse.quote(banner, safe="")
+                c.request("POST", "/api/kleinbild?u=" + q, body=b"x", headers={"Content-Type": "text/plain"})
+                r = c.getresponse(); r.read()
+                self.assertEqual(r.status, 400)                          # Formular einer fremden Seite
+                small = b"\xff\xd8\xff\xdb" + b"1" * 32
+                c.request("POST", "/api/kleinbild?u=" + q, body=small, headers={"Content-Type": "image/jpeg"})
+                r = c.getresponse()
+                self.assertEqual(json.loads(r.read()), {"ok": True})
+                c.request("GET", "/bild?u=" + q + "&k=1")                # dieselbe Verbindung
+                r = c.getresponse()
+                self.assertEqual((r.read(), r.getheader("Cache-Control")), (small, "private, max-age=86400"))
+                c.request("GET", "/bild?u=" + q)
+                r = c.getresponse()
+                self.assertEqual(r.read(), jpg)                          # Einzelheiten: das ganze Bild
+                w = urllib.parse.quote(wide, safe="")
+                c.request("GET", "/bild?u=" + w + "&k=1")
+                r = c.getresponse()
+                self.assertEqual((r.read(), r.getheader("Cache-Control")), (jpg, "private, max-age=60"))
+                c.close()
+            finally:
+                srv.shutdown()
+                srv.server_close()
+            self.assertEqual([x["titel"] for x in bilder.belegung({})][-1], "verkleinerte Kopien (Kacheln, Plakat)")
+
     def test_dlc_without_parent_and_storage_lock(self):
         # 1.7.51: ein Zusatzinhalt ohne Hauptspiel-Link ist kein Spiel der Sammlung (DLC-Liste eines Spiels oder Name);
         # Speicherplatz liest data.json nur, wenn wirklich gezählt wird

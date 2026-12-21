@@ -203,7 +203,7 @@ function gmeHtml(g){
   const m = g.mine || {}, st = G_ST.find(x => x[0] === m.s);
   return st || m.fav || m.ign ? `<span class="gme">${st ? mIcon(m.s, `Mein Stand: ${st[1]}`) : ""}${m.fav ? mIcon("fav", "Favorit") : ""}${m.ign ? mIcon("ign", "Ignoriert: wird nie vorgeschlagen") : ""}</span>` : "";
 }
-function gBadges(g){
+function gBadges(g, wrap){
   const b = [], m = g.mine || {}, st = G_ST.find(x => x[0] === m.s);
   b.push(gmeHtml(g));
   // Die Switch 2 Edition steht schon im Namen
@@ -217,7 +217,8 @@ function gBadges(g){
   if(g.gs) b.push(`<span class="lgt gsh" title="${esc(`GameShare laut Nintendo: ${[g.gs.local && "lokal", g.gs.online && "online über GameChat"].filter(Boolean).join(" und ")}. Freunde spielen mit, ohne das Spiel zu haben`)}">GameShare</span>`);
   // Sprachen (1.7.1): markiert wird nur die Ausnahme, ein Spiel ohne Deutsch
   if(g.langs && g.langs.length && !g.langs.includes("german")) b.push(`<span class="lgt no" title="${esc("Laut Nintendo Europa ohne Deutsch. Sprachen: " + langDe(g.langs.join(", ")))}">ohne Deutsch</span>`);
-  return b.join("");
+  // 1.7.52: im Plakat oben rechts im Bild, je Marke auf fester Fläche (wrap), damit der Name nicht künstlich zweizeilig wird
+  return wrap ? b.filter(Boolean).map(x => `<span class="gt-kb">${x}</span>`).join("") : b.join("");
 }
 /* „aus: …“ kurz (1.7.3): was das Paket vom Spielnamen unterscheidet. „Golf With Your Friends - Ultimate
    Edition“ wird „Ultimate Edition“, „Snipperclips Plus - Cut it out, together!“ wird „Snipperclips Plus“.

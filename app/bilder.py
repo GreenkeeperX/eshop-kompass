@@ -26,6 +26,10 @@ MAX_BYTES = 4 << 20
 MISS_TAGE = 60
 GNADE_TAGE = 7
 _NAME = re.compile(r"[0-9a-f]{24}\.(?:jpg|png|webp)")
+# 1.7.52: verkleinerte Kopie eines gespeicherten Bilds für Kacheln, Plakat und Hoverkarte. Der Browser rechnet sie aus dem
+# gespeicherten Bild (die Standardbibliothek kann kein JPEG verkleinern) und schickt sie einmal (POST /api/kleinbild)
+_KLEIN = re.compile(r"[0-9a-f]{24}\.k\.jpg")
+KLEIN_MAX = 400 << 10
 TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 
@@ -85,6 +89,38 @@ def datei(url):
         if os.path.isfile(p):
             return p, typ
     return None, None
+
+
+def klein(url):
+    """Pfad der verkleinerten Kopie, sonst None."""
+    p = os.path.join(ordner(), f"{kennung(url)}.k.jpg")
+    return p if os.path.isfile(p) else None
+
+
+def klein_speichern(url, body):
+    """Verkleinerte Kopie ablegen: nur JPEG, höchstens KLEIN_MAX und nur für ein gespeichertes Bild, das erlaubt ist.
+    Gibt die Bytes zurück, 0 wenn nicht."""
+    if not erlaubt(url) or art(body) != "jpg" or len(body) > KLEIN_MAX or not datei(url)[0]:
+        return 0
+    p = os.path.join(ordner(), f"{kennung(url)}.k.jpg")
+    with open(p + ".tmp", "wb") as f:
+        f.write(body)
+    os.replace(p + ".tmp", p)
+    return len(body)
+
+
+_da = [None, frozenset()]
+
+
+def gespeichert():
+    """Kennungen der gespeicherten Bilder (1.7.52), gemerkt, bis sich der Ordner ändert: planner._img fragt je Titel."""
+    try:
+        key = (os.stat(ordner()).st_mtime_ns, store.DATA_DIR)
+    except OSError:
+        return frozenset()
+    if _da[0] != key:
+        _da[:] = [key, frozenset(vorhanden())]
+    return _da[1]
 
 
 def vorhanden():
@@ -209,10 +245,10 @@ def aufraeumen(data, now=None):
     n = 0
     if weg:
         for name in os.listdir(ordner()):
-            if _NAME.fullmatch(name) and name[:24] in weg:
+            if (_NAME.fullmatch(name) or _KLEIN.fullmatch(name)) and name[:24] in weg:
                 try:
                     os.remove(os.path.join(ordner(), name))
-                    n += 1
+                    n += bool(_NAME.fullmatch(name))
                     seit.pop(name[:24], None)
                 except OSError:
                     pass
@@ -237,7 +273,16 @@ def belegung(data):
         x = out[wo.get(k, "nicht mehr gebraucht")]
         x["bytes"] += b
         x["dateien"] += 1
-    return [x for x in out.values() if x["dateien"]]
+    kl = {"titel": "verkleinerte Kopien (Kacheln, Plakat)", "bytes": 0, "dateien": 0}
+    try:
+        with os.scandir(ordner()) as it:
+            for e in it:
+                if _KLEIN.fullmatch(e.name) and e.is_file():
+                    kl["bytes"] += e.stat().st_size
+                    kl["dateien"] += 1
+    except FileNotFoundError:
+        pass
+    return [x for x in list(out.values()) + [kl] if x["dateien"]]
 
 
 SPEICHER_S = 300            # so lange gilt eine Zählung des Speicherplatzes (1.7.49)

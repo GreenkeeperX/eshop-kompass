@@ -80,6 +80,7 @@ document.addEventListener("click", async e => {
     else if(a === "nodlcoff"){ S.noDlc = false; saveView(); render(); }
     else if(a === "tview"){ S.tview = d.v; saveView(); render(); }
     else if(a === "mdet"){ S.mDetails = !S.mDetails; saveView(); render(); }
+    else if(a === "tshut"){ const b = el.closest(".gt-d")?.previousElementSibling?.querySelector(".gt-b"); if(b) b.click(); }
     else if(a === "tsort"){
       // data-d0="-1": erster Klick absteigend, etwa bei Wertungen (1.7.0)
       const cur = S.sorts[d.t], d0 = Number(d.d0) || 1;

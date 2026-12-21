@@ -145,6 +145,11 @@ def plaene(basket=..., overrides=None):
 
 
 class Handler(BaseHTTPRequestHandler):
+    # 1.7.52 wie im VR-Navigator (0.11.1): HTTP/1.1 hält die Verbindung offen; vorher baute jedes Bild eine neue auf, und
+    # bei vielen Bildern warteten sie in der Schlange des Browsers. Jede Antwort hat eine Länge; eine Verbindung ohne
+    # Anfrage schließt nach timeout Sekunden
+    protocol_version = "HTTP/1.1"
+    timeout = 60
     server_version = "eshop-kompass"
 
     def log_message(self, fmt, *args):
@@ -168,6 +173,11 @@ class Handler(BaseHTTPRequestHandler):
             body = gzip.compress(body, compresslevel=5)
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if self.command == "POST" and not getattr(self, "_read", False):
+            # Inhalt der Anfrage nicht gelesen (fremde Adresse, falscher Typ, zu groß): die Verbindung endet hier,
+            # sonst läse der Server den Rest als nächste Anfrage
+            self.close_connection = True
+            self.send_header("Connection", "close")
         if packed:
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
@@ -188,13 +198,18 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "kein Bild"})
             return
         p, typ = bilder.datei(u)
+        q = urllib.parse.parse_qs(self.path.partition("?")[2])
+        kl = bilder.klein(u) if p and q.get("k") == ["1"] else None
+        if kl:
+            p, typ = kl, "image/jpeg"
         if p:
             with open(p, "rb") as f:
                 body = f.read()
             self.send_response(200)
             self.send_header("Content-Type", typ)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "private, max-age=86400")
+            # 1.7.52: fehlt die verkleinerte Kopie noch, nur kurz behalten, damit der Browser sie bald nimmt
+            self.send_header("Cache-Control", "private, max-age=" + ("60" if q.get("k") == ["1"] and not kl else "86400"))
         else:
             body = b""
             self.send_response(302)
@@ -206,6 +221,19 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _kleinbild(self):
+        """Verkleinerte Kopie eines gespeicherten Bilds aus dem Browser (1.7.52), nur als image/jpeg: Das kann ein
+        Formular einer fremden Seite nicht schicken (wie bei JSON fragt der Browser vorher nach)."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        n = int(self.headers.get("Content-Length") or 0)
+        if ctype != "image/jpeg" or n <= 0 or n > bilder.KLEIN_MAX:
+            self._send(400, {"error": "nur JPEG bis 400 KB"})
+            return
+        body = self.rfile.read(n)
+        self._read = True
+        u = (urllib.parse.parse_qs(self.path.partition("?")[2]).get("u") or [""])[0]
+        self._send(200, {"ok": bool(bilder.klein_speichern(u, body))})
+
     def _body(self, limit=1_000_000):
         # Nur JSON annehmen: Ein einfaches Formular einer fremden Seite im
         # Browser kann so keine Einstellungen ändern oder Abgleiche starten.
@@ -216,7 +244,9 @@ class Handler(BaseHTTPRequestHandler):
         if n < 0 or n > limit:          # negativ hieße: lesen bis zum Ende (0.99.1)
             raise ValueError("zu groß")
         # NaN, Infinity und -Infinity sind kein JSON; Python nähme sie sonst an (1.7.32)
-        body = json.loads(self.rfile.read(n) or b"{}", parse_constant=_no_constant)
+        raw = self.rfile.read(n)
+        self._read = True
+        body = json.loads(raw or b"{}", parse_constant=_no_constant)
         if not isinstance(body, dict):
             raise ValueError("JSON-Objekt erwartet")
         return body
@@ -304,8 +334,12 @@ class Handler(BaseHTTPRequestHandler):
             self._fail(path, e)
 
     def do_POST(self):
+        self._read = False
         path = self.path.split("?")[0]
         if self._foreign():
+            return
+        if path == "/api/kleinbild":
+            self._kleinbild()
             return
         try:
             # Eine Sicherung wächst mit Preisaufzeichnung und Kaufverlauf über 1 MB (0.99.2)
