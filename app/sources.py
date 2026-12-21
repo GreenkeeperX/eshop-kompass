@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.53"
+VERSION = "1.7.54"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.54", "22.12.2026", [
+        "Plakat: so groß wie die Kacheln, und der Name steht auf einem festen, dunklen Streifen, auf jedem Bild gut lesbar (höchstens zwei Zeilen, ganz in der Hoverkarte).",
+    ]),
     ("1.7.53", "21.12.2026", [
         "Zustand der Quellen: Hat eine Quelle ein Problem, steht unter der Zeit, wann sie zuletzt erfolgreich war. So siehst du, seit wann Daten fehlen.",
     ]),
