@@ -71,7 +71,7 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
   wer in Tests eine Funktion für den Kaufplan ersetzt, ersetzt sie in `kaufplan`
 - `app/sync.py`: Abgleich, Zeitplan, Verbindungstest
 - `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
-- `app/zugang.py` und `app/static/js/zugang.js`: Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
+- `app/zugang.py`, `app/static/js/zugang.js` und `app/static/js/qr.js` (QR-Codes): Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
   (Stand im Kopf beider Dateien; wer sie ändert, erhöht ihn und zieht die anderen nach). Welcher Weg für Gäste offen ist, steht
   in `app/server.py` (`GAST_FREI`, `ADMIN_POST` …); jeder neue Weg gehört in genau eine Klasse (Test `GastTest`)
 - `app/server.py`: Webserver und JSON-Schnittstelle

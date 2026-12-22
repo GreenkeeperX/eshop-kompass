@@ -491,6 +491,9 @@ Quellen). Konto, „Zu erledigen“, Hinweise zum Abgleich und die Formulare fü
 einzelne Knöpfe, die nur ein freigeschaltetes Gerät nutzen kann, blendet die letzte Regel in `style.css` aus. Kommt ein
 Knopf dazu, der den Server ändert, gehört er dort hinein. Mein Stand zeigt nur das Zeichen am Namen.
 
+„Weiteres Gerät freischalten“ zeigt Code, QR-Code (`js/qr.js`, ohne Bibliothek) und Link (ab 1.7.62). Der Link `#freischalten=…`
+fragt nach, bevor er freischaltet, und verschwindet beim Öffnen aus der Adresszeile; unter `localhost` steht nur der Code.
+
 `saveUi` und `loadKauf` kennen den Unterschied: Die Auswahl eines Gasts liegt unter `ek.gast` im Browser und geht als `ui`
 mit der Anfrage mit. Lehnt der Server etwas ab, zeigt `api` die Meldung; Fehler deshalb mit `failed(err)` zeigen, sonst
 erscheinen zwei.

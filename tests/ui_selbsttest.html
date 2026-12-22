@@ -21,6 +21,7 @@ f.addEventListener("load", () => {
       const guest = res.guest = w.eval("Zugang.gast()");
       if(guest !== !!byId("zg-marke") || guest !== (w.getComputedStyle(byId("syncBtn")).display === "none")) throw new Error("Kopfzeile passt nicht zum Gast-Modus");
       if(guest){
+        if(!w.eval("Qr").svg("http://beispiel.example:1234/#freischalten=ABCD-EFGH").startsWith("<svg")) throw new Error("QR-Code fehlt");
         await w.eval("change('Probe', () => { S.ui.basket = [S.state.matrix.rows[0].slug]; })");
         await w.eval("refresh()");
         if(w.eval("(S.ui.basket || []).length") !== 1 || !w.localStorage.getItem("ek.gast")) throw new Error("Die Auswahl des Gasts geht verloren");

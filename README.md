@@ -4,8 +4,8 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.61:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
-rechnen ([Gast-Modus](#gast-modus)).
+**Neu in 1.7.61 und 1.7.62:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
+rechnen ([Gast-Modus](#gast-modus)). Weitere Geräte schaltest du per QR-Code, Link oder Kurzcode frei.
 
 **Neu in 1.7.40 bis 1.7.60:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
 zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte
@@ -1145,8 +1145,8 @@ freigeschaltete Geräte; alle anderen sind Gäste, sehen, suchen, filtern und re
    bei jedem Start neu).
 2. Einstellungen, Karte „Gast-Modus“: Code eingeben und einschalten. Dieser Browser ist das erste
    freigeschaltete Gerät.
-3. Weitere Geräte: dort „Weiteres Gerät freischalten“, am neuen Gerät auf „Gast“ in der Kopfzeile klicken und
-   den Kurzcode eingeben (zehn Minuten gültig). Entfernen geht in derselben Liste.
+3. Weitere Geräte: dort „Weiteres Gerät freischalten“, am neuen Gerät den QR-Code mit der Kamera öffnen, oder auf
+   „Gast“ in der Kopfzeile klicken und den Kurzcode eingeben (zehn Minuten gültig, einmal). Entfernen geht in derselben Liste.
 
 Ein Gast sieht zuerst deine Auswahl. Ändert er Korb, Zielpreise oder Kaufplan, liegt seine eigene Auswahl nur in
 seinem Browser; der Server rechnet mit ihr, speichert sie aber nicht. Links zu Wishlist und Sammlung, Schlüssel,
