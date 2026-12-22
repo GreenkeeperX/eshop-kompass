@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.69"
+VERSION = "1.7.70"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.70", "22.12.2026", [
+        "Im Kasten „Gast-Modus“ haben die Listen der Geräte und der Tools jetzt sichtbaren Abstand zueinander, und am Handy sind ihre Knöpfe ganz zu sehen.",
+        "„Weiteres Gerät freischalten“ ist dort nicht mehr hell gefüllt; so sehen nur noch Hauptknöpfe aus.",
+    ]),
     ("1.7.69", "22.12.2026", [
         "Der Wiederherstellungstest meldet keinen Fehler mehr, wenn Guthabenkarten eingetragen sind: Beim Einlesen einer Sicherung bleibt jetzt auch erhalten, wann du die Kartenpreise zuletzt geprüft hast.",
         "Schlägt der Test doch einmal fehl, nennt er das genaue Feld, und nach einem Update prüft er gleich noch einmal.",
