@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.61"
+VERSION = "1.7.62"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.62", "22.12.2026", [
+        "Gast-Modus: Weitere Geräte lassen sich per QR-Code oder Link freischalten. „Weiteres Gerät freischalten“ zeigt beides neben dem Code; am Handy genügt die Kamera.",
+    ]),
     ("1.7.61", "22.12.2026", [
         "Gast-Modus: Eingeschaltet können nur noch freigeschaltete Geräte etwas ändern. Alle anderen sehen Wishlist, Preise und Sammlung, suchen, filtern und rechnen wie bisher.",
         "Korb, Zielpreise und Änderungen am Kaufplan bleiben bei Gästen in ihrem eigenen Browser.",

@@ -73,7 +73,7 @@ geprüft und nur übernommen, wenn es hier nützt.
 - „Zuletzt erfolgreich“ je Quelle wie im VR-Navigator 0.11.50, umgesetzt in 1.7.53. Offen, nur als Kür:
   aufklappbare Einzelheiten mit Abrufen, Fehlern und Dauer je Quelle wie im Pokédex.
 - Gast-Modus wie im Pokédex 0.99.73, umgesetzt in 1.7.61 mit demselben Baustein (`app/zugang.py`, `js/zugang.js`,
-  Stand im Kopf der Dateien). Offen für alle drei: QR-Code zum Freischalten.
+  Stand im Kopf der Dateien); QR-Code und Link zum Freischalten seit 1.7.62 (`js/qr.js`).
 - Grundflächen und Hintergründe schrittweise an Pokédex und VR-Navigator angleichen, die
   gemeinsame Hervorhebungsfarbe bleibt; eine sichtbare Schnellsuche mit Strg+K und `/`.
 
