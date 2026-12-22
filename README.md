@@ -4,7 +4,7 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.61 und 1.7.62:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
+**Neu in 1.7.61 bis 1.7.63:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
 rechnen ([Gast-Modus](#gast-modus)). Weitere Geräte schaltest du per QR-Code, Link oder Kurzcode frei.
 
 **Neu in 1.7.40 bis 1.7.60:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
@@ -1153,7 +1153,8 @@ seinem Browser; der Server rechnet mit ihr, speichert sie aber nicht. Links zu W
 gelesene Käufe, bezahlte Beträge, Protokoll und das Nintendo-Konto (Land, Guthaben, Ende der Mitgliedschaft)
 schickt der Server Gästen nicht. Der Kaufplan eines Gasts rechnet deshalb ohne dein Guthaben.
 
-Sind alle Geräte verloren, den Container neu starten; im Protokoll steht ein neuer Startcode. Der Schutz gilt gegen
+Sind alle Geräte verloren, den Container neu starten; im Protokoll steht ein neuer Startcode. Dasselbe hilft, wenn
+die Liste der Geräte beschädigt ist: Dann bleibt das Tool gesperrt. Der Schutz gilt gegen
 Versehen und Neugier im eigenen Netz: Ohne HTTPS geht die Kennung eines Geräts unverschlüsselt durchs Netz.
 
 ### Tests
