@@ -53,7 +53,8 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    Plakat klappt ihn zu (`tshut`, `evHead`), statt zu sortieren.
    Ab 1.7.54 so breit wie die Kacheln (220 px); Name und Angabe unten auf einem festen, leicht unscharfen Streifen
    (`.gt-t`, dunkel in beiden Farbschemata) statt auf einem Verlauf, der Name höchstens zweizeilig.
-   Ab 1.7.56 decken Streifen und Marken 45 Prozent dunkel (`rgb(14 16 18/.45)`, Unschärfe 3 px) mit Schriftschatten; darauf
+   Streifen und Marken sind durchscheinend dunkel mit Schriftschatten, ab 1.7.57 der Streifen zu 50 Prozent
+   (`rgb(14 16 18/.5)`, Unschärfe 3 px), Marken und Metacritic im Bild zu 60 (Unschärfe 8 px); darauf
    gelten immer die Farben der dunklen Ansicht (`.gt-k,.gt-r` an der Regel `:root[data-theme=dark]`). Metacritic (`.gt-r`)
    steht unten rechts, im Plakat auf der Grundlinie der Angaben, in den Kacheln als Marke im Bild, nicht zusätzlich in der
    Angabenzeile. Am Handy höchstens zwei Marken, das Plakat dort 16:10.
