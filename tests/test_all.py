@@ -240,6 +240,25 @@ class SourcesTest(unittest.TestCase):
 
 class CardsTest(unittest.TestCase):
     @unittest.skipUnless(__import__("shutil").which("node"), "node fehlt")
+    def test_api_reads_again(self):
+        """Reißt die Verbindung ab, liest die Oberfläche bis zu zweimal neu; ein POST geht nur einmal hinaus."""
+        import subprocess
+        with open(os.path.join(os.path.dirname(__file__), "..", "app", "static", "js", "grund.js"), encoding="utf-8") as f:
+            src = f.read()
+        code = src[src.index("const API_WAIT"):src.index("\n}\n", src.index("async function api(")) + 3]
+        js = """let calls=0,bad=0;const setTimeout=f=>f();
+        const fetch=async()=>{calls++;if(calls<=bad)throw new TypeError("NetworkError");
+          return {ok:true,status:200,text:async()=>'{"a":1}'};};
+        """ + code + """
+        (async()=>{const out=[];
+          for(const [n,body] of [[0],[2],[3],[1,{}]]){calls=0;bad=n;
+            let r;try{r=(await api("/x",body)).a;}catch(e){r=e.message;}out.push([r,calls]);}
+          console.log(JSON.stringify(out));})();"""
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        gone = "Server nicht erreichbar, die Verbindung brach ab"
+        self.assertEqual(out, [[1, 1], [1, 3], [gone, 3], [gone, 1]])
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "node fehlt")
     def test_cards_at_rate_need_no_check(self):
         # 1.7.36: Karten nur mit Wert (kein Preis, kein Link) gelten zum Tageskurs, etwa Guthaben-Codes
         # mit festem Yen-Betrag. Sie lösen „Kartenpreise prüfen“ nicht aus, eingetragene Preise weiter
