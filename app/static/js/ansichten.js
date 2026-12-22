@@ -218,16 +218,16 @@ document.addEventListener("pointerup", e => {
 // 1.7.52: Die Kopfzeile über dem aufgeklappten Titel klappt ihn zu, statt zu sortieren (sortiert ordnete sich die ganze
 // Ansicht neu, und der offene Titel stand woanders). Sortieren geht in Liste und Vorschau
 const evHead = h => h.replace(/data-act="tsort"/g, 'data-act="tshut"').replace(/Klick sortiert"/g, 'Klick klappt zu; sortieren in Liste und Vorschau"');
-// Sammlung · Spiele: Spieler und Spielzeit, darunter die Genres; Marken oben rechts, Metacritic unten rechts (1.7.56); aufgeklappt Kopfzeile, Zeile und Einzelheiten über die ganze Breite
+// Sammlung · Spiele: Spieler, Metacritic und Spielzeit, darunter die Genres; Marken oben rechts im Bild, Metacritic nur im Plakat unten rechts (1.7.58); aufgeklappt Kopfzeile, Zeile und Einzelheiten über die ganze Breite
 function gTiles(rows, head, poster){
   return `<div class="gtiles${poster ? " poster" : ""}">` + rows.map(g => {
     const open = S.gAll ? !S.gShut.has(g.slug) : S.gOpen === g.slug, im = evImg(g);
-    const pl = gPlayers(g, "offline"), sc = gScore(g) ? `<span class="gt-r">${gScore(g)}</span>` : "";
-    const facts = [pl && `<span class="tl"><span class="hint">Spieler</span> ${pl}</span>`,
+    const pl = gPlayers(g, "offline"), sc = gScore(g);
+    const facts = [pl && `<span class="tl"><span class="hint">Spieler</span> ${pl}</span>`, !poster && sc && `<span class="tl"><span class="hint">Metacritic</span> ${sc}</span>`,
       !poster && g.hours && `<span class="tl">${gHours(g.hours)}</span>`].filter(Boolean).join("");
     return `<div class="gtile${open ? " open" : ""}${im ? "" : " noimg"}"><button class="gt-b" data-act="gopen" data-s="${esc(g.slug)}" data-hc="g:${esc(g.slug)}" aria-expanded="${open}" aria-label="${esc(g.title)} · Einzelheiten">
-      <span class="gt-i">${evPic(im)}${evPf(!!g.s2)}<span class="gt-k">${gBadges(g, true)}</span>${poster ? "" : sc}</span>
-      <span class="gt-t"><span class="gt-n">${esc(g.title)}</span><span class="gt-f">${facts}</span>${poster ? sc : `<span class="gt-g">${gGenres(g)}</span>`}</span></button></div>` +
+      <span class="gt-i">${evPic(im)}${evPf(!!g.s2)}<span class="gt-k">${gBadges(g, true)}</span></span>
+      <span class="gt-t"><span class="gt-n">${esc(g.title)}</span><span class="gt-f">${facts}</span>${poster ? (sc ? `<span class="gt-r">${sc}</span>` : "") : `<span class="gt-g">${gGenres(g)}</span>`}</span></button></div>` +
       (open ? `<div class="gt-d glist">${evHead(head)}${gRow(g)}</div>` : "");
   }).join("") + `</div>`;
 }
