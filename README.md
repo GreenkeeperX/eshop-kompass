@@ -4,12 +4,13 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.40 bis 1.7.55:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
+**Neu in 1.7.40 bis 1.7.56:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
 zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte
 Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC. Die Karte
 hebt sich mit leicht getöntem Hintergrund und grauem Rahmen ab. Bilder in anderem Format als 2:1 erscheinen ganz. Die Flächen haben dieselben Farben wie im VR-Navigator.
 In den Einzelheiten blätterst du durch die Szenen des eShops (aus titledb), mit Großansicht und „Trailer suchen“.
 Kacheln, Plakat und Hoverkarte laden verkleinerte Kopien der großen Bilder, die der Browser einmal selbst rechnet (ab 1.7.52).
+In Kacheln und Plakat der Spiele stehen Zusatzangaben oben rechts und Metacritic unten rechts im Bild (ab 1.7.56).
 Im Zustand der Quellen steht bei einem Problem, wann die Quelle zuletzt erfolgreich war (ab 1.7.53).
 
 ![Reiter Jetzt: Kaufplan mit einem Schritt je Land](docs/bilder/jetzt.jpg)
