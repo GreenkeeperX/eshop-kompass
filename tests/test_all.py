@@ -5493,6 +5493,86 @@ def ui_source():
     return "\n".join(parts)
 
 
+class BetriebTest(unittest.TestCase):
+    """1.7.65: Statuskarte, tägliche Sicherung mit Wiederherstellungstest, knapper Speicherplatz."""
+
+    def setUp(self):
+        import tempfile
+        from app import betrieb, sicherung
+        self.betrieb, self.sicherung = betrieb, sicherung
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        p = mock.patch.object(store, "DATA_DIR", self.dir)
+        p.start()
+        self.addCleanup(p.stop)
+        self.now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+
+    def test_sichern_einmal_am_tag_und_aufraeumen(self):
+        s = self.sicherung
+        s.taeglich(self.now)
+        self.assertEqual(s.dateien(), [])                    # frische Installation ohne Einstellungen
+        store.save_settings({"refresh_hours": 9})
+        for i in range(20):
+            s.taeglich(self.now + timedelta(days=i))
+            s.taeglich(self.now + timedelta(days=i, hours=3))         # am selben Tag kein zweites Mal
+        da = s.dateien()
+        self.assertEqual(len(da), s.BEHALTEN)
+        self.assertEqual(da[0]["at"], "2026-12-20T12:00:00+00:00")
+        self.assertEqual(s.stand()["last"]["file"], da[0]["file"])
+        self.assertTrue(s.stand()["check"]["ok"], s.stand()["check"])
+        self.assertEqual(s.stand()["check"]["at"], "2026-12-01T12:00:00+00:00")     # einmal im Monat
+
+    def test_wiederherstellung_prueft_ohne_die_echten_dateien(self):
+        s = self.sicherung
+        store.save_settings({"refresh_hours": 9})
+        store.save_ui({"targets": {"erfundener-titel": 12.5}})
+        s.machen(now=self.now)
+        store.save_settings({"refresh_hours": 4})
+        self.assertEqual(s.lesen(s.dateien()[0]["file"])["settings"]["refresh_hours"], 9)
+        self.assertRaises(ValueError, s.lesen, "../settings.json")
+        r = s.pruefen(self.now)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["targets"], 1)
+        self.assertEqual(store.load_settings()["refresh_hours"], 4)
+        self.assertEqual([n for n in os.listdir(self.dir) if n.startswith(".pruefung")], [])
+        with open(os.path.join(s.ordner(), s.dateien()[0]["file"]), "wb") as f:
+            f.write(b"kaputt")
+        self.assertFalse(s.pruefen(self.now)["ok"])
+        self.assertIn("Wiederherstellungstest fehlgeschlagen", self.gesamt()[1])
+
+    def gesamt(self, **st):
+        data = {"last_sync": "2026-12-01T11:00:00+00:00", "sources": {}}
+        v = {"data_ok": True, "has_data": True, "disk": {"free_mb": st.pop("frei", 9000)},
+             "backup": {"last": self.sicherung.stand().get("last") or {}, "check": self.sicherung.stand().get("check") or {}}}
+        with mock.patch.object(sync, "fallback_state", lambda d: None):
+            return self.betrieb.gesamt(v, st, data, self.now)
+
+    def test_gesamtstatus_nennt_den_grund(self):
+        store.save_settings({})
+        self.assertEqual(self.gesamt()[0], "hinweis")        # noch keine Sicherung
+        self.sicherung.machen(now=self.now)
+        self.assertEqual(self.gesamt(), ("ok", [], []))
+        self.assertEqual(self.gesamt(ok=False)[1], ["letzter Abgleich fehlgeschlagen"])
+        self.assertEqual(self.gesamt(ok=False, running=True)[0], "ok")
+        self.assertEqual(self.gesamt(frei=1500)[0], "hinweis")
+        self.assertEqual(self.gesamt(frei=100)[0], "problem")
+        self.now += timedelta(days=4)
+        self.assertEqual(self.gesamt()[1], ["letzte Sicherung älter als drei Tage"])
+
+    def test_knapper_platz_haelt_neue_bilder_auf(self):
+        import collections
+        from app import bilder
+        platz = collections.namedtuple("platz", "total used free")
+        with mock.patch.object(bilder.shutil, "disk_usage", lambda p: platz(10 << 30, 9 << 30, 1 << 30)), \
+                mock.patch.object(bilder, "offen", lambda d, now: ["https://assets.nintendo.com/erfunden.jpg"]), \
+                mock.patch.object(bilder, "aufraeumen", lambda d, now: 0):
+            self.assertEqual(bilder.knapp(), 1024)
+            sync.sync_bilder({}, fetch_bytes=lambda u: self.fail("kein Abruf bei knappem Platz"), sleep=lambda s: None)
+        with mock.patch.object(bilder.shutil, "disk_usage", lambda p: platz(10 << 30, 1 << 30, 9 << 30)):
+            self.assertIsNone(bilder.knapp())
+
+
 class UiContractTest(unittest.TestCase):
     """Oberflächentests ohne Zusatzpakete (0.67): Was die Oberfläche liest, liefert der Server, und
     bei Handybreite scrollt keine Ansicht seitlich. Die Oberfläche selbst ist reines JavaScript;

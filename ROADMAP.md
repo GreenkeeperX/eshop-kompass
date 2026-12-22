@@ -43,9 +43,8 @@ danach; jeder Abschnitt wird erst nach Freigabe übernommen.
   nötig, Sicherung vor jeder Migration.
 - **E-4 Darstellung und Betrieb:** „Was ist neu?“ ist seit 1.7.34 über die Versionsnummer verfügbar,
   seit 1.7.35 als Pille wie im Pokédex und mit der ganzen Versionsgeschichte.
-  Offen sind das Zwischenspeichern von Skripten und Stil mit
-  Versionsstempel und ETag, einklappbare Statuskarte in den Einstellungen (keine eigene Seite) mit
-  monatlicher Prüfung der Sicherung und einem Leistungstest nur auf Klick, README auf Zweck,
+  Statuskarte mit monatlicher Prüfung der Sicherung und Leistungstest auf Klick seit 1.7.65.
+  Offen sind das Zwischenspeichern von Skripten und Stil mit Versionsstempel und ETag, README auf Zweck,
   Installation, Bedienung und Betrieb kürzen, Rechenregeln nach `docs/`.
 
 Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten stehen.

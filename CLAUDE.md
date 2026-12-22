@@ -47,6 +47,7 @@ Testklassen stehen unter `tests.test_all`.
 | Guthabenkarten, Länder und Mitgliedschaft | `app/cards.py`, `app/countries.py`, `app/membership.py` | `CardsTest`, `MembershipTest` |
 | Abgleich, Abrufregeln und Quelldaten | `app/sync.py`, `app/sources.py`, `docs/abrufe.md` | `SyncTest`, `FetchRulesTest`, `SourcesTest` |
 | Einstellungen, gemeinsame Bedienung und Tabellenlayout | `app/static/js/einstellungen.js`, `app/static/js/grund.js`, `app/static/js/ereignisse.js`, `app/static/style.css` | `UiContractTest`, `UiThemeTest`, `SafetyTest` |
+| Statuskarte, Sicherungen, Speicherplatz | `app/betrieb.py`, `app/sicherung.py`, `app/bilder.py` (`knapp`), `statusKarte` in `einstellungen.js` | `BetriebTest` |
 | Gast-Modus und Freischaltung | `app/zugang.py`, `app/static/js/zugang.js`, Klassen der Wege in `app/server.py` | `GastTest`, `UiContractTest.test_als_gast` |
 | Versionshinweise in der Kopfzeile | `app/static/js/grund.js`, Texte in `app/sources.py` | `UiContractTest`, `StabilityTest` |
 
@@ -70,6 +71,10 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
 - `app/kaufplan.py`: Kaufplan; `app/membership.py`: Online-Mitgliedschaft. Beide laden `planner`;
   wer in Tests eine Funktion für den Kaufplan ersetzt, ersetzt sie in `kaufplan`
 - `app/sync.py`: Abgleich, Zeitplan, Verbindungstest
+- `app/betrieb.py`: ab 1.7.65 Statuskarte der Einstellungen (`ansicht`, Gesamtstatus `gesamt`) und Leistungstest über
+  127.0.0.1 (`starten`, Ergebnisse in `leistung.json`); `GET /api/betrieb`, `POST /api/leistung`
+- `app/sicherung.py`: ab 1.7.65 Inhalt der Sicherung (`inhalt`, `einlesen`), tägliche Sicherungen in `sicherungen/` (`machen`,
+  `taeglich`), monatlicher Wiederherstellungstest im eigenen Prozess (`pruefen`), Stand in `sicherung.json`
 - `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
 - `app/zugang.py`, `app/static/js/zugang.js` und `app/static/js/qr.js` (QR-Codes): Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
   (Stand im Kopf beider Dateien; wer sie ändert, erhöht ihn und zieht die anderen nach). Welcher Weg für Gäste offen ist, steht

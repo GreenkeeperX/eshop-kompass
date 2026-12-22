@@ -80,6 +80,23 @@ f.addEventListener("load", () => {
         res.tabs[name] = {width: d.documentElement.scrollWidth, view: vw, wide, unnamed, chars: d.body.innerText.length};
         if(name === "probe") probe.remove();
       }
+      // Einstellungen (1.7.65): Reihenfolge der Karten, Status nennt zugeklappt den Platz, ein Sprung öffnet und merkt sich die Karte
+      w.go("settings"); await new Promise(r => setTimeout(r, 400));
+      if(!w.eval("Zugang.gast()")){
+        const D = w.document, reihe = [...D.querySelectorAll("details.karte")].map(x => x.id).join(" ");
+        if(reihe !== "set-status set-laender set-regeln sprachen set-kaeufe set-quellen set-sicherung set-gast") res.errors.push("Einstellungen: Reihenfolge " + reihe);
+        const st = D.querySelector("#set-status > summary");
+        if(!/belegt, .* frei/.test(st.textContent)) res.errors.push("Status nennt zugeklappt keinen Speicherplatz: " + st.textContent);
+        D.querySelector("[data-act=setfoldall][data-v='']").click(); await new Promise(r => setTimeout(r, 200));
+        if(D.querySelector("details.karte[open]")) res.errors.push("alle zuklappen lässt eine Karte offen");
+        w.go("jetzt"); D.body.insertAdjacentHTML("beforeend", "<button data-act='showlog' id='probelog'>x</button>");
+        D.getElementById("probelog").click(); D.getElementById("probelog").remove(); await new Promise(r => setTimeout(r, 200));
+        w.render();
+        if(!D.getElementById("log").getClientRects().length || !D.getElementById("logfold").open) res.errors.push("„Protokoll öffnen“ öffnet das Protokoll nicht");
+        w.eval("S.state.platz_knapp = 900; go('jetzt')");
+        if(!/Speicherplatz knapp/.test(D.getElementById("main").textContent)) res.errors.push("Kein Hinweis bei knappem Speicherplatz");
+        w.eval("S.state.platz_knapp = null");
+      }
       const d = w.document, container = d.createElement("div");
       container.className = "scroll";
       container.innerHTML = "<table><thead><tr><th>Titel</th><th>Preis</th></tr></thead><tbody>" +

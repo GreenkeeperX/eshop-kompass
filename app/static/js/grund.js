@@ -530,6 +530,9 @@ function banners(){
   if(warn.length && !st.running)
     h += `<div class="banner">Selbstprüfung nach dem letzten Abgleich: ${warn.map(esc).join(" · ")}.
       <button class="link" data-act="showlog">Protokoll öffnen</button></div>`;
+  if(S.state.platz_knapp != null)
+    h += `<div class="banner"><b>Speicherplatz knapp:</b> Auf dem Laufwerk des Datenordners sind nur noch ${esc(fmtBytes(S.state.platz_knapp * 1048576))} frei. Neue Bilder warten, Preise laufen weiter.
+      <button class="link" data-act="zeige" data-v="speicher">Belegung ansehen</button></div>`;
   if(st.ok === false){
     const last = (st.log || []).filter(l => !/Abbruch|^\s/.test(l.slice(9))).pop() || "";
     const why = (st.log || []).filter(l => /Abbruch/.test(l)).pop() || last;

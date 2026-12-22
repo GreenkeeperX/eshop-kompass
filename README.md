@@ -89,7 +89,7 @@ Ob der Dienst läuft, sagt `/healthz` (ab 1.7.32): 200 mit `"ok": true`, sonst 5
 
 ### Einrichten in fünf Schritten
 
-1. **Wishlist:** Unter Einstellungen, Quellen und Abgleich, DekuDeals, den Link deiner öffentlichen
+1. **Wishlist:** Unter Einstellungen, Abgleich, DekuDeals, den Link deiner öffentlichen
    DekuDeals-Wishlist eintragen, auf Wunsch auch den deiner Sammlung.
 2. **Länder:** Unter Einstellungen, Länder, die Länder einschalten, in denen du kaufen
    würdest, und je Land den Zahlweg wählen (Karte, Guthabenkarte oder das Günstigere).
@@ -777,7 +777,7 @@ Handheld“).
   den Einzelheiten blau, USK 18 rot; der Filter „USK“ zeigt nur Spiele bis zur gewählten Freigabe (ab 1.7.6). Der Filter
   „Mein Stand“ und die Mischung „Aus dem Backlog“ nutzen es, „Überrasch mich“ wählt dann daraus. Der
   Stand liegt in den Einstellungen und damit in der Sicherung.
-- **Koop und GameShare** (ab 1.7.2): Mit einem IGDB-Schlüssel (Einstellungen, Quellen und Abgleich)
+- **Koop und GameShare** (ab 1.7.2): Mit einem IGDB-Schlüssel (Einstellungen, Abgleich)
   holt der Abgleich je Spiel, ob Koop an einer Konsole, online oder beides geht, mit Höchstzahl im
   Tooltip; 30 Spiele je Abgleich, danach halbjährlich. Ohne Schlüssel bleibt „ja“ als Hinweis von
   HowLongToBeat. GameShare kommt wöchentlich aus Nintendos Liste der hervorgehobenen Spiele (eine
@@ -813,19 +813,24 @@ Handheld“).
 
 ### Einstellungen
 
-Jede Änderung wird sofort gespeichert. Sieben Karten: Länder, Regeln und Gebühren, Sprachen, Käufe,
-Quellen und Abgleich, Sicherung, Gast-Modus; darin klappt auf, was man selten braucht, und jede Klappzeile nennt
-zugeklappt das Wichtigste. Die Leiste oben springt zu den Karten und zeigt eine violette Zahl, wo
-etwas offen ist: alte Kartenpreise, offene Sprachen, offene Käufe, Quellen mit Problem.
+Jede Änderung wird sofort gespeichert. Acht Karten: Status, Länder, Regeln und Gebühren, Sprachen, Käufe,
+Abgleich, Sicherung, Gast-Modus (Reihenfolge ab 1.7.65 wie im VR-Navigator und im Pokédex). Jede klappt ganz ein,
+nennt auch zugeklappt das Wichtigste und merkt sich ihren Stand. Die Leiste oben springt zu den Karten und zeigt
+eine Zahl, wo etwas offen ist: Hinweise im Status, alte Kartenpreise, offene Sprachen, offene Käufe, Quellen mit Problem.
 
-**Zustand der Quellen** (unter Quellen und Abgleich, eingeklappt): je Quelle (DekuDeals,
+**Status** (ab 1.7.65): „alles in Ordnung“ oder der Grund, warum nicht, dazu belegter und freier Speicherplatz.
+Aufgeklappt letzter und nächster Abgleich, letzte Sicherung, Wiederherstellungstest, Arbeitsspeicher, die Belegung
+des Datenordners und ein Leistungstest auf Klick (fragt nur den eigenen Server, kein Netz). Unter 2 GB freiem Platz
+steht ein Hinweis über allen Ansichten, und neue Bilder warten.
+
+**Zustand der Quellen** (unter Abgleich, eingeklappt): je Quelle (DekuDeals,
 Nintendo-Preise, Sprachen Europa, Japan, Amerika, Spielinfos, titledb, Wechselkurse, Kartenshops, eigene
 Angebote) „ok“ oder „Problem“ mit Zeit und der Zeile aus dem Protokoll des letzten Abgleichs, der sie
 gebraucht hat. Ein Problem ist eine Sperre, ein Warteraum oder ein Fehler. Lange Zeilen zeigen ab
 1.7.19 nur das Wesentliche, die Einzelheiten stehen im Tooltip (ⓘ), etwa bei Sprachen Japan
 „Store im Warteraum, 2 Seiten warten bis 04.11., 02:01“.
 
-Der Wishlist-Link kommt unter Quellen und Abgleich, DekuDeals, hinein. `WISHLIST_URL` in der
+Der Wishlist-Link kommt unter Abgleich, DekuDeals, hinein. `WISHLIST_URL` in der
 Umgebung des Containers gilt nur noch als Startwert, solange es keine Einstellungsdatei gibt.
 
 **Käufe aus dem eShop** (eigene Karte): Deine Sammlung pflegst du bei DekuDeals. Der
@@ -932,13 +937,16 @@ Angaben, deine Zuordnungen bleiben, kein Eintrag verschwindet. Der Abgleich läu
   Aufzeichnung ergänzt, nicht ersetzt; alles andere holt das Tool beim Abgleich neu. Eine
   Sicherung darf bis 50 MB groß sein. Ist eine Datei im Datenordner kaputt (etwa nach einem
   Stromausfall), startet das Tool mit der Vorgabe und hebt die Datei als `…kaputt-<Zeit>` auf.
+  Ab 1.7.65 sichert das Tool dieselben Angaben einmal am Tag und vor jedem Einlesen selbst, gepackt im Ordner
+  `sicherungen/` des Datenordners; die neuesten 14 bleiben. Die Liste „Automatische
+  Sicherungen“ lädt sie herunter oder liest sie wieder ein. Einmal im Monat liest es die jüngste zur Probe in einem temporären Ordner ein; das Ergebnis steht im Status.
   „Abgleichsdaten herunterladen“ lädt die gesamten Abgleichsdaten (IDs, Sprachen, Preise,
   `data.json`) und das Protokoll als Datei, ohne Einstellungen und ab 0.99.1 ohne Kaufverlauf.
 - **Protokoll:** läuft während eines Abgleichs mit, nennt oben Start und Version des Laufs und
   zeigt die Uhrzeit deines Browsers. Jeder Schritt schreibt eine Zeile, auch wenn nichts fällig
   ist („nichts fällig“, „alle aktuell“), damit sich Abgleiche vergleichen lassen. „Verbindung
   testen“ schreibt in eine eigene Box darüber. Beides lässt sich kopieren; das Protokollfeld
-  lässt sich unter „kopieren“ zuklappen und bleibt dann zu.
+  ist ab 1.7.65 zugeklappt, außer ein Abgleich läuft oder ist fehlgeschlagen.
 
 #### Guthabenkarten
 
