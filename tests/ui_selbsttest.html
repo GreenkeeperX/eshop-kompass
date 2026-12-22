@@ -96,6 +96,15 @@ f.addEventListener("load", () => {
         w.eval("S.state.platz_knapp = 900; go('jetzt')");
         if(!/Speicherplatz knapp/.test(D.getElementById("main").textContent)) res.errors.push("Kein Hinweis bei knappem Speicherplatz");
         w.eval("S.state.platz_knapp = null");
+      }else{
+        // Gast (1.7.66): dieselben Karten, die Marke öffnet „Gerät freischalten“, die gewählten Farben sind markiert
+        const D = w.document, reihe = [...D.querySelectorAll("details.karte")].map(x => x.id + (x.open ? "" : "-")).join(" ");
+        if(reihe !== "set-wahl set-ansicht set-gast- set-version-") res.errors.push("Einstellungen als Gast: Karten " + reihe);
+        w.go("jetzt"); D.getElementById("zg-marke").click();
+        if(!D.getElementById("set-gast")?.open) res.errors.push("Die Marke „Gast“ öffnet „Gerät freischalten“ nicht");
+        D.querySelector("#thmWahl [data-v=dark]").click();
+        if(D.getElementById("thmName").textContent !== "Dunkel" || D.querySelector("#thmWahl .on").dataset.v !== "dark") res.errors.push("Die gewählten Farben sind nicht markiert");
+        D.querySelector("#thmWahl [data-v=system]").click();
       }
       const d = w.document, container = d.createElement("div");
       container.className = "scroll";

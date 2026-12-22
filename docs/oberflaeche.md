@@ -491,9 +491,9 @@ dem eigenen Konto.
 ## Gast-Modus (ab 1.7.61)
 
 `Zugang` (`js/zugang.js`, gemeinsamer Baustein mit den Geschwistern) setzt für Gäste die Klasse `gast` am `<html>` und die
-violette Marke „Gast“ hinter der Version; ein Klick führt zu den Einstellungen. „Aktualisieren“ fehlt. Gäste
-(`Zugang.gast()`) bekommen statt der Einstellungen `viewGuestSettings` (Freischalten, Deine Auswahl, Ansicht, Version und
-Quellen). Konto, „Zu erledigen“, Hinweise zum Abgleich und die Formulare für eigene Angebote zeichnet die Oberfläche nicht;
+violette Marke „Gast“ hinter der Version; ein Klick öffnet in den Einstellungen „Gerät freischalten“. „Aktualisieren“ fehlt. Gäste
+(`Zugang.gast()`) bekommen statt der Einstellungen `viewGuestSettings` (ab 1.7.66 dieselben klappbaren Karten: Deine
+Auswahl, Ansicht, Gerät freischalten und Version und Quellen, die beiden letzten anfangs zu; keine Sprungleiste). Konto, „Zu erledigen“, Hinweise zum Abgleich und die Formulare für eigene Angebote zeichnet die Oberfläche nicht;
 einzelne Knöpfe, die nur ein freigeschaltetes Gerät nutzen kann, blendet die letzte Regel in `style.css` aus. Kommt ein
 Knopf dazu, der den Server ändert, gehört er dort hinein. Mein Stand zeigt nur das Zeichen am Namen.
 

@@ -30,15 +30,17 @@ const QUELLEN = [["DekuDeals", "https://www.dekudeals.com", "Wishlist, Sammlung,
   ["titledb", "https://github.com/blawar/titledb", "Bilder und Sprachen"], ["IGDB", "https://www.igdb.com", "Spielmodi und Bilder"],
   ["SteamGridDB", "https://www.steamgriddb.com", "Bilder, wo sonst keines bekannt ist"]];
 function viewGuestSettings(){
-  return `<section class="setc"><h3 class="sec">Gerät freischalten</h3><div id="zugang"></div></section>
-    <section class="setc"><h3 class="sec">Deine Auswahl</h3>
+  const own = guestUi(), stand = S.state.last_sync ? `Preise vom ${esc(srcWhen(S.state.last_sync))}` : "";
+  return karte("set-wahl", "Deine Auswahl", own ? "eigene, nur in diesem Browser" : "wie beim Server", `
     <p class="hint">Korb, Zielpreise und Änderungen am Kaufplan bleiben in diesem Browser und ändern hier für niemanden sonst etwas. Der Kaufplan rechnet ohne Guthaben auf dem Nintendo-Konto.</p>
-    <p style="margin-top:8px">${guestUi() ? `<button type="button" data-act="guestreset">Eigene Auswahl verwerfen</button>` : `<span class="mut">Noch nichts geändert: Du siehst die Auswahl des Servers.</span>`}</p></section>
-    <section class="setc"><h3 class="sec">Ansicht</h3><p>${THEMES.map(([k, ic, l]) => `<button type="button" data-act="thmset" data-v="${k}">${ic} ${l}</button>`).join(" ")}</p></section>
-    <section class="setc"><h3 class="sec">Version und Quellen</h3>
+    <p style="margin-top:8px">${own ? `<button type="button" data-act="guestreset">Eigene Auswahl verwerfen</button>` : `<span class="mut">Noch nichts geändert: Du siehst die Auswahl des Servers.</span>`}</p>`)
+    + karte("set-ansicht", "Ansicht", `<span id="thmName">${themeName()}</span>`, `${themeWahl()}
+    <p class="hint">Farben, Filter und Sortierung merkt sich nur dieser Browser.</p>`)
+    + karte("set-gast", "Gerät freischalten", "nur mit Code", `<div id="zugang"></div>`, true)
+    + karte("set-version", "Version und Quellen", [esc(S.state.version), stand].filter(Boolean).join(" · "), `
     <p>eShop-Kompass ${esc(S.state.version)} <button type="button" class="link" data-act="neu">Was ist neu?</button></p>
-    <p class="hint">${S.state.last_sync ? `Preise vom ${esc(srcWhen(S.state.last_sync))}. ` : ""}Wechselkurse vom ${esc(fxStamp())}.</p>
-    <ul class="hint">${QUELLEN.map(([n, u, t]) => `<li><a class="tl" href="${u}" target="_blank" rel="noopener">${n}</a>: ${t}</li>`).join("")}</ul></section>`;
+    <p class="hint">${stand ? `${stand}. ` : ""}Wechselkurse vom ${esc(fxStamp())}.</p>
+    <ul class="hint">${QUELLEN.map(([n, u, t]) => `<li><a class="tl" href="${u}" target="_blank" rel="noopener">${n}</a>: ${t}</li>`).join("")}</ul>`, true);
 }
 /* Karte der Einstellungen (1.7.65, in allen drei Tools gleich): ganz einklappbar, die Kopfzeile sagt auch zugeklappt das
    Wichtigste. `zu`: von Haus aus zu; gemerkt wird nur die Abweichung (data-kc: zugeklappt, data-k: aufgeklappt) */
