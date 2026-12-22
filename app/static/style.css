@@ -835,8 +835,11 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gt-d{grid-column:1/-1}
 .gt-d .radar{margin:0}
 .gt-d.glist{padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.poster .gt-b{position:relative;aspect-ratio:2/1;border:0}
+/* 1.7.59 (Entscheidung 22.12.2026): Das Bild ist im Plakat so groß wie in den Kacheln und liegt oben an, damit es beim Umschalten
+   nicht springt; die übrige Höhe füllt hinter dem Streifen das unscharfe Bild (.cvp) */
+.poster .gt-b{position:relative;aspect-ratio:16/10}
 .poster .gt-i{position:absolute;inset:0;aspect-ratio:auto}
+.poster .gt-i>img,.poster .gt-i>img.cv{position:absolute;inset:0 0 auto;height:auto;aspect-ratio:2/1}
 .poster .gt-t{position:absolute;inset:auto 0 0 0;padding:7px 10px 8px;background:rgb(14 16 18/.5);backdrop-filter:blur(3px) saturate(1.15);text-shadow:0 1px 2px rgb(0 0 0/.6);color:#fff;z-index:2}   /* 1.7.56: weniger dunkel und unscharf, das Bild scheint durch; der Schatten hält die Schrift lesbar */
 .poster .gt-n{color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* ganzer Name in der Hoverkarte */
 .poster .gt-t .hint{color:rgb(255 255 255/.78)}
@@ -931,7 +934,6 @@ button.slimp{padding-top:4px;padding-bottom:4px}
   .poster .gt-n{font-size:13px}
   .poster .gt-f .tl+.tl,.poster .gt-f .hint{display:none}
   .poster .gt-r{font-size:14px}
-  .poster .gt-b{aspect-ratio:16/10}   /* 1.7.56: Platz für Marken oben und zweizeilige Namen unten */
   .gt-k{flex-wrap:nowrap;overflow:hidden}.gt-kb:nth-child(n+3){display:none}   /* 1.7.56: oben Platz für zwei Marken */
 }
 /* 1.7.49: Speicherplatz wie im Pokédex und im VR-Navigator: Name, Balken, Größe, Dateien; jede Stufe klappbar */

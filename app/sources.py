@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.58"
+VERSION = "1.7.59"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.59", "22.12.2026", [
+        "Plakat: Die Plakate sind höher, so hoch wie im VR-Navigator. Der Streifen verdeckt dadurch deutlich weniger vom Bild.",
+    ]),
     ("1.7.58", "22.12.2026", [
         "Sammlung · Spiele: In den Kacheln steht Metacritic wieder unter dem Bild bei den Angaben. Im Plakat bleibt die Wertung unten rechts.",
     ]),

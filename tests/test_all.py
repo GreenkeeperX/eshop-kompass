@@ -5693,6 +5693,15 @@ class UiThemeTest(unittest.TestCase):
         self.assertIn('!poster && sc && `<span class="tl"><span class="hint">Metacritic</span> ${sc}</span>`', tiles)
         self.assertIn('<span class="gt-n">${esc(g.title)}</span>', tiles)
 
+    def test_poster_keeps_the_picture_of_the_tile(self):
+        """1.7.59: Das Bild sitzt im Plakat wie in der Kachel (oben, 2:1), nur der Streifen bekommt mehr Höhe; dahinter steht
+        das unscharfe Bild. Beide Knöpfe haben denselben Rand, sonst verschiebt sich das Bild um einen Pixel."""
+        page = ui_source()
+        self.assertIn(".gt-i{display:flex;align-items:center;justify-content:center;aspect-ratio:2/1;", page)
+        self.assertIn(".poster .gt-i>img,.poster .gt-i>img.cv{position:absolute;inset:0 0 auto;height:auto;aspect-ratio:2/1}", page)
+        self.assertIn(".poster .gt-b{position:relative;aspect-ratio:16/10}", page)
+        self.assertIn('if(fits && !img.closest(".poster")) return;', page)
+
     def test_dark_tokens_match(self):
         import re
         page = ui_source()
