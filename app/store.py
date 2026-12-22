@@ -134,6 +134,17 @@ def _save(name, obj):
     os.replace(tmp, _path(name))
 
 
+def load_json(name, default):
+    """Kleine Datei des Datenordners für einen Baustein, der mehrere Tools teilen (app/zugang.py)."""
+    with lock:
+        return _load(name, default)
+
+
+def save_json(name, obj):
+    with lock:
+        _save(name, obj)
+
+
 def load_settings():
     with lock:
         s = _load("settings.json", DEFAULT_SETTINGS)
@@ -551,60 +562,66 @@ def load_ui():
         return ui
 
 
+def merge_ui(ui, new):
+    """Trägt bekannte Felder mit passendem Typ in ui ein und gibt es zurück, ohne zu speichern: Für einen Gast rechnet der
+    Server so mit der Auswahl aus der Anfrage (1.7.61)."""
+    if "basket" in new:
+        b = new["basket"]
+        ui["basket"] = [str(x) for x in b][:200] if isinstance(b, list) and b else None
+    if isinstance(new.get("overrides"), dict):
+        ui["overrides"] = {
+            str(code): {k: [str(x) for x in (o.get(k) or [])][:200] for k in ("add", "remove")}
+            for code, o in new["overrides"].items() if isinstance(o, dict)}
+    if isinstance(new.get("targets"), dict):
+        targets = {}
+        for slug, value in new["targets"].items():
+            try:
+                if value not in (None, "") and _fin(value) > 0:
+                    targets[str(slug)] = round(_fin(value), 2)
+            except (TypeError, ValueError):
+                pass
+        ui["targets"] = targets
+    if isinstance(new.get("hidden"), list):
+        ui["hidden"] = [str(x) for x in new["hidden"]][:60]
+    if new.get("sort") in ("optimum", "saving", "rest", "end", "tier"):
+        ui["sort"] = new["sort"]
+    if "dense" in new:
+        ui["dense"] = bool(new["dense"])
+    if "plan_good" in new:
+        ui["plan_good"] = bool(new["plan_good"])
+    # Aus einem Schritt des Kaufplans herausgenommen (0.94): {Land: [Titel]}
+    if isinstance(new.get("plan_skip"), dict):
+        ui["plan_skip"] = {str(code): [str(x) for x in slugs][:50]
+                           for code, slugs in new["plan_skip"].items()
+                           if isinstance(slugs, list) and slugs}
+    if isinstance(new.get("plan_fill"), dict):
+        # ab 1.3.0 bis 100 je Land: „In Jetzt übernehmen“ bringt einen ganzen Korb
+        ui["plan_fill"] = {str(code): [str(x) for x in slugs][:100]
+                           for code, slugs in new["plan_fill"].items()
+                           if isinstance(slugs, list) and slugs}
+    # Angenommene Preise (1.3.0): {Land: {Titel: Preis im Shop}}
+    if isinstance(new.get("plan_assume"), dict):
+        ui["plan_assume"] = {}
+        for code, m in list(new["plan_assume"].items())[:60]:
+            if not isinstance(m, dict):
+                continue
+            keep = {}
+            for slug, v in list(m.items())[:50]:
+                try:
+                    v = _fin(v)
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= v < 1e9:
+                    keep[str(slug)] = v
+            if keep:
+                ui["plan_assume"][str(code)] = keep
+    return ui
+
+
 def save_ui(new):
     """Übernimmt nur bekannte Felder mit passendem Typ."""
     with lock:
-        ui = load_ui()
-        if "basket" in new:
-            b = new["basket"]
-            ui["basket"] = [str(x) for x in b][:200] if isinstance(b, list) and b else None
-        if isinstance(new.get("overrides"), dict):
-            ui["overrides"] = {
-                str(code): {k: [str(x) for x in (o.get(k) or [])][:200] for k in ("add", "remove")}
-                for code, o in new["overrides"].items() if isinstance(o, dict)}
-        if isinstance(new.get("targets"), dict):
-            targets = {}
-            for slug, value in new["targets"].items():
-                try:
-                    if value not in (None, "") and _fin(value) > 0:
-                        targets[str(slug)] = round(_fin(value), 2)
-                except (TypeError, ValueError):
-                    pass
-            ui["targets"] = targets
-        if isinstance(new.get("hidden"), list):
-            ui["hidden"] = [str(x) for x in new["hidden"]][:60]
-        if new.get("sort") in ("optimum", "saving", "rest", "end", "tier"):
-            ui["sort"] = new["sort"]
-        if "dense" in new:
-            ui["dense"] = bool(new["dense"])
-        if "plan_good" in new:
-            ui["plan_good"] = bool(new["plan_good"])
-        # Aus einem Schritt des Kaufplans herausgenommen (0.94): {Land: [Titel]}
-        if isinstance(new.get("plan_skip"), dict):
-            ui["plan_skip"] = {str(code): [str(x) for x in slugs][:50]
-                               for code, slugs in new["plan_skip"].items()
-                               if isinstance(slugs, list) and slugs}
-        if isinstance(new.get("plan_fill"), dict):
-            # ab 1.3.0 bis 100 je Land: „In Jetzt übernehmen“ bringt einen ganzen Korb
-            ui["plan_fill"] = {str(code): [str(x) for x in slugs][:100]
-                               for code, slugs in new["plan_fill"].items()
-                               if isinstance(slugs, list) and slugs}
-        # Angenommene Preise (1.3.0): {Land: {Titel: Preis im Shop}}
-        if isinstance(new.get("plan_assume"), dict):
-            ui["plan_assume"] = {}
-            for code, m in list(new["plan_assume"].items())[:60]:
-                if not isinstance(m, dict):
-                    continue
-                keep = {}
-                for slug, v in list(m.items())[:50]:
-                    try:
-                        v = _fin(v)
-                    except (TypeError, ValueError):
-                        continue
-                    if 0 <= v < 1e9:
-                        keep[str(slug)] = v
-                if keep:
-                    ui["plan_assume"][str(code)] = keep
+        ui = merge_ui(load_ui(), new)
         _save("ui.json", ui)
         return ui
 

@@ -67,7 +67,7 @@ function todos(){
     out.map(([t, a]) => `<div><span>${t}</span>${a}</div>`).join("") + `</details>`;
 }
 function viewJetzt(){
-  return accountLine() + todos() + viewKauf() + nsoBox();
+  return (Zugang.gast() ? "" : accountLine() + todos()) + viewKauf() + nsoBox();
 }
 /* Online-Mitgliedschaft, 12 Monate, einzeln (0.56): Einkaufspreis je aktivem Land mit deinem
    Zahlweg, klein und zugeklappt, solange die Verlängerung nicht ansteht. */
@@ -99,7 +99,7 @@ function nsoSuggest(m){
 function nsoBox(){
   const m = S.state.nso;
   if(!m) return "";
-  const vs = m.variants || [];
+  const vs = m.variants || [], gast = Zugang.gast();
   const mineV = vs.find(v => v.key === m.mine);
   // Eine Auswahl (0.61): Die gewählte Variante ist deine, sie bestimmt Kopfzeile, Erinnerung und Länderliste
   const sel = mineV || {key: m.mine, label: "12 Monate", months: 12, accounts: 1, rows: m.rows || [], champ: m.champ, slug: "nintendo-switch-online-12-month-membership"};
@@ -111,8 +111,8 @@ function nsoBox(){
   const myLabel = mineV ? mineV.label : "12 Monate";
   const head = myBest ? `am günstigsten ${esc(myBest.name)} ${starOf(myBest)}${myBest.est ? "ca. " : ""}<b class="${grade(myBest)}">${eur(myBest.eur)}</b> (${eur(myBest.month)} je Monat)`
     : m.ids_known ? "Preise kommen mit dem nächsten Abgleich" : "die eShop-IDs sucht der nächste Abgleich";
-  let h = `<details class="box" id="nsobox" data-k="nso" ${S.folds.nso || m.due ? "open" : ""}><summary><b>Online-Mitgliedschaft</b> <span class="mut">ausgewählt: ${esc(myLabel)} · ${head} · ${until}</span></summary>
-    <p class="hint">Deine Mitgliedschaft (die markierte Variante, ein Klick wählt eine andere) läuft bis <input type="date" data-act="nsountil" value="${esc(m.until)}">${m.suggest ? ` · ${nsoSuggest(m)}` : ""} · 30 Tage vorher erinnert dich der Kasten „Zu erledigen“ oben im Reiter Jetzt an die Verlängerung (er erscheint nur, wenn etwas ansteht). Bezahlt wie bei Spielen: Kreditkarte oder deine Guthabenkarten. Kaufen kannst du nur im Land, in dem dein Konto gerade steht.</p>`;
+  let h = `<details class="box" id="nsobox" data-k="nso" ${S.folds.nso || m.due ? "open" : ""}><summary><b>Online-Mitgliedschaft</b> <span class="mut">ausgewählt: ${esc(myLabel)} · ${head}${gast ? "" : ` · ${until}`}</span></summary>
+    ${gast ? `<p class="hint">Was die Mitgliedschaft in den Ländern kostet; ein Klick auf eine Variante zeigt ihre Länder.</p>` : `<p class="hint">Deine Mitgliedschaft (die markierte Variante, ein Klick wählt eine andere) läuft bis <input type="date" data-act="nsountil" value="${esc(m.until)}">${m.suggest ? ` · ${nsoSuggest(m)}` : ""} · 30 Tage vorher erinnert dich der Kasten „Zu erledigen“ oben im Reiter Jetzt an die Verlängerung (er erscheint nur, wenn etwas ansteht). Bezahlt wie bei Spielen: Kreditkarte oder deine Guthabenkarten. Kaufen kannst du nur im Land, in dem dein Konto gerade steht.</p>`}`;
   // Vergleich der Varianten: günstigster Preis je Monat (bei Familie je Konto) fett
   const priced = vs.filter(v => v.best);
   if(priced.length > 1){
@@ -154,7 +154,7 @@ function nsoBox(){
   if(vs.length) h += `</details>`;
   // Weitere Angebote von Hand, etwa Codes bei Amazon Japan (0.60)
   const act = S.state.countries.filter(c => (S.state.settings.countries[c.code] || {}).enabled && c.shop === c.code);
-  h += `<details class="fold" data-k="nsox" ${S.folds.nsox ? "open" : ""}><summary class="hint">Weiteres Angebot eintragen, etwa einen Code bei Amazon Japan</summary>
+  if(!gast) h += `<details class="fold" data-k="nsox" ${S.folds.nsox ? "open" : ""}><summary class="hint">Weiteres Angebot eintragen, etwa einen Code bei Amazon Japan</summary>
     <p class="hint">Gilt, bis du es entfernst; bezahlt mit Kreditkarte zum Kurs plus deiner Gebühr. Preis in der Landeswährung. Mit Link liest der Abgleich den Preis einmal am Tag selbst, etwa bei Amazon; zeigt der Shop eine Prüfseite, gilt dein Preis.</p>
     <p class="nsox"><select id="nsoxk" aria-label="Variante der Mitgliedschaft">${vs.map(v => `<option value="${v.key}" ${v.key === sel.key ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select>
     <select id="nsoxc" aria-label="Land des Angebots">${act.map(c => `<option value="${c.code}" ${c.code === "JP" ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>

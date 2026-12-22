@@ -4,6 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
+**Neu in 1.7.61:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
+rechnen ([Gast-Modus](#gast-modus)).
+
 **Neu in 1.7.40 bis 1.7.60:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
 zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte
 Bild, Preis, Spieler, Genres und Beschreibung, auch in Tabelle, Korb, Kaufplan und bei den DLC. Die Karte
@@ -809,8 +812,8 @@ Handheld“).
 
 ### Einstellungen
 
-Jede Änderung wird sofort gespeichert. Sechs Karten: Länder, Regeln und Gebühren, Sprachen, Käufe,
-Quellen und Abgleich, Sicherung; darin klappt auf, was man selten braucht, und jede Klappzeile nennt
+Jede Änderung wird sofort gespeichert. Sieben Karten: Länder, Regeln und Gebühren, Sprachen, Käufe,
+Quellen und Abgleich, Sicherung, Gast-Modus; darin klappt auf, was man selten braucht, und jede Klappzeile nennt
 zugeklappt das Wichtigste. Die Leiste oben springt zu den Karten und zeigt eine violette Zahl, wo
 etwas offen ist: alte Kartenpreise, offene Sprachen, offene Käufe, Quellen mit Problem.
 
@@ -1113,7 +1116,7 @@ verschwindet beim ersten Abgleich, der sie wieder liest.
 
 Die Oberfläche nimmt Änderungen nur als JSON an; eine fremde Webseite kann so keine
 Einstellungen überschreiben. Eine Anmeldung gibt es nicht, nach außen freigeben solltest du das
-Tool deshalb nicht.
+Tool deshalb nicht. Wer im eigenen Netz ändern darf, regelt der [Gast-Modus](#gast-modus).
 
 Der Server antwortet nur unter Adressen, die er kennt (ab 0.99.5, gegen DNS-Rebinding: Sonst könnte
 eine fremde Webseite ihre Domain auf deinen Server zeigen lassen und so die Sicherung lesen): IP-Adressen,
@@ -1132,6 +1135,26 @@ aufgeklappt (Link aus dem VR-Navigator). Preise,
 Links und Einstellungen stehen nicht darin; es gilt dieselbe Prüfung der Adresse wie überall.
 
 Eigene Links (Kartenpreise, eigene Angebote) holt der Server nur von öffentlichen Adressen. Zeigt ein Link oder eine Weiterleitung auf eine private, lokale oder Loopback-Adresse, steht im Protokoll „Adresse nicht öffentlich“, und nichts wird abgerufen. Unerwartete Fehler zeigt die Oberfläche nur mit ihrer Art an, die Einzelheiten stehen im Protokoll des Containers (`docker logs`).
+
+### Gast-Modus
+
+Aus, bis du ihn einschaltest: Jeder im Heimnetz darf alles ändern. Eingeschaltet (ab 1.7.61) ändern nur
+freigeschaltete Geräte; alle anderen sind Gäste, sehen, suchen, filtern und rechnen wie bisher.
+
+1. Startcode holen: Er steht im Protokoll des Containers in der Zeile „Gast-Modus: Startcode …“ (gilt einmal,
+   bei jedem Start neu).
+2. Einstellungen, Karte „Gast-Modus“: Code eingeben und einschalten. Dieser Browser ist das erste
+   freigeschaltete Gerät.
+3. Weitere Geräte: dort „Weiteres Gerät freischalten“, am neuen Gerät auf „Gast“ in der Kopfzeile klicken und
+   den Kurzcode eingeben (zehn Minuten gültig). Entfernen geht in derselben Liste.
+
+Ein Gast sieht zuerst deine Auswahl. Ändert er Korb, Zielpreise oder Kaufplan, liegt seine eigene Auswahl nur in
+seinem Browser; der Server rechnet mit ihr, speichert sie aber nicht. Links zu Wishlist und Sammlung, Schlüssel,
+gelesene Käufe, bezahlte Beträge, Protokoll und das Nintendo-Konto (Land, Guthaben, Ende der Mitgliedschaft)
+schickt der Server Gästen nicht. Der Kaufplan eines Gasts rechnet deshalb ohne dein Guthaben.
+
+Sind alle Geräte verloren, den Container neu starten; im Protokoll steht ein neuer Startcode. Der Schutz gilt gegen
+Versehen und Neugier im eigenen Netz: Ohne HTTPS geht die Kennung eines Geräts unverschlüsselt durchs Netz.
 
 ### Tests
 

@@ -37,7 +37,7 @@ IMAGE_DIR = "docs/bilder/"
 FORBIDDEN = [
     (re.compile(r"(^|/)data/"), "Datenordner"),
     (re.compile(r"abgleich[^/]*\.json$|sicherung[^/]*\.json$", re.I), "Momentaufnahme oder Sicherung"),
-    (re.compile(r"(^|/)(settings|ui|history|purchases|keys|eshop_history|data)\.json$"),
+    (re.compile(r"(^|/)(settings|ui|history|purchases|keys|eshop_history|data|zugang)\.json$"),
      "Datei aus dem Datenordner"),
     (re.compile(r"\.(log|har|tmp|bak|orig|rej|swp|sqlite3?|db)$|\.kaputt-|~$", re.I),
      "Arbeitsdatei oder Protokoll"),

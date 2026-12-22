@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.60"
+VERSION = "1.7.61"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.61", "22.12.2026", [
+        "Gast-Modus: Eingeschaltet können nur noch freigeschaltete Geräte etwas ändern. Alle anderen sehen Wishlist, Preise und Sammlung, suchen, filtern und rechnen wie bisher.",
+        "Korb, Zielpreise und Änderungen am Kaufplan bleiben bei Gästen in ihrem eigenen Browser.",
+        "Einschalten: Einstellungen, Kasten „Gast-Modus“, mit dem Startcode aus dem Protokoll des Containers. Ohne Einschalten bleibt alles wie vorher.",
+    ]),
     ("1.7.60", "22.12.2026", [
         "Plakat: Der Name steht in einer Zeile und endet bei Bedarf mit „…“. So sind alle Streifen gleich niedrig, und vom Bild bleibt mehr sichtbar.",
     ]),

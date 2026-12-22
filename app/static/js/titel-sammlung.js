@@ -335,6 +335,7 @@ function ownOffersRow(r, mr){
     // × gleich hinter dem Preis, damit er nicht allein in die nächste Zeile rutscht (0.68)
     return `<span class="nw">${esc(x.src)} ${esc(country(x.code).name)} ${x.url ? `<a class="tl" href="${esc(x.url)}" target="_blank" rel="noopener">${money(x.price, (S.state.pay[x.code] || {}).currency || "")}</a>` : money(x.price, (S.state.pay[x.code] || {}).currency || "")} <button class="x" data-act="owndel" data-i="${i}" title="Angebot entfernen">×</button></span> · ${state}`;
   });
+  if(Zugang.gast()) return rows.length ? `<span>Eigene Angebote</span><span>${rows.join("<br>")}</span>` : "";
   const form = `<details class="fold" data-k="own-${esc(r.slug)}" ${S.folds["own-" + r.slug] ? "open" : ""}><summary class="hint">${mine.length ? "Weiteres " : ""}Angebot außerhalb des eShops eintragen, etwa einen Code bei Amazon Japan</summary>
     <p class="hint">Bezahlt mit Kreditkarte zum Kurs plus deiner Gebühr, eingelöst im Konto des Landes. Ist es günstiger als der eShop dort, zählt es für Bestpreis, Urteil und Kaufplan. Mit Link liest der Abgleich den Preis einmal am Tag selbst.</p>
     <p class="nsox"><select id="ownc-${esc(r.slug)}">${act.map(c => `<option value="${c.code}" ${c.code === "JP" ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>

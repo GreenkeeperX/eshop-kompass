@@ -12,7 +12,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import bilder, countries, planner, sources, store, sync
+from . import bilder, countries, planner, sources, store, sync, zugang
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
@@ -29,24 +29,80 @@ def _no_constant(name):
     raise ValueError(f"{name} ist keine gültige Zahl")
 
 
-def state():
-    with planner.shared_contexts():
-        return _state()
+# Gast-Modus (app/zugang.py, 1.7.61): Was darf ein Gast? Jeder Weg unter /api/ steht in genau einer Klasse (Test
+# GastTest). Was hier fehlt, ist für Gäste gesperrt; ohne Gast-Modus gilt keine dieser Listen.
+# - frei: lesen und rechnen, ohne etwas zu speichern (/api/sammlung liest auch der VR-Navigator),
+# - admin: Einstellungen, Schlüssel, Käufe, Abgleich, Sicherung, Protokolle.
+zugang.einrichten("eShop-Kompass", "eshop_geraet")
+GAST_FREI = frozenset("/api/" + w for w in "zugang state neuigkeiten status kaufplan verlauf sammlung".split())
+ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher abgleich export".split())
+GAST_FREI_POST = frozenset("/api/" + w for w in "zugang state kaufplan plans plaene".split())
+ADMIN_POST = frozenset("/api/" + w for w in (
+    "kleinbild settings keys ui import bought bought/undo jp_langs eshop_history eshop_history/pick diag sync").split())
+ADMIN = zugang.Wer(False, True, "", None)
 
 
-def _state():
-    settings = store.load_settings()
-    data = store.load_data()
+def gast_darf(schreiben, path):
+    """Darf ein Gast diesen Weg? Außerhalb von /api/ liegen nur die Oberfläche, Bilder und das Lebenszeichen."""
+    if schreiben:
+        return path in GAST_FREI_POST
+    return not path.startswith("/api/") or path in GAST_FREI
+
+
+def settings_for(w):
+    """Die Einstellungen, mit denen der Server für diesen Browser rechnet. Für einen Gast ohne Links zu Wishlist und
+    Sammlung und ohne das Nintendo-Konto (Land, Guthaben, Ende der Mitgliedschaft)."""
+    s = store.load_settings()
+    if not w.admin:
+        s.update(wishlist_url="", collection_url="", current_country="", nso_until="", nso_until_set="")
+        s["countries"] = {c: dict(v, balance=0) for c, v in s["countries"].items()}
+    return s
+
+
+def ui_for(w, new=None):
+    """Korb, Zielpreise und Kaufplan: gespeichert oder, wenn ein Gast seine eigene Auswahl mitschickt, diese."""
     ui = store.load_ui()
+    return store.merge_ui(ui, new) if not w.admin and isinstance(new, dict) else ui
+
+
+def purchase_plan(w, ui, data, settings):
+    out = planner.purchase_plan(data, settings, ui["targets"], include_good=ui["plan_good"],
+                                bought=store.load_purchases(), fill=ui["plan_fill"], skip=ui["plan_skip"],
+                                assume=ui["plan_assume"])
+    # Gekaufte Titel fehlen auch im Plan eines Gasts; das Protokoll der Käufe mit Beträgen bekommt er nicht
+    return out if w.admin else dict(out, bought=[], bought_saving=0)
+
+
+def status_for(w):
+    """Stand des Abgleichs, für einen Gast ohne Protokoll und ohne den Ausgang des letzten Laufs."""
+    return sync.status if w.admin else dict(sync.status, log=[], ok=None)
+
+
+def state(w=ADMIN, ui=None):
+    with planner.shared_contexts():
+        out = _state(w, ui)
+    return out if w.admin else dict(out, **GAST_LEER)
+
+
+# Was in der Antwort an einen Gast leer bleibt: Schlüssel, Zustand der Quellen, offene Prüfungen und gelesene Käufe
+GAST_LEER = {"keys": {}, "sources": [], "checks": None, "fallback": None, "lang_todo": [], "jp_name_ids": [],
+             "eshop": [], "eshop_known": [], "eshop_seit": 0, "eshop_at": 0, "eshop_owned_n": None}
+
+
+def _state(w, new):
+    settings = settings_for(w)
+    data = store.load_data()
+    ui = ui_for(w, new)
     radar = planner.radar(data, settings, ui["targets"])
     pay = planner.pay_info(data, settings)
     return {
+        "zugang": zugang.kurz(w),
         "settings": settings,
         "ui": ui,
         "radar": radar,
         "collection": planner.collection(data, settings, rows=radar),
         "spiele": planner.game_infos(data, settings),
-        "nso": planner.membership(data, settings, bought=store.load_purchases()),
+        "nso": planner.membership(data, settings, bought=store.load_purchases() if w.admin else []),
         "nso_items": planner.nso_items(data),
         "extra_offers": planner.extra_offers(data, settings),
         "s2": planner.switch2_paths(data, radar, settings),
@@ -60,7 +116,7 @@ def _state():
         "sources": [dict(data.get("sources", {}).get(k) or {}, key=k, label=label) for k, label, _ in sync.SOURCE_LINES],
         "countries": [dict(countries.BY_CODE[c], family_name=countries.FAMILIES[
             countries.BY_CODE[c]["family"]]) for c in countries.ORDER],
-        "status": sync.status,
+        "status": status_for(w),
         "version": sources.VERSION,
         "last_sync": data.get("last_sync"),
         "checks": data.get("checks"),
@@ -125,11 +181,11 @@ def host_allowed(host, extra=None):
     return False
 
 
-def plaene(basket=..., overrides=None):
+def plaene(basket=..., overrides=None, w=ADMIN, ui=None):
     """Länderkarten, Korb und Kaufplan. Korb und eigene Änderungen kommen aus der Anfrage, wie bei
     /api/plans, sonst aus der gespeicherten Auswahl."""
-    ui = store.load_ui()
-    data, settings = store.load_data(), store.load_settings()
+    ui = ui_for(w, ui)
+    data, settings = store.load_data(), settings_for(w)
     basket = ui.get("basket") if basket is ... else basket
     overrides = (ui.get("overrides") if overrides is None else overrides) or {}
     basket = [str(x) for x in basket] if isinstance(basket, list) else None
@@ -138,9 +194,7 @@ def plaene(basket=..., overrides=None):
         res, _ = planner.plans(data, settings, overrides=overrides, with_mix=True)
         bres, bmix = planner.plans(data, settings, overrides=overrides, basket=basket,
                                    with_mix=True) if basket else ([], None)
-        kauf = planner.purchase_plan(data, settings, ui["targets"], include_good=ui["plan_good"],
-                                     bought=store.load_purchases(), fill=ui["plan_fill"], skip=ui["plan_skip"],
-                                     assume=ui["plan_assume"])
+        kauf = purchase_plan(w, ui, data, settings)
     return {"plans": res, "bplans": bres, "mix": bmix, "kauf": kauf}
 
 
@@ -151,6 +205,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     timeout = 60
     server_version = "eshop-kompass"
+    _cookie = None                   # Set-Cookie für die laufende Antwort (Gast-Modus)
 
     def log_message(self, fmt, *args):
         pass
@@ -187,8 +242,27 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if self._cookie:
+            self.send_header("Set-Cookie", self._cookie)
         self.end_headers()
         self.wfile.write(body)
+
+    def _wer(self, path):
+        """Wer fragt (zugang.wer)? None: als Gast abgelehnt, die Antwort 403 ist schon hinaus. Bilder, die Dateien der
+        Oberfläche und die Versionshinweise stehen jedem offen, dafür liest der Server nichts nach."""
+        if not path.startswith("/api/") or path == "/api/neuigkeiten":
+            return zugang.Wer(False, False, "", None)
+        w = zugang.wer(self.headers.get("Cookie"))
+        self._cookie = w.kopf
+        schreiben = self.command == "POST"
+        if w.admin or gast_darf(schreiben, path):
+            return w
+        n = int(self.headers.get("Content-Length") or 0)
+        if schreiben and 0 < n <= 1_000_000:
+            self.rfile.read(n)           # sonst bräche die Verbindung ab, bevor der Browser die Antwort liest
+            self._read = True
+        self._send(403, {"error": "Das geht nur an einem freigeschalteten Gerät.", "gast": "admin"})
+        return None
 
     def _bild(self):
         """Bild aus dem Datenordner (1.7.39), sonst Weiterleitung an Nintendos Bildserver; andere Adressen und
@@ -259,9 +333,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        self._cookie = None              # die Verbindung bleibt offen: nichts von der vorigen Anfrage
         if self._foreign():
             return
         try:
+            w = self._wer(path)
+            if w is None:
+                return
             if path in ("/", "/index.html"):
                 with open(os.path.join(STATIC, "index.html"), "rb") as f:
                     self._send(200, f.read(), "text/html; charset=utf-8")
@@ -271,7 +349,9 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, f.read(), "text/css; charset=utf-8" if path.endswith(".css")
                                else "text/javascript; charset=utf-8")
             elif path == "/api/state":
-                self._send(200, state())
+                self._send(200, state(w))
+            elif path == "/api/zugang":
+                self._send(200, zugang.sicht(w))
             elif path == "/bild":
                 self._bild()
             elif path == "/api/neuigkeiten":
@@ -280,22 +360,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, [n for n in sources.NEUIGKEITEN if v is None or n[0] == v])
             elif path == "/api/status":
                 # ohne data.json zu lesen (1.7.32), siehe store.last_sync
-                self._send(200, dict(sync.status, last_sync=store.last_sync()))
+                self._send(200, dict(status_for(w), last_sync=store.last_sync()))
             elif path == "/healthz":
                 ok, why = health()
                 self._send(200 if ok else 503, {"ok": ok, "why": why, "version": sources.VERSION})
             elif path == "/api/kaufplan":
-                ui = store.load_ui()
                 with planner.shared_contexts():
-                    out = planner.purchase_plan(store.load_data(), store.load_settings(), ui["targets"],
-                                                include_good=ui["plan_good"],
-                                                bought=store.load_purchases(), fill=ui["plan_fill"],
-                                                skip=ui["plan_skip"], assume=ui["plan_assume"])
+                    out = purchase_plan(w, store.load_ui(), store.load_data(), settings_for(w))
                 self._send(200, out)
             elif path == "/api/verlauf":
                 q = urllib.parse.parse_qs(self.path.partition("?")[2])
                 slug = (q.get("slug") or [""])[0]
-                out = planner.price_history(store.load_data(), store.load_settings(),
+                out = planner.price_history(store.load_data(), settings_for(w),
                                             store.load_history(), slug)
                 out["target"] = store.load_ui()["targets"].get(slug)
                 self._send(200, out)
@@ -335,18 +411,32 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._read = False
+        self._cookie = None
         path = self.path.split("?")[0]
         if self._foreign():
             return
-        if path == "/api/kleinbild":
-            self._kleinbild()
-            return
         try:
+            w = self._wer(path)
+            if w is None:
+                return
+            if path == "/api/kleinbild":
+                self._kleinbild()
+                return
             # Eine Sicherung wächst mit Preisaufzeichnung und Kaufverlauf über 1 MB (0.99.2)
             body = self._body(50_000_000 if path == "/api/import" else 1_000_000)
-            if path == "/api/plans":
+            if path == "/api/zugang":
+                antwort, self._cookie = zugang.anfrage(body, w, self.client_address[0])
+                self._send(200, antwort)
+            elif path in ("/api/state", "/api/kaufplan"):
+                # Für einen Gast (1.7.61): dieselbe Antwort wie beim Lesen, gerechnet mit seiner eigenen Auswahl (`ui`)
+                if path == "/api/state":
+                    self._send(200, state(w, body.get("ui")))
+                else:
+                    with planner.shared_contexts():
+                        self._send(200, purchase_plan(w, ui_for(w, body.get("ui")), store.load_data(), settings_for(w)))
+            elif path == "/api/plans":
                 with planner.shared_contexts():
-                    res, split = planner.plans(store.load_data(), store.load_settings(),
+                    res, split = planner.plans(store.load_data(), settings_for(w),
                                                overrides=body.get("overrides") or {},
                                                must=body.get("must") or [],
                                                basket=body.get("basket") or [], with_mix=True,
@@ -355,10 +445,10 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/plaene":
                 # Länderkarten, Korb und Kaufplan in einer Anfrage (0.99): ein Datenstand, ein
                 # gemeinsamer Zwischenspeicher, und die Oberfläche speichert vorher mit (`ui`), statt
-                # parallel zu speichern und zu rechnen
-                if isinstance(body.get("ui"), dict):
+                # parallel zu speichern und zu rechnen. Für einen Gast wird nur gerechnet (1.7.61)
+                if isinstance(body.get("ui"), dict) and w.admin:
                     store.save_ui(body["ui"])
-                self._send(200, plaene(body.get("basket", ...), body.get("overrides")))
+                self._send(200, plaene(body.get("basket", ...), body.get("overrides"), w, body.get("ui")))
             elif path == "/api/settings":
                 self._send(200, {"settings": store.save_settings(body)})
             elif path == "/api/keys":
@@ -441,6 +531,7 @@ def main():
         _scheduler = threading.Thread(target=sync.scheduler, daemon=True)
         _scheduler.start()
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    print(zugang.start_text(), flush=True)
     print(f"eShop-Kompass läuft auf Port {port}", flush=True)
     srv.serve_forever()
 

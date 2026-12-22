@@ -126,6 +126,7 @@ fragt der Test DekuDeals nicht weiter an und sagt das je Probe:
 | `history.json` | eigene Preisaufzeichnung | wächst, wird nie gekürzt, weil sie unersetzlich ist; ist eine Datei kaputt, bleibt sie als `<Name>.kaputt-<Zeit>` liegen (ab 0.99.2) |
 | `eshop_history.json` | Kaufverlauf | bis 3000 Einträge |
 | `purchases.json`, `ui.json` | Kaufprotokoll, Ansicht | dauerhaft |
+| `zugang.json` (ab 1.7.61) | ob der Gast-Modus an ist, und die freigeschalteten Geräte (Name, Tage, Prüfsumme der Kennung), nicht in der Sicherung | dauerhaft, höchstens 20 Geräte |
 | `bilder/`, `bilder.json` (ab 1.7.39) | Bilder der Spiele und Wünsche, ausgeliefert über `/bild?u=` (sonst Weiterleitung an Nintendo); fehlende und nicht mehr gebrauchte Bilder | siehe 9a2; nicht in der Sicherung, holt der Abgleich neu |
 
 ## Offene Punkte

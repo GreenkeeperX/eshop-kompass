@@ -482,6 +482,19 @@ quittiert beides. Die Punkte kommen erst bei Bedarf (`/api/neuigkeiten?version=�
 Geschichte gehören nur Änderungen aus Nutzersicht, nichts Sicherheitsrelevantes und nichts aus
 dem eigenen Konto.
 
+## Gast-Modus (ab 1.7.61)
+
+`Zugang` (`js/zugang.js`, gemeinsamer Baustein mit den Geschwistern) setzt für Gäste die Klasse `gast` am `<html>` und die
+violette Marke „Gast“ hinter der Version; ein Klick führt zu den Einstellungen. „Aktualisieren“ fehlt. Gäste
+(`Zugang.gast()`) bekommen statt der Einstellungen `viewGuestSettings` (Freischalten, Deine Auswahl, Ansicht, Version und
+Quellen). Konto, „Zu erledigen“, Hinweise zum Abgleich und die Formulare für eigene Angebote zeichnet die Oberfläche nicht;
+einzelne Knöpfe, die nur ein freigeschaltetes Gerät nutzen kann, blendet die letzte Regel in `style.css` aus. Kommt ein
+Knopf dazu, der den Server ändert, gehört er dort hinein. Mein Stand zeigt nur das Zeichen am Namen.
+
+`saveUi` und `loadKauf` kennen den Unterschied: Die Auswahl eines Gasts liegt unter `ek.gast` im Browser und geht als `ui`
+mit der Anfrage mit. Lehnt der Server etwas ab, zeigt `api` die Meldung; Fehler deshalb mit `failed(err)` zeigen, sonst
+erscheinen zwei.
+
 Hinweise über den Ansichten (`.banner`, `banners()`), in dieser Reihenfolge: fehlender
 Wishlist-Link oder noch kein Abgleich, „**Notbetrieb:**“ (ab 0.84, `S.state.fallback`: DekuDeals
 gesperrt bis Datum und Uhrzeit, nicht lesbar mit Fehler oder Wishlist länger als drei Tage nicht
