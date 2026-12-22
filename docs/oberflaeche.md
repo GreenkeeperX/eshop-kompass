@@ -266,7 +266,7 @@ Sammlung · DLC und Jetzt bleiben ohne Umschalter.
   („w:“ Wishlist-Titel, „g:“ Spiel): Wishlist in allen Ansichten, Tabelle, Korb, Kaufplan (`titleBtn`),
   Sammlung · DLC am Spielnamen, Spiele. Inhalt: Bild, Name, Urteil, Preis, Bestpreis, Spieler, Jahr, Genres,
   Beschreibung (Wishlist) bzw. Spieler, Metacritic, Spielzeit, Jahr, Genres, Mein Stand, Beschreibung (Spiele).
-- **Speicherplatz** (ab 1.7.49, Einstellungen, Sicherung, wie im Pokédex und im VR-Navigator): eingeklappt (`speicher`),
+- **Speicherplatz** (ab 1.7.49, Einstellungen, ab 1.7.65 in der Karte Status, wie im Pokédex und im VR-Navigator): eingeklappt (`speicher`, belegt und frei auch zugeklappt lesbar),
   lädt erst beim Aufklappen; je Teil Name, Balken (`--accent` auf `--chip`), Größe und Dateien (`.dk`), jede Stufe
   klappbar (`sp:<Pfad>`); Bilder nach Art (Titelbild titledb, Titelbild Nintendo, Titelbild IGDB oder SteamGridDB, quadratisch, Szenen, nicht mehr gebraucht).
 - **Bilder ohne Nintendo** (ab 1.7.50): IGDB vor SteamGridDB; Unterschrift „Szene laut IGDB“, „Hülle laut IGDB“,
@@ -410,7 +410,7 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
 - **GameShare** (ab 1.7.2): Marke „GameShare“ (ab 1.7.4 `.lgt.gsh`, ab 1.7.5 ohne Rand: blaue Schrift auf leichtem blauem Hauch) hinter dem Namen, Tooltip lokal und/oder
   online; Spielweise „GameShare“; in den Einzelheiten. Quelle ist Nintendos Liste der hervorgehobenen
   Spiele, fehlt die Marke, heißt das nicht „kein GameShare“.
-- **Widersprüche** (ab 1.7.2, `contraBox` in Einstellungen, Quellen und Abgleich, unter „Zustand der
+- **Widersprüche** (ab 1.7.2, `contraBox` in Einstellungen, Abgleich, unter „Zustand der
   Quellen“): klappbar, Zahl offen violett (`.warnc`), „keine offen“ grün, „Liste kopieren“; Tabelle
   Spiel, Angabe, DekuDeals, Nintendo (violett). Geklärte Fälle stehen in `app/klarstellungen.json`.
 - **Mitgliedschaft:** Sagt Nintendo, das Online-Spiel braucht sie, steht es im Tooltip der Spalte
@@ -508,7 +508,8 @@ Hinweise über den Ansichten (`.banner`, `banners()`), in dieser Reihenfolge: fe
 Wishlist-Link oder noch kein Abgleich, „**Notbetrieb:**“ (ab 0.84, `S.state.fallback`: DekuDeals
 gesperrt bis Datum und Uhrzeit, nicht lesbar mit Fehler oder Wishlist länger als drei Tage nicht
 gelesen; nennt das Datum der Listen und dass Preise, Kurse und Kartenpreise aktuell sind),
-Selbstprüfung, fehlgeschlagener Abgleich. Jeder mit „Protokoll öffnen“.
+Selbstprüfung, „**Speicherplatz knapp:**“ (ab 1.7.65, `S.state.platz_knapp`, mit „Belegung ansehen“), fehlgeschlagener
+Abgleich. Die übrigen mit „Protokoll öffnen“.
 
 ## Lesezeichen
 
@@ -744,22 +745,30 @@ der Wishlist-Liste zweizeilig je Spalte.
 Länder-Karten: Die Knöpfe „als Korb vergleichen“ und „Titel dazunehmen …“ stehen in einer Zeile, die
 „Rechnung“ darunter in eigener Zeile; Aufklappen schiebt so nichts zur Seite (ab 0.58).
 
-Einstellungen (Aufbau ab 1.5.0, nach dem VR-Navigator): wenige Karten (`.setc`) Länder, Regeln und
-Gebühren, Sprachen prüfen, Käufe aus dem eShop, Quellen und Abgleich, Sicherung. Klappbar sind die Teile
-darin, nicht die Karten; jede Klappzeile nennt zugeklappt das Nötigste. Die Sprungleiste trägt hinter
+Einstellungen (Aufbau ab 1.7.65, Reihenfolge in allen drei Tools gleich: Status, was dich braucht, Eigenes des Tools,
+Abgleich, Sicherung, Gast-Modus): Karten Status, Länder, Regeln und Gebühren, Sprachen prüfen, Käufe aus dem eShop,
+Abgleich, Sicherung, Gast-Modus. „Zu erledigen“ steht hier weiter unter „Jetzt“. Jede Karte ist ganz klappbar
+(`karte(id, Titel, Info, Inhalt, zu)`, `.setc.karte`), die Kopfzeile nennt grau das Nötigste. Von Haus aus zu sind
+Status, Gast-Modus, Sprachen und Käufe ohne Offenes; gemerkt wird nur die Abweichung (`S.folds`, `zu:<id>` und `auf:<id>`).
+Sprünge gehen immer über `zeige(Element)`: Es öffnet jede Klappe darum und rechnet die Höhe der Sprungleiste ein.
+**Status** (`statusKarte`, `GET /api/betrieb`): zugeklappt „alles in Ordnung“ grün, Hinweise violett, Probleme rot, mit
+Gründen, dahinter belegt und frei; innen Tabelle, Speicherplatz und Leistungstest. Lädt beim Öffnen und zeichnet nur sich
+selbst neu (`statusNeu`), damit nebenan niemand beim Tippen gestört wird. Sicherung: Klappe „Automatische
+Sicherungen“ (`sichListe`) mit „herunterladen“ und „einlesen“ je Zeile. Die Sprungleiste trägt hinter Status und
 Länder (Kartenpreise älter als 30 Tage, ab 1.7.31 nur ohne frisch gelesene Shop-Preise, ab 1.7.36 nie für Karten nur mit Wert, `cardsOld`, auch in „Zu erledigen“ und am Stand der Karten), Sprachen (offen), Käufe (nicht in der Sammlung, zuordnen,
-nachtragen) und Quellen (mit Problem) eine violette Zahl (`.warnc`), wenn dort etwas offen ist; die
+nachtragen) und Abgleich (Quellen mit Problem) eine violette Zahl (`.warnc`), wenn dort etwas offen ist; die
 Werkzeuge bleiben in ihren Karten (Entscheidung 26.10.2026). Regeln und Gebühren stehen je als Satz,
-die Felder in „Grenzen anpassen“ und „Gebühren anpassen“. „Quellen und Abgleich“: Klappen „DekuDeals“
+die Felder in „Grenzen anpassen“ und „Gebühren anpassen“. „Abgleich“ (bis 1.7.64 „Quellen und Abgleich“): oben Zeitplan
+und Knöpfe, darunter Klappen „DekuDeals“
 (Links; offen, solange keine Wishlist eingetragen ist), „IGDB-Schlüssel für Spielinfos“ (`data-k`
 igdbkey, ab 1.4.3 (ab 1.7.50 „Konten und Schlüssel“ mit IGDB und SteamGridDB wie im VR-Navigator, Löschen per Häkchen): Kopf „eingetragen“ grün oder „keiner“, Passwortfelder ohne gespeicherten Wert; ab 1.7.13 „dev.twitch.tv“ im Hinweis als Link zu den Apps),
 „Zustand der Quellen“ (`data-k` srcstate, zu von Haus aus; Kopf „n ok, m mit Problem (…)“, Zahl ok
-grün, Problem violett; Tabelle je Quelle mit Zustand, Zeit und Zeile aus dem Protokoll; ab 1.7.19 bei
-langen Zeilen nur der Teil vor „ · Einzelheiten: “ (`sync.DETAIL`), der Rest als Tooltip an `small.lg` mit grauem ⓘ; ab 1.7.53 bei einem Problem unter der Zeit grau „zuletzt erfolgreich …“ oder „unbekannt“, `srcWhen`), dann
+grün, Problem violett; Tabelle je Quelle, ab 1.7.65 Probleme zuerst, mit Zustand, Zeit und Zeile aus dem Protokoll; ab 1.7.19 bei
+langen Zeilen nur der Teil vor „ · Einzelheiten: “ (`sync.DETAIL`), der Rest als Tooltip an `small.lg` mit grauem ⓘ; ab 1.7.53 bei einem Problem unter der Zeit grau „zuletzt erfolgreich …“ oder „unbekannt“, `srcWhen`); der Zeitplan:
 „☑ automatisch alle [6] Stunden“ (ab 1.7.4 wie im VR-Navigator: Häkchen `auto_sync`, schmales Zahlenfeld
 `.numh`; ohne Häkchen zeigt die Kopfzeile „Abgleich nur von Hand“), „Aktualisieren“ (ab 1.5.2, wie der
 Knopf oben, ab 1.7.4 so flach wie „Verbindung testen“, `.slimp`) und „Verbindung testen“, die Klappe „Verbindungstest“ (erst nach einem Test) und
-„Protokoll des letzten Abgleichs · kopieren“ (offen von Haus aus, `data-kc` logbox). Ein Knopf in
+„Protokoll des letzten Abgleichs · kopieren“ (`#logfold`; ab 1.7.65 zu, außer ein Abgleich läuft oder ist fehlgeschlagen). Ein Knopf in
 einer Klappzeile schaltet die Klappe nicht um.
 Kästen in einer Karte haben den Seitenhintergrund (`--bg`). Jede Klappe und jeder Kasten einer Karte
 hat 10 px Abstand zum Inhalt darüber (`.setc details`, ab 0.78; nicht in Listen und Tabellen). Titel-Tabelle: Die Zahl der Bestpreise

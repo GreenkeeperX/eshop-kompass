@@ -17,10 +17,16 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.64"
+VERSION = "1.7.65"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.65", "22.12.2026", [
+        "Einstellungen neu geordnet, in allen drei Tools gleich: Status, Länder, Regeln, Sprachen, Käufe, Abgleich, Sicherung, Gast-Modus. Jede Karte klappt ganz ein, sagt auch zugeklappt das Wichtigste und merkt sich ihren Stand.",
+        "Neue Karte „Status“: ob alles in Ordnung ist und wenn nicht, warum; dazu letzter und nächster Abgleich, Sicherung, Speicherplatz und ein Leistungstest auf Klick.",
+        "Das Tool sichert deine Eingaben jeden Tag selbst im Datenordner und vor jedem Einlesen, die letzten 14 bleiben. Einmal im Monat prüft es, ob sich die jüngste Sicherung wieder einlesen lässt.",
+        "Wird der Speicherplatz knapp (unter 2 GB frei), steht das über allen Ansichten. Neue Bilder warten dann, Preise laufen weiter.",
+    ]),
     ("1.7.64", "22.12.2026", [
         "Bricht beim Laden die Verbindung ab, bleibt die Seite nicht mehr leer: Sie lädt sich bis zu zweimal selbst neu und sagt danach, was fehlt. Bis die Daten da sind, steht „Lädt …“ da.",
     ]),

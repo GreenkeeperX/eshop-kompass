@@ -110,10 +110,10 @@ document.addEventListener("click", async e => {
       goKorb();
     }
     else if(a === "gocards"){
-      S.folds["cards:" + d.c] = 1;
       go("settings", false);
       const t = document.querySelector(`textarea[data-cards="${CSS.escape(d.c || "")}"]`);
-      if(t){ t.scrollIntoView({block:"center"}); t.focus(); }
+      zeige(t || $("set-laender"), {block: t ? "center" : "start"});
+      if(t) t.focus({preventScroll: true});
     }
     else if(a === "verlauf"){ await openVerlauf(d.s); }
     else if(a === "gotab"){ go(d.v); }
@@ -162,8 +162,17 @@ document.addEventListener("click", async e => {
     }
     else if(a === "nsotake"){ await api("/api/settings", {nso_until: el.dataset.v}); toast(el.dataset.v === (S.state.nso || {}).until ? "Ablaufdatum bleibt" : "Ablaufdatum übernommen"); await refresh(); }
     else if(a === "gonso"){ S.folds.nso = 1; saveView(); go("jetzt", false); const t = $("nsobox"); if(t){ t.open = true; t.scrollIntoView({block:"start", behavior:"smooth"}); } }
-    else if(a === "gokaeufe"){ if(d.v === "how") S.folds.eshophow = 1; go("settings", false); const t = $("set-kaeufe"); if(t) t.scrollIntoView(); }
-    else if(a === "gosprachen"){ go("settings", false); const t = $("sprachen"); if(t) t.scrollIntoView(); }
+    else if(a === "gokaeufe"){ if(d.v === "how") S.folds.eshophow = 1; go("settings", false); zeige($("set-kaeufe")); }
+    else if(a === "gosprachen"){ go("settings", false); zeige($("sprachen")); }
+    // Sprungleiste der Einstellungen und Hinweise von anderswo (1.7.65): Karte öffnen und hinscrollen
+    else if(a === "zeige"){ e.preventDefault(); if(S.tab !== "settings") go("settings", false); if(!S.betrieb) await loadBetrieb(); zeige($(d.v)); }
+    else if(a === "sichlesen"){
+      const alt = await api("/api/export?datei=" + encodeURIComponent(d.v));
+      await api("/api/import", alt);
+      await refresh(); loadBetrieb(true);
+      toast("Sicherung eingelesen, der Stand davor liegt oben in der Liste");
+    }
+    else if(a === "leistung"){ await api("/api/leistung", {}); await loadBetrieb(true); }
     else if(a === "dlcmark"){
       await api("/api/settings", {dlc_marks: {[d.s]: d.v || null}});
       S.state = await api("/api/state"); S.ui = S.state.ui; render();
@@ -304,7 +313,7 @@ document.addEventListener("click", async e => {
     else if(a === "vlclose"){ $("verlauf").close(); }
     else if(a === "vlall"){ S.vl.show = new Set(d.v ? S.vl.data.countries.map(c => c.code) : []); drawVerlauf(); }
     else if(a === "vltoggle"){ const sh = S.vl.show; sh.has(d.c) ? sh.delete(d.c) : sh.add(d.c); drawVerlauf(); }
-    else if(a === "showlog"){ go("settings", false); const l = $("log"); if(l){ l.closest("details").open = true; l.scrollIntoView({block:"center"}); } }
+    else if(a === "showlog"){ go("settings", false); zeige($("log"), {block: "center"}); }
     else if(a === "sync"){
       const r = await api("/api/sync", {});
       if(!r.started) toast("Ein Abgleich läuft schon, sein Protokoll steht unter Einstellungen");
@@ -382,7 +391,7 @@ document.addEventListener("change", async e => {
     if(el.id === "impFile" && el.files[0]){
       const data = JSON.parse(await el.files[0].text());
       await api("/api/import", data);
-      await refresh();
+      await refresh(); loadBetrieb(true);
       toast("Sicherung eingelesen");
     }
     else if(el.closest("#setForm") || (el.form && el.form.id === "setForm")){
@@ -471,7 +480,7 @@ $("legend").addEventListener("click", e => { if(e.target === e.currentTarget) e.
 document.addEventListener("toggle", e => {
   // data-kc: von Haus aus offen, gemerkt wird das Zuklappen (0.76)
   const kc = e.target.dataset && e.target.dataset.kc;
-  if(kc === "logbox" && e.target.open){ const l = $("log"); if(l) l.scrollTop = l.scrollHeight; }
+  if(e.target.id === "logfold" && e.target.open){ const l = $("log"); if(l) l.scrollTop = l.scrollHeight; }
   if(kc){ if(e.target.open) delete S.folds[kc]; else S.folds[kc] = 1; saveView(); return; }
   const k = e.target.dataset && e.target.dataset.k;
   if(!k) return;
@@ -577,4 +586,4 @@ function jpHandOver(){
   if(sent && ids) setTimeout(() => window.close(), 1500);
 }
 refresh().then(() => JPASK ? jpHandOver() : KAEUFE ? (S.tab = "sammlung", saveView(), eshopImport(KAEUFE).catch(err => failed(err)))
-  : JPSPR && (S.tab = "settings", saveView(), render(), jpImport(JPSPR).then(() => { const t = $("sprachen"); if(t) t.scrollIntoView(); }, err => failed(err)))).catch(err => { $("main").innerHTML = `<div class="banner">Server nicht erreichbar: ${esc(err.message)}</div>`; });
+  : JPSPR && (S.tab = "settings", saveView(), render(), jpImport(JPSPR).then(() => { zeige($("sprachen")); }, err => failed(err)))).catch(err => { $("main").innerHTML = `<div class="banner">Server nicht erreichbar: ${esc(err.message)}</div>`; });

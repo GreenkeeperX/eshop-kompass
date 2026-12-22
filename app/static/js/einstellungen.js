@@ -40,6 +40,83 @@ function viewGuestSettings(){
     <p class="hint">${S.state.last_sync ? `Preise vom ${esc(srcWhen(S.state.last_sync))}. ` : ""}Wechselkurse vom ${esc(fxStamp())}.</p>
     <ul class="hint">${QUELLEN.map(([n, u, t]) => `<li><a class="tl" href="${u}" target="_blank" rel="noopener">${n}</a>: ${t}</li>`).join("")}</ul></section>`;
 }
+/* Karte der Einstellungen (1.7.65, in allen drei Tools gleich): ganz einklappbar, die Kopfzeile sagt auch zugeklappt das
+   Wichtigste. `zu`: von Haus aus zu; gemerkt wird nur die Abweichung (data-kc: zugeklappt, data-k: aufgeklappt) */
+function karte(id, titel, info, inhalt, zu){
+  const k = (zu ? "auf:" : "zu:") + id;
+  return `<details class="setc karte" id="${id}" ${zu ? `data-k="${k}" ${S.folds[k] ? "open" : ""}` : `data-kc="${k}" ${S.folds[k] ? "" : "open"}`}><summary><h3 class="sec">${titel}${info ? ` <span class="mut">${info}</span>` : ""}</h3></summary>${inhalt}</details>`;
+}
+/* Zu einer Stelle gehen: jede Klappe darum geht auf und bleibt es beim nächsten Zeichnen */
+function zeige(el, wo = {}){
+  if(!el) return;
+  for(let d = el.closest("details"); d; d = d.parentElement.closest("details")){
+    d.open = true;
+    if(d.dataset.kc) delete S.folds[d.dataset.kc]; else if(d.dataset.k) S.folds[d.dataset.k] = 1;
+  }
+  saveView();
+  const j = document.querySelector(".jump");         // die Sprungleiste klebt oben und ist auf dem Handy mehrzeilig
+  if(j) el.style.scrollMarginTop = `${(parseFloat(getComputedStyle(j).top) || 0) + j.offsetHeight + 8}px`;
+  el.scrollIntoView(wo);
+}
+/* Statuskarte (1.7.65): GET /api/betrieb, lädt beim Öffnen der Einstellungen (höchstens jede Minute neu), während des
+   Leistungstests alle zwei Sekunden */
+let BTL = null;
+function loadBetrieb(neu){
+  if(BTL || (!neu && S.betrieb && Date.now() - S.betriebAt < 60000)) return BTL;
+  return BTL = api("/api/betrieb").then(b => { S.betrieb = b; }, e => { S.betrieb = {error: e.message}; }).then(() => {
+    BTL = null; S.betriebAt = Date.now();
+    if(S.tab === "settings") statusNeu();
+    if(S.betrieb.leistung?.running) setTimeout(() => loadBetrieb(true), 2000);
+  });
+}
+/* Nur Statuskarte und Sprungleiste neu zeichnen: In den übrigen Karten kann gerade jemand tippen */
+function statusNeu(){
+  const alt = $("set-status"), t = document.createElement("template");
+  if(!alt) return;
+  t.innerHTML = statusKarte();
+  alt.replaceWith(t.content.firstElementChild);
+  document.querySelector(".jump [data-mark=status]")?.replaceChildren(...marke(statusZahl()));
+  const b = S.betrieb, x = $("sichstand"), y = $("sichliste");
+  if(y) y.innerHTML = sichListe();
+  if(x && b.backup?.last?.at) x.textContent = `automatisch zuletzt ${srcWhen(b.backup.last.at)}`;
+}
+const WHY = {"taeglich": "täglich", "vor-einlesen": "vor dem Einlesen"};
+/* Automatische Sicherungen (1.7.65): herunterladen oder gleich einlesen; davor sichert der Server den jetzigen Stand */
+function sichListe(){
+  const l = S.betrieb?.backup?.files || [];
+  if(!l.length) return "";
+  return `<details class="fold" data-k="sichauto" ${S.folds.sichauto ? "open" : ""}><summary class="hint">Automatische Sicherungen <span class="mut">(${l.length})</span></summary>
+    <div class="scroll"><table class="mini-t"><tbody>${l.map(x => `<tr><td class="l">${srcWhen(x.at)}</td><td class="l mut">${esc(WHY[x.why] || x.why)}, ${fmtBytes(x.bytes)}</td><td class="l"><a class="tl" href="/api/export?datei=${encodeURIComponent(x.file)}" download="${esc(x.file.replace(/\.gz$/, ""))}">herunterladen</a> · <button class="link" type="button" data-act="sichlesen" data-v="${esc(x.file)}">einlesen</button></td></tr>`).join("")}</tbody></table></div></details>`;
+}
+const statusZahl = () => { const b = S.betrieb || {}, p = (b.problems || []).length, h = (b.hints || []).length; return p ? [p, "bad"] : h ? [h, "warnc"] : null; };
+const marke = z => { if(!z) return []; const b = document.createElement("b"); b.className = z[1]; b.textContent = z[0]; return [" ", b]; };
+function statusKarte(){
+  loadBetrieb();
+  const b = S.betrieb;
+  if(!b || b.error) return karte("set-status", "Status", b ? `<b class="bad">nicht geladen</b> (${esc(b.error)})` : "lädt …", "", true);
+  const st = b.level === "problem" ? `<b class="bad">${b.problems.length === 1 ? "1 Problem" : `${b.problems.length} Probleme`}</b>: ${esc(b.problems.concat(b.hints).join(", "))}`
+    : b.level === "hinweis" ? `<b class="warnc">${b.hints.length === 1 ? "1 Hinweis" : `${b.hints.length} Hinweise`}</b>: ${esc(b.hints.join(", "))}` : `<b class="gn">alles in Ordnung</b>`;
+  const frei = b.disk.free_mb, tr = (l, v, tip) => `<tr${tip ? ` title="${esc(tip)}"` : ""}><td class="l">${l}</td><td class="l">${v}</td></tr>`;
+  const last = b.backup.last, test = b.backup.check, L = b.leistung, s = S.state.settings, sy = S.state.status || {};
+  const next = S.state.last_sync && s.auto_sync !== false ? new Date(+new Date(S.state.last_sync) + s.refresh_hours * 36e5) : null;
+  const ms = v => v >= 1000 ? `${(v / 1000).toLocaleString("de-DE", {maximumFractionDigits: 1})} s` : `${v} ms`;
+  const mess = L.results.length ? `<div class="scroll"><table class="mini-t"><thead><tr><th class="l">Zeit</th><th class="l">Version</th>${L.results[0].wege.map(w => `<th class="l">${esc(w.name)}</th>`).join("")}<th class="l">Arbeitsspeicher</th></tr></thead><tbody>${L.results.map(x =>
+    `<tr><td class="l">${srcWhen(x.at)}</td><td class="l">${esc(x.version)}</td>${x.wege.map(w => `<td class="l">${w.status === 200 ? `<span title="erste Antwort ${ms(w.erste_ms)}, ${fmtBytes(w.bytes)} gepackt">${ms(w.ms)}</span>` : `<span class="bad">${esc(w.fehler || "Fehler " + w.status)}</span>`}</td>`).join("")}<td class="l">${x.rss_mb ? Math.round(x.rss_mb) + " MB" : ""}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const zu = L.running || sy.running;
+  return karte("set-status", "Status", `${st} <span class="nb">· ${fmtBytes(b.data_bytes)} belegt${frei != null ? `, ${fmtBytes(frei * 1048576)} frei` : ""}</span>`, `
+    <table class="mini-t"><tbody>
+    ${tr("Version", esc(b.version))}
+    ${tr("Letzter Abgleich", S.state.last_sync ? srcWhen(S.state.last_sync) + (sy.running ? ", läuft gerade" : sy.ok === false ? ` <span class="bad">der jüngste schlug fehl</span>` : "") : `<span class="mut">noch keiner</span>`)}
+    ${tr("Nächster Abgleich", next ? next < new Date() ? "in Kürze" : "ca. " + srcWhen(next.toISOString()) : `<span class="mut">${s.auto_sync === false ? "nur von Hand" : ""}</span>`)}
+    ${tr("Letzte Sicherung", last.at ? `${srcWhen(last.at)} <span class="mut">(${esc(WHY[last.why] || last.why)}, ${fmtBytes(last.bytes)}; ${b.backup.files.length} im Datenordner)</span>` : `<span class="mut">noch keine</span>`, "Einmal am Tag im Ordner sicherungen/ des Datenordners, dazu vor jedem Einlesen; die letzten 14 bleiben")}
+    ${tr("Wiederherstellungstest", test.at ? `${test.ok ? `<span class="gn">ok</span>` : `<span class="bad">fehlgeschlagen</span>`} ${srcWhen(test.at)}${test.ok ? "" : ` <span class="mut">${esc(test.error || "")}</span>`}` : `<span class="mut">noch keiner</span>`, "Einmal im Monat: die jüngste Sicherung in einem temporären Ordner einlesen, vergleichen und damit rechnen; deine Dateien bleiben unberührt")}
+    ${tr("Arbeitsspeicher", b.memory.rss_mb ? `${Math.round(b.memory.rss_mb)} MB <span class="mut">(höchstens ${Math.round(b.memory.peak_mb)} MB seit dem Start)</span>` : "")}
+    </tbody></table>
+    ${speicherBox(`${fmtBytes(b.data_bytes)}${frei != null ? `, frei ${fmtBytes(frei * 1048576)} von ${fmtBytes(b.disk.total_mb * 1048576)}` : ""}`)}
+    <details class="fold" data-k="leistung" ${S.folds.leistung ? "open" : ""}><summary class="hint">Leistungstest <span class="mut">(${L.running ? "läuft" : L.results.length ? `zuletzt ${srcWhen(L.results[0].at)}` : "noch keiner"})</span></summary>
+    <p class="hint">Misst, wie schnell der Server mit deinen Daten antwortet. Er fragt nur sich selbst, kein Netz, und speichert nichts außer dem Ergebnis; nie während eines Abgleichs.</p>
+    <p style="margin:6px 0"><button type="button" data-act="leistung" ${zu ? "disabled" : ""}>${L.running ? "Misst …" : "Leistung messen"}</button></p>${mess}</details>`, true);
+}
 function viewSettings(){
   if(Zugang.gast()) return viewGuestSettings();
   const s = S.state.settings, lv = S.state.levels;
@@ -78,13 +155,16 @@ function viewSettings(){
     return cardsOld(c.code);
   }).length;
   const badSrc = (S.state.sources || []).filter(x => x.ok === false).length;
-  const jump = [["set-laender", "Länder", oldCards, "Kartenpreise älter als 30 Tage"], ["set-regeln", "Regeln und Gebühren"],
+  const contra = ((S.state.spiele || {}).contra || []).length, kaufN = er.filter(r => ["unknown", "ask", "plan"].includes(r.group)).length;
+  const jump = [["set-status", "Status"], ["set-laender", "Länder", oldCards, "Kartenpreise älter als 30 Tage"], ["set-regeln", "Regeln und Gebühren"],
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
-    ["set-kaeufe", "Käufe", er.filter(r => ["unknown", "ask", "plan"].includes(r.group)).length, "Käufe offen"],
-    ["set-quellen", "Quellen", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
-  let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
+    ["set-kaeufe", "Käufe", kaufN, "Käufe offen"],
+    ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
+  const sz = statusZahl(), sy = S.state.status || {}, lang = langSection(), kaeufe = eshopBox(), sich = S.betrieb?.backup?.last?.at;
+  let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}" data-act="zeige" data-v="${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}${id === "set-status" ? `<span data-mark="status">${sz ? ` <b class="${sz[1]}">${sz[0]}</b>` : ""}</span>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
+    ${statusKarte()}
     <form class="set" id="setForm">
-    <section class="setc"><h3 class="sec" id="set-laender">Länder</h3>
+    ${karte("set-laender", "Länder", `${act.length} aktiv${s.current_country ? `, Konto in ${esc(country(s.current_country).name)}` : ""}${oldCards ? ` · <b class="warnc">Kartenpreise prüfen</b>` : ""}`, `
     <div class="fields" style="max-width:380px"><label class="f" title="Für dieses Land gilt keine Mindestersparnis, du bist ja schon dort.">Konto steht aktuell in<select name="current_country"><option value="">nicht angegeben</option>${
       [...S.state.countries].filter(c => c.shop === c.code).sort((x, y) => x.name.localeCompare(y.name, "de")).map(c => sel(c.code, s.current_country, esc(c.name))).join("")}</select></label></div>
     <details class="fold" data-k="setcountries" ${S.folds.setcountries ? "open" : ""}><summary class="hint">Länder, Zahlwege und Guthabenkarten <span class="mut">(${act.length} aktiv${off.length ? `, ${off.length} weitere` : ""})</span></summary>
@@ -93,7 +173,7 @@ function viewSettings(){
     <details class="hint" data-k="cardhelp" ${S.folds.cardhelp ? "open" : ""}><summary>So trägst du Karten ein</summary><p>Eine Karte je Zeile: <code>Wert = Preis in Euro | Link</code>, zum Beispiel <code>100 = 16,00 | https://…</code>. Preis und Link sind freiwillig, ein vorangestelltes <code>x</code> heißt nicht vorrätig. Nur Werte wie <code>500 1000 3000</code> ohne Link heißen: Guthaben zum Kurs, bezahlt mit deiner Karte wie im eShop (Amazon Japan), dann zählt auch der Rest. Hat eine Karte einen Link, liest das Tool den Preis einmal am Tag von der Shopseite, sofern die Seite ihn ohne Browser verrät. Sonst gilt dein Wert.</p></details>
     ${off.length ? `<details class="box fold" data-k="morecountries" ${S.folds.morecountries ? "open" : ""}><summary>weitere Länder (${off.length})</summary><p class="hint">Einschalten und aktualisieren; das Preisniveau zeigt, ob es sich lohnt.</p>${table(off)}</details>` : ""}
     </details>
-    </section><section class="setc"><h3 class="sec" id="set-regeln">Regeln und Gebühren</h3>
+    `)}${karte("set-regeln", "Regeln und Gebühren", `„kaufen“ bis ${eur(de.buy)} über Bestpreis · Karte ${pctTxt(s.card_fee_pct)}`, `
     <p class="rule">„kaufen“ bis ${eur(de.buy)} oder 2 % über dem Bestpreis, „gut“ bis ${eur(de.good)} oder 15 %.${de.mini > 0 ? ` Kleinkram mit Bestpreis unter ${eur(de.mini)} ist nur bis 2 % „kaufen“ und macht im Kaufplan keine Guthabenkarte größer.` : ""} Ein Wechsel lohnt ab ${eur(t["1"])} Gewinn in einem leichten, ${eur(t["2"])} in einem mittleren und ${eur(t["3"])} in einem schweren Land. Wo ein Rest stört, zeigt der Schritt den günstigsten Weg auf genau Null und einen auf fast Null (höchstens ${eur((s.zero || {}).left ?? 0.5)} Rest für höchstens ${eur((s.zero || {}).near ?? 10)} mehr). Regionen ohne deutsche Fassung ${({exclude: "fallen weg", warn: "bekommen einen Hinweis", off: "werden nicht geprüft"})[s.lang_rule] || "fallen weg"}.</p>
     <details class="fold" data-k="rulefields" ${S.folds.rulefields ? "open" : ""}><summary class="hint">Grenzen anpassen</summary>
     <div class="fields"><label class="f" title="Liegt der günstigste zählende Preis jetzt (in jedem Land, jeder Stufe, mit oder ohne Rabatt) höchstens so viel über dem Bestpreis, heißt das Urteil „kaufen“. Unabhängig davon gilt: bis 2 % über dem Bestpreis. Dieselbe Grenze färbt die Pakete.">Urteil „kaufen“ bis … € über Bestpreis<input name="deal_buy" type="text" inputmode="decimal" value="${dc(s.deal_eur.buy)}"></label><label class="f" title="Bis zu diesem Abstand heißt das Urteil „gutes Angebot“. Unabhängig davon gilt: bis 15 % über dem Bestpreis.">Urteil „gut“ bis … € über Bestpreis<input name="deal_good" type="text" inputmode="decimal" value="${dc(s.deal_eur.good)}"></label><label class="f" title="Titel mit Bestpreis unter diesem Betrag sind Kleinkram: „kaufen“ nur bis 2 % über dem Bestpreis, ohne die Euro-Grenze. Im Kaufplan machen sie keine Guthabenkarte größer, und kommen nie von selbst hinein: Lässt ein Schritt Rest, stehen sie unter „Passt in den Rest“ zur Auswahl. 0 schaltet das ab.">Kleinkram unter … €<input name="deal_mini" type="text" inputmode="decimal" value="${dc(s.deal_eur.mini ?? 2)}"></label><label class="f" title="Gibt es in Deutschland eine deutsche Fassung, fallen Regionen ohne sie weg (ausschließen) oder bekommen einen Hinweis (nur warnen). Europa gilt als dasselbe Produkt, Amerika wird bei Nintendo geprüft, Japan bestätigst du von Hand. Beim Ausschließen zählen ungeprüfte Angebote nicht für Bestpreis, Urteil und Kaufplan, beim Warnen zählen sie mit.">Regionen ohne deutsche Fassung<select name="lang_rule">${sel("exclude", s.lang_rule, "ausschließen")}${sel("warn", s.lang_rule, "nur warnen")}${sel("off", s.lang_rule, "nicht prüfen")}</select></label></div>
@@ -108,28 +188,29 @@ function viewSettings(){
     <div class="fields" style="max-width:300px"><label class="f">Schätzung ohne lesbaren Kartenpreis (%)<input name="gift_markup_pct" type="text" inputmode="decimal" value="${dc(s.gift_markup_pct)}"></label></div>
     <p class="hint" style="margin-top:10px">Euro-Guthaben (Deutschland mit Guthaben) bewertet das Tool nach festen Stufen für den Faktor: bis zu diesem Wert Top, gut, okay, darüber teuer. Andere Länder misst es an der Kreditkarte oder am besten Faktor der Karte in 90 Tagen.</p>
     <div class="fields" style="max-width:640px;grid-template-columns:repeat(3,1fr)"><label class="f">Top bis Faktor<input name="eur_top" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.top)}"></label><label class="f">gut bis<input name="eur_good" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.good)}"></label><label class="f">okay bis<input name="eur_ok" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.ok)}"></label></div></details>
-    </details></section></form><section class="setc">` + langSection() + `</section>
-    <section class="setc" id="eshophist">` + eshopBox() + `</section>
-    <section class="setc"><h3 class="sec" id="set-quellen">Quellen und Abgleich</h3>
-    <p class="hint">${S.state.last_sync ? `Letzter Abgleich ${esc(dmy(S.state.last_sync))}, ${esc(new Date(S.state.last_sync).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}))}. ` : ""}Wechselkurse vom ${esc(fxStamp())}, die Quelle erneuert sie einmal am Tag.</p>
+    </details>`)}</form>
+    ${karte("sprachen", "Sprachen prüfen", lang.info, lang.html, !lang.offen)}
+    ${karte("set-kaeufe", "Käufe aus dem eShop", kaeufe.info + (kaufN ? ` · <b class="warnc">${kaufN} offen</b>` : ""), kaeufe.html, !kaufN && !!er.length)}
+    ${karte("set-quellen", "Abgleich", `${sy.running ? "läuft" : S.state.last_sync ? `Stand ${srcWhen(S.state.last_sync)}` : "noch keiner"}${s.auto_sync === false ? " · nur von Hand" : ""}${badSrc ? ` · <b class="bad">${badSrc} mit Problem</b>` : ""}${contra ? ` · <b class="warnc">${contra === 1 ? "1 Widerspruch" : `${contra} Widersprüche`}</b>` : ""}`, `
+    <p class="autos" title="Wie oft Wishlist und Preise neu geholt werden. Wechselkurse nur, wenn die Quelle neue hat (einmal am Tag); was sonst wie oft geholt wird, steht in docs/abrufe.md. Ohne Häkchen gleicht das Tool nur ab, wenn du „Aktualisieren“ klickst."><label><input form="setForm" type="checkbox" name="auto_sync" ${s.auto_sync !== false ? "checked" : ""}> automatisch alle</label> <input form="setForm" class="numh" name="refresh_hours" type="number" step="1" min="1" value="${s.refresh_hours}" aria-label="Stunden zwischen zwei Abgleichen"> Stunden</p>
+    <p style="margin-top:10px"><button type="button" class="primary slimp" data-act="sync" ${S.state.status && S.state.status.running ? "disabled" : ""} title="Wie „Aktualisieren“ oben: Abgleich von Hand, übergeht Ruhezeiten, nicht Sperren">${S.state.status && S.state.status.running ? "Abgleich läuft …" : "Aktualisieren"}</button> <button type="button" data-act="diag">Verbindung testen</button></p>
+    <p class="hint">Wechselkurse vom ${esc(fxStamp())}, die Quelle erneuert sie einmal am Tag.</p>
     <details class="fold" data-k="dekulinks" ${S.folds.dekulinks || !s.wishlist_url ? "open" : ""}><summary class="hint">DekuDeals: ${s.wishlist_url ? `<b class="gn">Wishlist</b>` : `<b class="warnc">keine Wishlist</b>`} und Sammlung <span class="mut">(${S.state.owned_count} Titel gelesen)</span></summary>
     <div class="fields"><div class="pair"><label class="f">DekuDeals-Wishlist-Link<input form="setForm" name="wishlist_url" value="${esc(s.wishlist_url)}" placeholder="https://www.dekudeals.com/wishlist/…"></label><label class="f">DekuDeals-Sammlung <small>(leer: dieselbe Kennung wie die Wishlist)</small><input form="setForm" name="collection_url" value="${esc(s.collection_url || "")}" placeholder="https://www.dekudeals.com/collection/…"></label></div></div></details>
     ${keysBox()}
-    <details class="fold" data-k="srcstate" ${S.folds.srcstate ? "open" : ""}><summary class="hint">Zustand der Quellen: ${srcSummary()}</summary>${srcTable()}</details>
+    <details class="fold" data-k="srcstate" id="srcstate" ${S.folds.srcstate ? "open" : ""}><summary class="hint">Zustand der Quellen: ${srcSummary()}</summary>${srcTable()}</details>
     ${contraBox()}
-    <p class="autos" title="Wie oft Wishlist und Preise neu geholt werden. Wechselkurse nur, wenn die Quelle neue hat (einmal am Tag); was sonst wie oft geholt wird, steht in docs/abrufe.md. Ohne Häkchen gleicht das Tool nur ab, wenn du „Aktualisieren“ klickst."><label><input form="setForm" type="checkbox" name="auto_sync" ${s.auto_sync !== false ? "checked" : ""}> automatisch alle</label> <input form="setForm" class="numh" name="refresh_hours" type="number" step="1" min="1" value="${s.refresh_hours}" aria-label="Stunden zwischen zwei Abgleichen"> Stunden</p>
-    <p style="margin-top:10px"><button type="button" class="primary slimp" data-act="sync" ${S.state.status && S.state.status.running ? "disabled" : ""} title="Wie „Aktualisieren“ oben: Abgleich von Hand, übergeht Ruhezeiten, nicht Sperren">${S.state.status && S.state.status.running ? "Abgleich läuft …" : "Aktualisieren"}</button> <button type="button" data-act="diag">Verbindung testen</button></p>
     <details class="fold" data-k="diagbox" id="diagWrap" ${S.diagText ? "" : "hidden"} ${S.diagText ? "open" : ""}><summary class="hint">Verbindungstest <span id="diagCopy"> · <button class="link" type="button" data-act="copy" data-t="diag">Ergebnis kopieren</button></span></summary>
     <pre class="log" id="diag">${esc(S.diagText || "")}</pre></details>
-    <details class="fold" data-kc="logbox" ${S.folds.logbox ? "" : "open"}><summary class="hint">Protokoll des letzten Abgleichs · <button class="link" type="button" data-act="copy" data-t="log">kopieren</button></summary>
+    <details class="fold" id="logfold" ${sy.running || sy.ok === false ? `data-kc="logbox" ${S.folds.logbox ? "" : "open"}` : `data-k="logauf" ${S.folds.logauf ? "open" : ""}`}><summary class="hint">Protokoll des letzten Abgleichs${sy.ok === false ? ` <b class="bad">fehlgeschlagen</b>` : ""} · <button class="link" type="button" data-act="copy" data-t="log">kopieren</button></summary>
     <pre class="log" id="log" style="margin-top:4px"></pre></details>
-    </section><section class="setc"><h3 class="sec" id="set-sicherung">Sicherung</h3>
-    <p class="hint">Enthält Einstellungen, Guthabenkarten, Zielpreise, Körbe, Kaufprotokoll und die eigene Preisaufzeichnung, keine Schlüssel. Beim Einlesen wird die Aufzeichnung ergänzt, nicht ersetzt. Preise, Sammlung und DekuDeals-Verläufe holt das Tool selbst neu.</p>
-    <p style="margin-top:8px"><a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a>
-      <a class="btn" style="margin-left:8px" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
-      <label style="margin-left:8px"><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label></p>
-    ${speicherBox()}</section>
-    <section class="setc"><h3 class="sec" id="set-gast">Gast-Modus</h3><div id="zugang"></div></section>`;
+    `)}${karte("set-sicherung", "Sicherung", `<span id="sichstand">${sich ? `automatisch zuletzt ${srcWhen(sich)}` : ""}</span>`, `
+    <p class="hint">Enthält Einstellungen, Guthabenkarten, Zielpreise, Körbe, Kaufprotokoll und die eigene Preisaufzeichnung, keine Schlüssel. Beim Einlesen wird die Aufzeichnung ergänzt, nicht ersetzt. Preise, Sammlung und DekuDeals-Verläufe holt das Tool selbst neu. Außerdem sichert das Tool täglich selbst im Datenordner und vor jedem Einlesen; die letzten 14 Sicherungen bleiben.</p>
+    <p class="knopfe"><a class="btn" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
+      <label><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label>
+      <a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a></p>
+    <div id="sichliste">${sichListe()}</div>`)}
+    ${karte("set-gast", "Gast-Modus", S.state.zugang && S.state.zugang.an ? `<b class="gn">an</b>` : "aus", `<div id="zugang"></div>`, true)}`;
   return h;
 }
 /* Speicherplatz des Datenordners (1.7.49, wie im Pokédex und im VR-Navigator): Teile nach Größe mit Balken, jede Stufe
@@ -159,9 +240,9 @@ function speicherTree(){
     <div class="dkt">${d.teile.filter(t => t.bytes > 0).map(t => row(t, 0, t.titel)).join("")}</div>
     <p class="hint">Bilder holt der Abgleich nach und nach: je Titel das Titelbild, ein quadratisches für die kleinen Bilder und höchstens fünf Szenen.</p>`;
 }
-function speicherBox(){
+function speicherBox(kurz){
   if(S.folds.speicher && !S.speicher) setTimeout(() => loadSpeicher());
-  return `<details class="fold" data-k="speicher" ${S.folds.speicher ? "open" : ""} style="margin-top:10px"><summary class="hint">Speicherplatz <span class="mut">(Abgleichsdaten, Aufzeichnung und Bilder auf dem Server)</span></summary>
+  return `<details class="fold" id="speicher" data-k="speicher" ${S.folds.speicher ? "open" : ""} style="margin-top:10px"><summary class="hint">Speicherplatz <span class="mut">(${kurz})</span></summary>
     <div id="disk">${speicherTree()}</div></details>`;
 }
 /* Konten und Schlüssel (ab 1.7.50 wie im VR-Navigator): IGDB für Spielinfos, SteamGridDB für Titelbilder. Schlüssel
@@ -190,7 +271,9 @@ function srcSummary(){
 // 1.7.53: Zeitpunkt in der Zeile je Quelle; bei einem Problem darunter, wann die Quelle zuletzt erfolgreich war
 const srcWhen = iso => iso ? esc(dmy(iso)) + ", " + esc(new Date(iso).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"})) : "";
 function srcTable(){
-  const rows = (S.state.sources || []).map(x => `<tr><td class="l">${esc(x.label)}</td><td class="l">${!x.at ? `<span class="mut">noch nicht gelaufen</span>` : x.ok ? `<span class="gn">ok</span>` : `<span class="warnc">Problem</span>`}</td><td class="l"><small class="mut">${srcWhen(x.at)}${x.at && x.ok === false ? `<br>zuletzt erfolgreich ${x.ok_at ? srcWhen(x.ok_at) : "unbekannt"}` : ""}</small></td><td class="l">${x.detail ? `<small class="lg" title="${esc(x.detail)}">${esc(x.note || "")} <span class="mut">ⓘ</span></small>` : `<small>${esc(x.note || "")}</small>`}</td></tr>`).join("");
+  // Was nicht läuft, steht oben, noch nicht Gelaufenes unten (1.7.65)
+  const rang = x => x.ok === false ? 0 : x.at ? 1 : 2;
+  const rows = [...(S.state.sources || [])].sort((a, b) => rang(a) - rang(b)).map(x => `<tr><td class="l">${esc(x.label)}</td><td class="l">${!x.at ? `<span class="mut">noch nicht gelaufen</span>` : x.ok ? `<span class="gn">ok</span>` : `<span class="warnc">Problem</span>`}</td><td class="l"><small class="mut">${srcWhen(x.at)}${x.at && x.ok === false ? `<br>zuletzt erfolgreich ${x.ok_at ? srcWhen(x.ok_at) : "unbekannt"}` : ""}</small></td><td class="l">${x.detail ? `<small class="lg" title="${esc(x.detail)}">${esc(x.note || "")} <span class="mut">ⓘ</span></small>` : `<small>${esc(x.note || "")}</small>`}</td></tr>`).join("");
   return `<p class="hint">Aus dem letzten Abgleich, der die Quelle gebraucht hat. Ein Problem (Sperre, Warteraum, Fehler) steht vor jeder guten Zeile, unter seiner Zeit steht, wann die Quelle zuletzt erfolgreich war; Einzelheiten im Protokoll.</p><div class="scroll"><table class="mini-t"><tbody>${rows}</tbody></table></div>`;
 }
 /* Widersprüche bei den Spielinfos (1.7.2): wo Nintendo etwas anderes nennt als DekuDeals. Jeder Fall wird
@@ -281,9 +364,9 @@ function langSection(){
   const unbuyable = all.filter(t => !t.here && !t.doubt);
   const done = todo.filter(t => t.manual), auto = todo.filter(t => !t.manual && t.state !== null && !t.doubt);
   const now = open.filter(t => t.matters).length;
-  let h = `<h3 class="sec" id="sprachen">Sprachen prüfen${open.length ? ` <span class="chip w">${open.length} offen</span>` : ""}</h3>
-    <p class="hint">Gibt es einen Titel in Deutschland auf Deutsch, zählt eine Fassung aus einer anderen Region nur, wenn sie Deutsch enthält. Das Tool prüft jeden Titel einmal je Region und merkt sich das Ergebnis, unabhängig vom Preis: Wishlist-Titel und die fehlenden DLC deiner Spiele (ein Eintrag je Spiel gilt für alle seine DLC). Amerika liest es selbst von nintendo.com. Japan: Der Store zeigt dem Tool fast immer nur einen Warteraum. Die Angaben kommen dann aus titledb (eine offene Titelliste, nicht von Nintendo, deshalb so gekennzeichnet) oder vom Browser-Helfer unten, der die Seiten in deinem Browser liest. Ohne Angabe zählt die Fassung nicht. Deine Angabe gilt dauerhaft und geht der von Nintendo vor. Titel, die weder auf der Wishlist noch in der Sammlung stehen, räumt der Abgleich wieder ab.</p>`;
-  if(!todo.length) return h + `<p class="hint">Keine Titel in Regionen außerhalb Europas.</p>`;
+  const teil = html => ({html, offen: open.length, info: open.length ? `<b class="warnc">${open.length} offen</b>` : todo.length ? `<span class="gn">alles geprüft</span>` : "nichts zu prüfen"});
+  let h = `<p class="hint">Gibt es einen Titel in Deutschland auf Deutsch, zählt eine Fassung aus einer anderen Region nur, wenn sie Deutsch enthält. Das Tool prüft jeden Titel einmal je Region und merkt sich das Ergebnis, unabhängig vom Preis: Wishlist-Titel und die fehlenden DLC deiner Spiele (ein Eintrag je Spiel gilt für alle seine DLC). Amerika liest es selbst von nintendo.com. Japan: Der Store zeigt dem Tool fast immer nur einen Warteraum. Die Angaben kommen dann aus titledb (eine offene Titelliste, nicht von Nintendo, deshalb so gekennzeichnet) oder vom Browser-Helfer unten, der die Seiten in deinem Browser liest. Ohne Angabe zählt die Fassung nicht. Deine Angabe gilt dauerhaft und geht der von Nintendo vor. Titel, die weder auf der Wishlist noch in der Sammlung stehen, räumt der Abgleich wieder ab.</p>`;
+  if(!todo.length) return teil(h + `<p class="hint">Keine Titel in Regionen außerhalb Europas.</p>`);
   h += jpHelper(todo);
   const row = t => `<tr><td>${esc(t.title)}${t.dlc ? ` <small>${t.dlc} fehlende DLC</small>` : ""}${t.doubt ? ` <span class="chip w" title="Die Programm-ID dieser ID passt laut titledb nicht zur europäischen Fassung, DekuDeals nennt aber diese ID. Bitte im Store nachsehen, ob die Seite zum Titel gehört.">ID fraglich</span>` : ""}</td><td>${esc(t.family_name)} <small>${t.codes.join(", ")}</small></td>
     <td><small>${t.here ? `${t.dlc ? "fehlende DLC dort ab" : "dort"} ${eur(t.here.eur)} (${t.here.code})` : "dort gerade nicht kaufbar"}${t.champ ? ` · sonst ${eur(t.champ.eur)} (${t.champ.code})` : ""}</small>${t.matters && t.state === null && !t.manual ? ` <span class="chip w" title="Dort wäre es gerade günstiger als in den zählenden Ländern">günstiger</span>` : ""}</td>
@@ -301,7 +384,7 @@ function langSection(){
     const tdb = auto.filter(t => t.src === "titledb"), nin = auto.filter(t => t.src !== "titledb");
     h += `<details data-k="langdone" ${S.folds.langdone ? "open" : ""}><summary class="hint" title="Zusammen ${auto.length + done.length}">Geprüft: <b class="gn">${nin.length}</b> von Nintendo gelesen${tdb.length ? `, <b class="warnc">${tdb.length}</b> laut titledb` : ""}, <b class="gn">${done.length}</b> von dir bestätigt</summary><div class="scroll"><table>${head}<tbody>${group(srt(done), "Von dir bestätigt")}${group(srt(nin), "Von Nintendo gelesen")}${group(srt(tdb), "Laut titledb (nicht von Nintendo)")}</tbody></table></div></details>`;
   }
-  return h;
+  return teil(h);
 }
 /* Browser-Helfer „Käufe lesen“: liest in deinem Browser, angemeldet bei Nintendo, den
    Kaufverlauf so, wie ihn die Seite ec.nintendo.com/my/transactions selbst lädt, und gibt ihn an
@@ -415,8 +498,7 @@ function eshopBox(){
     ? `<button class="link" data-act="eshoppick" data-k="${esc(r.key)}" data-v="" title="Deine Zuordnung zurücknehmen, wirkt sofort">zurücknehmen</button>`
     : `<button class="link" data-act="eshoppick" data-k="${esc(r.key)}" data-v="-" title="Falsch zugeordnet: zählt dann nicht als Besitz">stimmt nicht</button>`;
   const head = rows.length ? `${rows.length} Käufe${at ? `, gelesen am ${esc(dmy(new Date(at * 1000).toISOString()))}` : ""}` : "noch keine Käufe gelesen";
-  let h = `<h3 class="sec" id="set-kaeufe">Käufe aus dem eShop <span class="mut">${head}</span></h3>
-    <p class="hint">Deine Sammlung pflegst du bei DekuDeals. Der Kaufverlauf von Nintendo sorgt nur dafür, dass der Plan nichts vorschlägt, was du schon gekauft hast, und zeigt Käufe, die bei DekuDeals noch fehlen. Was schon in der Sammlung steht, ordnet das Tool selbst ein; fragen muss es nur, wenn die Antwort den Plan ändert.</p>
+  let h = `<p class="hint">Deine Sammlung pflegst du bei DekuDeals. Der Kaufverlauf von Nintendo sorgt nur dafür, dass der Plan nichts vorschlägt, was du schon gekauft hast, und zeigt Käufe, die bei DekuDeals noch fehlen. Was schon in der Sammlung steht, ordnet das Tool selbst ein; fragen muss es nur, wenn die Antwort den Plan ändert.</p>
     <details class="box" data-k="eshophow" ${S.folds.eshophow || !rows.length ? "open" : ""}><summary><b>So liest du deine Käufe aus:</b> <span class="mut">Lesezeichen für deine Kaufhistorie bei Nintendo</span></summary>
     <ol class="hint">
       <li>Leg einmal dieses Lesezeichen an: ${bmLink("eshop", eshopHelper(location.origin))}</li>
@@ -426,7 +508,7 @@ function eshopBox(){
     <details class="fold" data-k="eshopfb" ${S.folds.eshopfb ? "open" : ""}><summary class="hint">Geht das nicht? Text von Hand einfügen</summary>
       <p class="hint">Kopiere im Fenster des Lesezeichens den Text und füge ihn hier ein: <textarea id="eshopimport" rows="2" style="width:100%"></textarea> <button data-act="eshopimport">Übernehmen</button></p>
     </details></details>`;
-  if(!rows.length) return h;
+  if(!rows.length) return {info: head, html: h};
   h += eshopKnown();
   // Offen: eine Zeile je Kauf, die Kandidaten als Knöpfe; ein Klick heißt „ja, dieser“
   // Zahlen wie bei „Geprüft“ in den Sprachen: violett, was dich braucht, grün, was erledigt ist (0.76)
@@ -437,7 +519,7 @@ function eshopBox(){
   h += `<p class="hint eqsum"><b class="ink">${rows.length} Käufe:</b> ${counts}</p>`;
   // Nicht in der Sammlung (0.81.3): eigene Klappzeile ganz oben, damit alles Offene über „Alle Käufe“ steht
   const unk = by("unknown");
-  if(unk.length) h += `<details class="fold eqf" data-kc="eshopunk" ${S.folds.eshopunk ? "" : "open"}><summary>Nicht in der Sammlung: ${N(unk.length, "bad")}</summary><p class="hint">Diese Käufe kann das Tool keinem Titel zuordnen. Sie zählen nicht als Besitz, der Plan könnte sie also vorschlagen. „zuweisen“ ordnet einen Kauf von Hand zu.${(S.state.jp_name_ids || []).length ? ` Für Käufe aus Japan liest das Lesezeichen „JP-Sprachen lesen“ die japanischen Namen deiner Sammlung, <a href="#sprachen">siehe Sprachen prüfen</a>.` : ""}</p>
+  if(unk.length) h += `<details class="fold eqf" data-kc="eshopunk" ${S.folds.eshopunk ? "" : "open"}><summary>Nicht in der Sammlung: ${N(unk.length, "bad")}</summary><p class="hint">Diese Käufe kann das Tool keinem Titel zuordnen. Sie zählen nicht als Besitz, der Plan könnte sie also vorschlagen. „zuweisen“ ordnet einen Kauf von Hand zu.${(S.state.jp_name_ids || []).length ? ` Für Käufe aus Japan liest das Lesezeichen „JP-Sprachen lesen“ die japanischen Namen deiner Sammlung, <a href="#sprachen" data-act="zeige" data-v="sprachen">siehe Sprachen prüfen</a>.` : ""}</p>
     <div class="scroll"><table class="mini-t eqt"><tbody>${unk.map(r => `<tr><td class="l">${kauf(r)}</td><td class="l">${r.how === "none" ? `<button class="link" data-act="eshoppick" data-k="${esc(r.key)}" data-v="" title="Wieder offen">zurücknehmen</button> · ${own(r, "zuweisen")}` : own(r, "zuweisen")}</td></tr>${ownRow(r, 2)}`).join("")}</tbody></table></div></details>`;
   if(ask.length) h += `<details class="fold eqf" data-kc="eshopask" ${S.folds.eshopask ? "" : "open"}><summary>Welcher Titel ist das? ${N(ask.length, "warnc")}</summary><p class="hint">Diese Käufe ähneln einem Titel deiner Wishlist oder einem fehlenden DLC. Ein Klick auf einen Namen ordnet den Kauf zu, er fällt dann aus dem Plan. „keiner“ lässt ihn im Plan.</p>
     <div class="scroll"><table class="mini-t eqt"><tbody>${ask.map(r => `<tr><td class="l">${kauf(r)}</td><td class="l eqa">${r.suggest.map(x =>
@@ -455,7 +537,7 @@ function eshopBox(){
   h += `<details class="fold eqf" data-k="eshopall" ${S.folds.eshopall ? "open" : ""}><summary>Alle Käufe: ${N(rows.length)} <span class="mut">(zum Nachsehen und Zuweisen)</span></summary>
     <div class="scroll"><table class="mini-t eqt"><thead><tr>${sth("eshopall", "kauf", "Kauf", "", "l")}${sth("eshopall", "group", "Einordnung", "", "l")}${sth("eshopall", "name", "Titel", "", "l")}${sth("eshopall", "date", "Datum", "", "num")}<th></th></tr></thead><tbody>${allRows.map(r =>
       `<tr class="${r.group === "coll" || r.group === "ticket" || r.group === "void" ? "mutr" : ""}"><td class="l">${esc(r.title)}${r.eng && r.eng !== r.title ? ` <small class="mut">(${esc(r.eng)})</small>` : ""}</td><td class="l"><small class="${ESHOP_CLS[r.group] || ""}">${ESHOP_GROUP[r.group] || ""}</small></td><td class="l">${r.slug ? named(r.slug, r.name, r.game, r.item === "DLC") : r.coll ? named(r.coll, r.coll_name, r.coll_game, r.item === "DLC") : ""}</td><td class="num nw">${r.date ? esc(dmy(r.date)) : ""}</td><td class="l">${r.slug ? undo(r) : r.how === "none" ? `<button class="link" data-act="eshoppick" data-k="${esc(r.key)}" data-v="" title="Wieder offen">zurücknehmen</button> · ${own(r, "zuweisen")}` : r.group === "void" || r.group === "ticket" ? "" : own(r, r.coll ? "neu zuweisen" : "zuweisen")}</td></tr>${ownRow(r, 5)}`).join("")}</tbody></table></div></details>`;
-  return h;
+  return {info: head, html: h};
 }
 /* Browser-Helfer für Japan: Ein Lesezeichen liest die Shopseiten in deinem Browser, der durch
    den Warteraum von store-jp kommt, und gibt die Sprachen als Text zum Einfügen zurück. */

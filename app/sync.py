@@ -2189,6 +2189,10 @@ def sync_bilder(data, fetch_bytes=None, sleep=time.sleep, now=None):
     now = now or datetime.now(timezone.utc)
     weg = bilder.aufraeumen(data, now)
     todo = bilder.offen(data, now)
+    frei = bilder.knapp()
+    if todo and frei is not None:          # 1.7.65: Bilder füllen das Laufwerk nicht bis zum Rand
+        _log(f"Bilder: {len(todo)} warten, auf dem Laufwerk sind nur noch {frei} MB frei")
+        return
     later = max(0, len(todo) - BILDER_MAX)
     got, miss, err, stop = [], [], 0, ""
     for i, u in enumerate(todo[:BILDER_MAX]):
@@ -3185,6 +3189,8 @@ def scheduler():
                 boot_at = None
             if boot_at is None:
                 status["boot_sync"] = None
+            from . import sicherung
+            sicherung.taeglich()               # tägliche Sicherung, monatlicher Test (1.7.65), auch ohne automatischen Abgleich
         except Exception:
             traceback.print_exc()
         time.sleep(min(300, max(5, (boot_at - datetime.now(timezone.utc)).total_seconds() + 1))

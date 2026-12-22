@@ -448,8 +448,20 @@ button.sm,a.btn.sm{padding:1px 8px;font-size:12px;border-radius:6px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:12px;font-size:13px}
 /* Einstellungen: jeder Bereich eine Karte, so ist klar, wozu Eingeklapptes gehört (0.57.1) */
 .setc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 16px 16px;margin-top:16px}
+/* Ganze Karte einklappbar, die Kopfzeile sagt auch zugeklappt das Wichtigste (1.7.65, wie in den Geschwistern) */
+.setc.karte{padding:0 16px 16px;scroll-margin-top:52px}
+.setc.karte:not([open]){padding-bottom:0}
+.karte > summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;padding:12px 0}
+.karte > summary::-webkit-details-marker{display:none}
+.karte > summary::before{content:"";flex:none;width:0;height:0;border:5px solid transparent;border-left:8px solid var(--muted);border-right:0;transition:transform .12s}
+.karte[open] > summary::before{transform:rotate(90deg)}
+.karte[open] > summary{padding-bottom:4px}
+.karte > summary > h3.sec{margin:0}
+.karte > summary > h3 > .mut{font-weight:400;font-size:13px;margin-left:4px}
+.karte .nb{white-space:nowrap}
+.karte .knopfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+form.set{margin-top:16px}
 form.set > .setc{margin-top:0}
-.setc > h3.sec:first-child{margin-top:14px}
 .setc .box{background:var(--bg)}
 /* Nach dem Regel-Kasten nur wenig Abstand, sonst steht „Grenzen anpassen“ weiter weg als jede andere Klappe (0.77) */
 .setc .rule{margin-bottom:0}

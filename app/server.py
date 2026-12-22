@@ -12,7 +12,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import bilder, countries, planner, sources, store, sync, zugang
+from . import betrieb, bilder, countries, planner, sicherung, sources, store, sync, zugang
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
@@ -35,10 +35,10 @@ def _no_constant(name):
 # - admin: Einstellungen, Schlüssel, Käufe, Abgleich, Sicherung, Protokolle.
 zugang.einrichten("eShop-Kompass", "eshop_geraet")
 GAST_FREI = frozenset("/api/" + w for w in "zugang state neuigkeiten status kaufplan verlauf sammlung".split())
-ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher abgleich export".split())
+ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher betrieb abgleich export".split())
 GAST_FREI_POST = frozenset("/api/" + w for w in "zugang state kaufplan plans plaene".split())
 ADMIN_POST = frozenset("/api/" + w for w in (
-    "kleinbild settings keys ui import bought bought/undo jp_langs eshop_history eshop_history/pick diag sync").split())
+    "kleinbild settings keys ui import bought bought/undo jp_langs eshop_history eshop_history/pick diag leistung sync").split())
 ADMIN = zugang.Wer(False, True, "", None)
 
 
@@ -85,7 +85,7 @@ def state(w=ADMIN, ui=None):
 
 
 # Was in der Antwort an einen Gast leer bleibt: Schlüssel, Zustand der Quellen, offene Prüfungen und gelesene Käufe
-GAST_LEER = {"keys": {}, "sources": [], "checks": None, "fallback": None, "lang_todo": [], "jp_name_ids": [],
+GAST_LEER = {"keys": {}, "sources": [], "checks": None, "fallback": None, "platz_knapp": None, "lang_todo": [], "jp_name_ids": [],
              "eshop": [], "eshop_known": [], "eshop_seit": 0, "eshop_at": 0, "eshop_owned_n": None}
 
 
@@ -121,6 +121,7 @@ def _state(w, new):
         "last_sync": data.get("last_sync"),
         "checks": data.get("checks"),
         "fallback": sync.fallback_state(data),
+        "platz_knapp": bilder.knapp(),
         "fx_updated": data["fx"].get("updated"),
         "item_count": sum(1 for it in data["items"].values() if it.get("active")),
         "matrix": planner.matrix(data, settings),
@@ -383,7 +384,7 @@ class Handler(BaseHTTPRequestHandler):
                 out["version"] = sources.VERSION
                 self._send(200, out)
             elif path == "/api/speicher":
-                # 1.7.49: Speicherplatz des Datenordners (Einstellungen, Sicherung), erst beim Aufklappen geladen
+                # 1.7.49: Speicherplatz des Datenordners (Einstellungen, Status), erst beim Aufklappen geladen
                 q = urllib.parse.parse_qs(self.path.partition("?")[2])
                 self._send(200, bilder.speicherplatz(store.load_data, force=q.get("neu") == ["1"]))
             elif path == "/api/abgleich":
@@ -400,10 +401,10 @@ class Handler(BaseHTTPRequestHandler):
                     games = planner.games_export(store.load_data(), store.load_settings())
                 self._send(200, {"app": "eshop-kompass", "version": sources.VERSION, "games": games})
             elif path == "/api/export":
-                self._send(200, {"app": "eshop-kompass", "version": sources.VERSION,
-                                 "settings": store.load_settings(), "ui": store.load_ui(),
-                                 "purchases": store.load_purchases(), "history": store.load_history(),
-                                 "eshop_history": store.load_eshop_history()})
+                datei = (urllib.parse.parse_qs(self.path.partition("?")[2]).get("datei") or [""])[0]
+                self._send(200, sicherung.lesen(datei) if datei else sicherung.inhalt())
+            elif path == "/api/betrieb":
+                self._send(200, betrieb.ansicht())
             else:
                 self._send(404, {"error": "nicht gefunden"})
         except Exception as e:
@@ -460,23 +461,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/ui":
                 self._send(200, {"ui": store.save_ui(body)})
             elif path == "/api/import":
-                # Sicherung einlesen: nur bekannte Felder, fehlende bleiben wie sie sind
-                if isinstance(body.get("settings"), dict):
-                    store.save_settings(body["settings"])
-                if isinstance(body.get("ui"), dict):
-                    store.save_ui(body["ui"])
-                if isinstance(body.get("purchases"), list) and not store.load_purchases():
-                    store.save_purchases([p for p in body["purchases"] if isinstance(p, dict)][-500:])
-                if isinstance(body.get("history"), dict):
-                    store.merge_history(body["history"])
-                eh = body.get("eshop_history")
-                if isinstance(eh, dict) and isinstance(eh.get("entries"), list):
-                    store.merge_eshop_history([e for e in eh["entries"] if isinstance(e, dict) and e.get("key")], eh.get("at"), eh.get("seit") or 0)
-                    for k, v in (eh.get("picks") if isinstance(eh.get("picks"), dict) else {}).items():
-                        try:
-                            store.pick_eshop_history(str(k), str(v or ""))
-                        except ValueError:
-                            pass          # unbekannter Titel: diese Zuordnung fällt weg, der Rest kommt (0.99.2)
+                # Erst den heutigen Stand sichern (1.7.65), dann übernehmen
+                sicherung.machen("vor-einlesen")
+                sicherung.einlesen(body)
                 self._send(200, {"ok": True})
             elif path == "/api/bought":
                 slugs = [str(x) for x in (body.get("slugs") or [])][:200]
@@ -503,6 +490,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/eshop_history/pick":
                 store.pick_eshop_history(str(body.get("key") or ""), str(body.get("slug") or ""))
                 self._send(200, {"eshop": planner.eshop_matches(store.load_data())["rows"]})
+            elif path == "/api/leistung":
+                betrieb.starten(self.server.server_port)
+                self._send(200, betrieb.ansicht())
             elif path == "/api/diag":
                 # POST (0.99.1): Der Verbindungstest fragt Quellen ab; eine fremde Seite soll ihn
                 # nicht über ein Bild auslösen können

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import threading
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -285,6 +286,18 @@ def belegung(data):
     return [x for x in list(out.values()) + [kl] if x["dateien"]]
 
 
+PLATZ_KNAPP_MB = 2000       # weniger frei: keine neuen Bilder, Banner und Hinweis in der Statuskarte (1.7.65)
+
+
+def knapp():
+    """Freier Platz in MB, wenn er knapp ist, sonst None. Preise und Sicherungen brauchen wenig, Bilder viel."""
+    try:
+        frei = shutil.disk_usage(store.DATA_DIR).free >> 20
+    except OSError:
+        return None
+    return frei if frei < PLATZ_KNAPP_MB else None
+
+
 SPEICHER_S = 300            # so lange gilt eine Zählung des Speicherplatzes (1.7.49)
 _sp = {"at": 0.0, "dir": None, "data": None}
 _sp_lock = threading.Lock()   # 1.7.51 wie im Pokédex: nur eine Zählung zugleich; wer währenddessen fragt, bekommt ihr Ergebnis
@@ -308,7 +321,6 @@ def speicherplatz(data_fn, force=False):
 
 
 def _zaehlen(data):
-    import shutil
     import time
     teile, klein = [], []
     try:
@@ -329,7 +341,7 @@ def _zaehlen(data):
                     except OSError:
                         pass
             kids.sort(key=lambda x: -x["bytes"])
-            teile.append({"titel": n + "/", "bytes": sum(x["bytes"] for x in kids), "dateien": len(kids), "teile": kids[:30]})
+            teile.append({"titel": "Sicherungen" if n == "sicherungen" else n + "/", "bytes": sum(x["bytes"] for x in kids), "dateien": len(kids), "teile": kids[:30]})
         elif os.path.isfile(p):
             e = {"titel": f"{NAMEN[n]} ({n})" if n in NAMEN else n, "bytes": os.path.getsize(p), "dateien": 1}
             (teile if e["bytes"] >= 1 << 20 or n in NAMEN else klein).append(e)
