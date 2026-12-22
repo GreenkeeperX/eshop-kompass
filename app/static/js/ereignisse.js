@@ -55,7 +55,7 @@ function dropFrom(code, s){
 }
 document.addEventListener("click", async e => {
   if(!e.target.closest(".thm")) themeMenu(false);
-  if(e.target.closest("#zg-marke")){ e.preventDefault(); go("settings"); return; }      // Marke „Gast“ in der Kopfzeile
+  if(e.target.closest("#zg-marke")){ e.preventDefault(); go("settings"); zeige($("set-gast")); return; }      // Marke „Gast“ in der Kopfzeile
   const el = e.target.closest("[data-act]");
   if(!el) return;
   const a = el.dataset.act, d = el.dataset;
@@ -63,7 +63,11 @@ document.addEventListener("click", async e => {
   if(el.closest("summary") && el.tagName === "BUTTON") e.preventDefault();
   try{
     if(a === "tab"){ go(d.tab); }
-    else if(a === "guestreset"){ localStorage.removeItem(GAST_UI); await refresh(); toast("Wieder die Auswahl des Servers"); }
+    else if(a === "guestreset"){
+      const alt = localStorage.getItem(GAST_UI);
+      localStorage.removeItem(GAST_UI); await refresh();
+      toast("Wieder die Auswahl des Servers", async () => { localStorage.setItem(GAST_UI, alt); await refresh(); });
+    }
     else if(a === "legend"){ openLegend(); }
     else if(a === "neu"){ await showVersions(); }
     else if(a === "neuok"){ versionSeen(); }

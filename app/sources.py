@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.65"
+VERSION = "1.7.66"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.66", "22.12.2026", [
+        "Die Einstellungen eines Gasts sind jetzt aufgebaut wie deine: Jede Karte klappt ganz ein, sagt auch zugeklappt das Wichtigste und merkt sich ihren Stand.",
+        "Ein Klick auf „Gast“ in der Kopfzeile führt direkt zum Feld für den Code. Bei der Ansicht ist markiert, welche Farben gerade gelten.",
+        "Verwirft ein Gast seine eigene Auswahl, geht das mit „Rückgängig“ zurück.",
+    ]),
     ("1.7.65", "22.12.2026", [
         "Einstellungen neu geordnet, in allen drei Tools gleich: Status, Länder, Regeln, Sprachen, Käufe, Abgleich, Sicherung, Gast-Modus. Jede Karte klappt ganz ein, sagt auch zugeklappt das Wichtigste und merkt sich ihren Stand.",
         "Neue Karte „Status“: ob alles in Ordnung ist und wenn nicht, warum; dazu letzter und nächster Abgleich, Sicherung, Speicherplatz und ein Leistungstest auf Klick.",

@@ -1161,6 +1161,7 @@ Ein Gast sieht zuerst deine Auswahl. Ändert er Korb, Zielpreise oder Kaufplan, 
 seinem Browser; der Server rechnet mit ihr, speichert sie aber nicht. Links zu Wishlist und Sammlung, Schlüssel,
 gelesene Käufe, bezahlte Beträge, Protokoll und das Nintendo-Konto (Land, Guthaben, Ende der Mitgliedschaft)
 schickt der Server Gästen nicht. Der Kaufplan eines Gasts rechnet deshalb ohne dein Guthaben.
+In seinen Einstellungen sieht er nur seine Auswahl, die Ansicht, das Freischalten, Version und Quellen.
 
 Sind alle Geräte verloren, den Container neu starten; im Protokoll steht ein neuer Startcode. Dasselbe hilft, wenn
 die Liste der Geräte beschädigt ist: Dann bleibt das Tool gesperrt. Der Schutz gilt gegen
