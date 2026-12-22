@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.67"
+VERSION = "1.7.68"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.68", "22.12.2026", [
+        "Teilen sich die Tools eine Geräteliste, schaltest du den Gast-Modus jetzt für jedes Tool einzeln an und aus, und zwar von jedem Tool aus. Die Geräte gelten weiter überall.",
+        "Neu im Kasten „Gast-Modus“: „Wie ging das noch mal?“ erklärt in wenigen Sätzen, was bei einem neuen Gerät, einer neuen Adresse, einem neuen Tool oder ohne freigeschaltetes Gerät zu tun ist.",
+    ]),
     ("1.7.67", "22.12.2026", [
         "Gast-Modus: Pokédex, eShopKompass und VR-Navigator können sich jetzt eine Geräteliste teilen. Ein Gerät schaltest du dann einmal frei, und es gilt in allen Tools, auch unter ihrer IP-Adresse; entfernen genauso.",
         "Dafür braucht es einmal einen gemeinsamen Ordner im Stack, die Zeilen stehen in der README unter „Ein Gerät, alle Tools“. Ohne ihn bleibt alles wie bisher.",
