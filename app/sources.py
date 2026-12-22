@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.63"
+VERSION = "1.7.64"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.64", "22.12.2026", [
+        "Bricht beim Laden die Verbindung ab, bleibt die Seite nicht mehr leer: Sie lädt sich bis zu zweimal selbst neu und sagt danach, was fehlt. Bis die Daten da sind, steht „Lädt …“ da.",
+    ]),
     ("1.7.63", "22.12.2026", [
         "Gast-Modus: Ist die Liste der freigeschalteten Geräte beschädigt, bleibt das Tool jetzt gesperrt. Vorher durfte dann jeder wieder ändern. Hinein geht es mit dem Startcode.",
     ]),

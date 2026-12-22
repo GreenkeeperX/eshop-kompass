@@ -6,6 +6,27 @@
 <title>eShop-Kompass</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='16' y='25' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='32' fill='%23e60012'>e</text></svg>">
 <script>try{var t=localStorage.getItem("ek.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* 1.7.64: Bricht beim Laden eine Datei der Oberfläche weg, blieb die Seite leer. Jetzt lädt sie sich bis zu zweimal neu, mit
+   der Adresse vom Anfang (Daten eines Lesezeichens stehen hinter #); danach steht da, was fehlt. */
+(function(){
+  var adresse = location.href, fehlt = "", K = "ek.nochmal", n = 0;
+  try{ n = Number(sessionStorage.getItem(K)) || 0; }catch(e){ n = 2; }
+  window.addEventListener("error", function(e){
+    var el = e.target;
+    if(fehlt || !el || !(el.tagName === "SCRIPT" || el.tagName === "LINK")) return;
+    fehlt = (el.getAttribute("src") || el.getAttribute("href")).split("/").pop();
+    if(n >= 2) return;
+    try{ sessionStorage.setItem(K, n + 1); }catch(x){ n = 2; return; }
+    setTimeout(function(){ history.replaceState(null, "", adresse); location.reload(); }, 700 * (n + 1));
+  }, true);
+  window.addEventListener("load", function(){
+    if(fehlt && n < 2) return;
+    try{ sessionStorage.removeItem(K); }catch(e){}
+    if(fehlt) document.getElementById("main").innerHTML = '<div class="banner">Die Seite ist nicht vollständig angekommen (' + fehlt + ' fehlt). <a href="/">Neu laden</a></div>';
+  });
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +43,7 @@
   <nav id="nav" onscroll="navFade()"></nav>
   </div>
   <div id="neu" aria-live="polite"></div>
-  <main id="main"></main>
+  <main id="main"><p class="hint">Lädt …</p></main>
 </div>
 <dialog class="vl" id="verlauf"></dialog>
 <dialog class="vl" id="legend"></dialog>
