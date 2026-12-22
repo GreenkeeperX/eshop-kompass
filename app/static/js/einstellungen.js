@@ -82,6 +82,8 @@ function statusNeu(){
   if(y) y.innerHTML = sichListe();
   if(x && b.backup?.last?.at) x.textContent = `automatisch zuletzt ${srcWhen(b.backup.last.at)}`;
 }
+// Zustand als farbige Marke hinter einer Überschrift, in allen drei Tools gleich (1.7.72): ok, warn, bad, still
+const zustand = (art, text) => `<span class="badge ${art}">${text}</span>`;
 const WHY = {"taeglich": "täglich", "vor-einlesen": "vor dem Einlesen"};
 /* Automatische Sicherungen (1.7.65): herunterladen oder gleich einlesen; davor sichert der Server den jetzigen Stand */
 function sichListe(){
@@ -96,8 +98,8 @@ function statusKarte(){
   loadBetrieb();
   const b = S.betrieb;
   if(!b || b.error) return karte("set-status", "Status", b ? `<b class="bad">nicht geladen</b> (${esc(b.error)})` : "lädt …", "", true);
-  const st = b.level === "problem" ? `<b class="bad">${b.problems.length === 1 ? "1 Problem" : `${b.problems.length} Probleme`}</b>: ${esc(b.problems.concat(b.hints).join(", "))}`
-    : b.level === "hinweis" ? `<b class="warnc">${b.hints.length === 1 ? "1 Hinweis" : `${b.hints.length} Hinweise`}</b>: ${esc(b.hints.join(", "))}` : `<b class="gn">alles in Ordnung</b>`;
+  const st = b.level === "problem" ? `${zustand("bad", b.problems.length === 1 ? "1 Problem" : `${b.problems.length} Probleme`)}${b.hints.length ? ` ${zustand("warn", b.hints.length === 1 ? "1 Hinweis" : `${b.hints.length} Hinweise`)}` : ""} ${esc(b.problems.concat(b.hints).join(", "))} · `
+    : b.level === "hinweis" ? `${zustand("warn", b.hints.length === 1 ? "1 Hinweis" : `${b.hints.length} Hinweise`)} ${esc(b.hints.join(", "))} · ` : zustand("ok", "alles in Ordnung");
   const frei = b.disk.free_mb, tr = (l, v, tip) => `<tr${tip ? ` title="${esc(tip)}"` : ""}><td class="l">${l}</td><td class="l">${v}</td></tr>`;
   const last = b.backup.last, test = b.backup.check, L = b.leistung, s = S.state.settings, sy = S.state.status || {};
   const next = S.state.last_sync && s.auto_sync !== false ? new Date(+new Date(S.state.last_sync) + s.refresh_hours * 36e5) : null;
@@ -105,8 +107,8 @@ function statusKarte(){
   const mess = L.results.length ? `<div class="scroll"><table class="mini-t"><thead><tr><th class="l">Zeit</th><th class="l">Version</th>${L.results[0].wege.map(w => `<th class="l">${esc(w.name)}</th>`).join("")}<th class="l">Arbeitsspeicher</th></tr></thead><tbody>${L.results.map(x =>
     `<tr><td class="l">${srcWhen(x.at)}</td><td class="l">${esc(x.version)}</td>${x.wege.map(w => `<td class="l">${w.status === 200 ? `<span title="erste Antwort ${ms(w.erste_ms)}, ${fmtBytes(w.bytes)} gepackt">${ms(w.ms)}</span>` : `<span class="bad">${esc(w.fehler || "Fehler " + w.status)}</span>`}</td>`).join("")}<td class="l">${x.rss_mb ? Math.round(x.rss_mb) + " MB" : ""}</td></tr>`).join("")}</tbody></table></div>` : "";
   const zu = L.running || sy.running;
-  return karte("set-status", "Status", `${st} <span class="nb">· ${fmtBytes(b.data_bytes)} belegt${frei != null ? `, ${fmtBytes(frei * 1048576)} frei` : ""}</span>`, `
-    <table class="mini-t"><tbody>
+  return karte("set-status", "Status", `${st} <span class="nb">${fmtBytes(b.data_bytes)} belegt${frei != null ? `, ${fmtBytes(frei * 1048576)} frei` : ""}</span>`, `
+    <table class="mini-t kv"><tbody>
     ${tr("Version", esc(b.version))}
     ${tr("Letzter Abgleich", S.state.last_sync ? srcWhen(S.state.last_sync) + (sy.running ? ", läuft gerade" : sy.ok === false ? ` <span class="bad">der jüngste schlug fehl</span>` : "") : `<span class="mut">noch keiner</span>`)}
     ${tr("Nächster Abgleich", next ? next < new Date() ? "in Kürze" : "ca. " + srcWhen(next.toISOString()) : `<span class="mut">${s.auto_sync === false ? "nur von Hand" : ""}</span>`)}
@@ -114,7 +116,7 @@ function statusKarte(){
     ${tr("Wiederherstellungstest", test.at ? `${test.ok ? `<span class="gn">ok</span>` : `<span class="bad">fehlgeschlagen</span>`} ${srcWhen(test.at)}${test.ok ? "" : ` <span class="mut">${esc(test.error || "")}</span>`}` : `<span class="mut">noch keiner</span>`, "Einmal im Monat: die jüngste Sicherung in einem temporären Ordner einlesen, vergleichen und damit rechnen; deine Dateien bleiben unberührt")}
     ${tr("Arbeitsspeicher", b.memory.rss_mb ? `${Math.round(b.memory.rss_mb)} MB <span class="mut">(höchstens ${Math.round(b.memory.peak_mb)} MB seit dem Start)</span>` : "")}
     </tbody></table>
-    ${speicherBox(`${fmtBytes(b.data_bytes)}${frei != null ? `, frei ${fmtBytes(frei * 1048576)} von ${fmtBytes(b.disk.total_mb * 1048576)}` : ""}`)}
+    ${speicherBox(`${fmtBytes(b.data_bytes)} belegt${frei != null ? `, ${fmtBytes(frei * 1048576)} frei von ${fmtBytes(b.disk.total_mb * 1048576)}` : ""}`)}
     <details class="fold" data-k="leistung" ${S.folds.leistung ? "open" : ""}><summary class="hint">Leistungstest <span class="mut">(${L.running ? "läuft" : L.results.length ? `zuletzt ${srcWhen(L.results[0].at)}` : "noch keiner"})</span></summary>
     <p class="hint">Misst, wie schnell der Server mit deinen Daten antwortet. Er fragt nur sich selbst, kein Netz, und speichert nichts außer dem Ergebnis; nie während eines Abgleichs.</p>
     <p style="margin:6px 0"><button type="button" data-act="leistung" ${zu ? "disabled" : ""}>${L.running ? "Misst …" : "Leistung messen"}</button></p>${mess}</details>`, true);
@@ -162,11 +164,12 @@ function viewSettings(){
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", kaufN, "Käufe offen"],
     ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
+  const next = S.state.last_sync ? new Date(+new Date(S.state.last_sync) + s.refresh_hours * 36e5) : null, nextT = next ? next < new Date() ? "in Kürze" : whenDay(next) + clock(next) : "";
   const sz = statusZahl(), sy = S.state.status || {}, lang = langSection(), kaeufe = eshopBox(), sich = S.betrieb?.backup?.last?.at;
   let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}" data-act="zeige" data-v="${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}${id === "set-status" ? `<span data-mark="status">${sz ? ` <b class="${sz[1]}">${sz[0]}</b>` : ""}</span>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
     ${statusKarte()}
     <form class="set" id="setForm">
-    ${karte("set-laender", "Länder", `${act.length} aktiv${s.current_country ? `, Konto in ${esc(country(s.current_country).name)}` : ""}${oldCards ? ` · <b class="warnc">Kartenpreise prüfen</b>` : ""}`, `
+    ${karte("set-laender", "Länder", `${act.length} aktiv${s.current_country ? `, Konto in ${esc(country(s.current_country).name)}` : ""}${oldCards ? ` ${zustand("warn", "Kartenpreise prüfen")}` : ""}`, `
     <div class="fields" style="max-width:380px"><label class="f" title="Für dieses Land gilt keine Mindestersparnis, du bist ja schon dort.">Konto steht aktuell in<select name="current_country"><option value="">nicht angegeben</option>${
       [...S.state.countries].filter(c => c.shop === c.code).sort((x, y) => x.name.localeCompare(y.name, "de")).map(c => sel(c.code, s.current_country, esc(c.name))).join("")}</select></label></div>
     <details class="fold" data-k="setcountries" ${S.folds.setcountries ? "open" : ""}><summary class="hint">Länder, Zahlwege und Guthabenkarten <span class="mut">(${act.length} aktiv${off.length ? `, ${off.length} weitere` : ""})</span></summary>
@@ -192,8 +195,8 @@ function viewSettings(){
     <div class="fields" style="max-width:640px;grid-template-columns:repeat(3,1fr)"><label class="f">Top bis Faktor<input name="eur_top" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.top)}"></label><label class="f">gut bis<input name="eur_good" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.good)}"></label><label class="f">okay bis<input name="eur_ok" type="text" inputmode="decimal" value="${dc(s.eur_card_steps.ok)}"></label></div></details>
     </details>`)}</form>
     ${karte("sprachen", "Sprachen prüfen", lang.info, lang.html, !lang.offen)}
-    ${karte("set-kaeufe", "Käufe aus dem eShop", kaeufe.info + (kaufN ? ` · <b class="warnc">${kaufN} offen</b>` : ""), kaeufe.html, !kaufN && !!er.length)}
-    ${karte("set-quellen", "Abgleich", `${sy.running ? "läuft" : S.state.last_sync ? `Stand ${srcWhen(S.state.last_sync)}` : "noch keiner"}${s.auto_sync === false ? " · nur von Hand" : ""}${badSrc ? ` · <b class="bad">${badSrc} mit Problem</b>` : ""}${contra ? ` · <b class="warnc">${contra === 1 ? "1 Widerspruch" : `${contra} Widersprüche`}</b>` : ""}`, `
+    ${karte("set-kaeufe", "Käufe aus dem eShop", kaeufe.info + (kaufN ? ` ${zustand("warn", `${kaufN} offen`)}` : ""), kaeufe.html, !kaufN && !!er.length)}
+    ${karte("set-quellen", "Abgleich", `${[sy.running && zustand("still", "läuft"), sy.ok === false && !sy.running && zustand("bad", "fehlgeschlagen"), badSrc && zustand("bad", `${badSrc === 1 ? "1 Quelle" : `${badSrc} Quellen`} mit Problem`), contra && zustand("warn", contra === 1 ? "1 Widerspruch" : `${contra} Widersprüche`)].filter(Boolean).join(" ") || (S.state.last_sync ? zustand("ok", "alles ok") : "")} ${S.state.last_sync ? `Stand ${stamp(new Date(S.state.last_sync) / 1000)}` : "noch keiner"}${s.auto_sync === false ? " · nur von Hand" : nextT && !sy.running ? ` · nächster ${nextT}` : ""}`, `
     <p class="autos" title="Wie oft Wishlist und Preise neu geholt werden. Wechselkurse nur, wenn die Quelle neue hat (einmal am Tag); was sonst wie oft geholt wird, steht in docs/abrufe.md. Ohne Häkchen gleicht das Tool nur ab, wenn du „Aktualisieren“ klickst."><label><input form="setForm" type="checkbox" name="auto_sync" ${s.auto_sync !== false ? "checked" : ""}> automatisch alle</label> <input form="setForm" class="numh" name="refresh_hours" type="number" step="1" min="1" value="${s.refresh_hours}" aria-label="Stunden zwischen zwei Abgleichen"> Stunden</p>
     <p style="margin-top:10px"><button type="button" class="primary slimp" data-act="sync" ${S.state.status && S.state.status.running ? "disabled" : ""} title="Wie „Aktualisieren“ oben: Abgleich von Hand, übergeht Ruhezeiten, nicht Sperren">${S.state.status && S.state.status.running ? "Abgleich läuft …" : "Aktualisieren"}</button> <button type="button" data-act="diag">Verbindung testen</button></p>
     <p class="hint">Wechselkurse vom ${esc(fxStamp())}, die Quelle erneuert sie einmal am Tag.</p>
@@ -212,7 +215,7 @@ function viewSettings(){
       <label><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label>
       <a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a></p>
     <div id="sichliste">${sichListe()}</div>`)}
-    ${karte("set-gast", "Gast-Modus", S.state.zugang && S.state.zugang.an ? `<b class="gn">an</b>` : "aus", `<div id="zugang"></div>`, true)}`;
+    ${karte("set-gast", "Gast-Modus", S.state.zugang && S.state.zugang.an ? zustand("ok", "an") : "aus", `<div id="zugang"></div>`, true)}`;
   return h;
 }
 /* Speicherplatz des Datenordners (1.7.49, wie im Pokédex und im VR-Navigator): Teile nach Größe mit Balken, jede Stufe
@@ -268,7 +271,7 @@ function keysBox(){
 function srcSummary(){
   const all = S.state.sources || [], seen = all.filter(x => x.at), bad = seen.filter(x => x.ok === false);
   if(!seen.length) return `<span class="mut">noch nicht gelaufen</span>`;
-  return `<b class="gn">${seen.length - bad.length}</b> ok${bad.length ? `, <b class="warnc">${bad.length}</b> mit Problem (${bad.map(x => esc(x.label)).join(", ")})` : ""}`;
+  return `${zustand("ok", `${seen.length - bad.length} ok`)}${bad.length ? ` ${zustand("bad", `${bad.length} mit Problem`)} <span class="mut">${bad.map(x => esc(x.label)).join(", ")}</span>` : ""}`;
 }
 // 1.7.53: Zeitpunkt in der Zeile je Quelle; bei einem Problem darunter, wann die Quelle zuletzt erfolgreich war
 const srcWhen = iso => iso ? esc(dmy(iso)) + ", " + esc(new Date(iso).toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"})) : "";
