@@ -4,8 +4,9 @@ Vergleicht die Titel deiner DekuDeals-Wishlist über mehrere Nintendo-eShops,
 rechnet in Euro um und schnürt je Land das günstigste Paket inklusive
 Guthabenkarten, Rest und Füllartikeln.
 
-**Neu in 1.7.61 bis 1.7.63:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
+**Neu in 1.7.61 bis 1.7.64:** Gast-Modus. Eingeschaltet ändern nur noch freigeschaltete Geräte etwas, alle anderen sehen und
 rechnen ([Gast-Modus](#gast-modus)). Weitere Geräte schaltest du per QR-Code, Link oder Kurzcode frei.
+Bricht beim Laden die Verbindung ab, lädt die Seite sich selbst neu, statt leer zu bleiben.
 
 **Neu in 1.7.40 bis 1.7.60:** Wishlist und Sammlung · Spiele zeigen Bilder: Rechts in der Leiste wählst du
 zwischen Liste, Vorschau, Kacheln und Plakat. Fährst du mit der Maus über einen Namen, zeigt eine Karte

@@ -5631,14 +5631,46 @@ class UiContractTest(unittest.TestCase):
         with mock.patch.object(zugang, "_lesen", lambda: {"an": True, "geraete": []}):
             self.selbsttest(gast=True)
 
-    def selbsttest(self, gast=False):
-        # Braucht ein Chromium (in GitHub Actions vorhanden); ohne wird der Test übersprungen
-        import glob
-        import re as re_
-        import shutil
+    def test_verlorene_datei_beim_laden(self):
+        """1.7.64: Kommt eine Datei der Oberfläche nicht an, lädt die Seite sich neu, statt leer zu bleiben. Fehlt sie auch beim
+        dritten Mal, steht da, was los ist. Der Teil hinter # bleibt dabei stehen."""
         import subprocess
         import threading
         from http.server import ThreadingHTTPServer
+        browser, base = self.browser(), self.server.Handler
+        for fehler, text in ((1, "Konto steht in"), (99, "Die Seite ist nicht vollständig angekommen (ereignisse.js fehlt)")):
+            rest, seiten = [fehler], []
+            # In einem Rahmen, sonst gäbe Chromium schon die erste, leere Seite aus
+            rahmen = ("<!doctype html><iframe id=f src='/#set-gast'></iframe><pre id=out></pre><script>setInterval(() => { const m = "
+                      "f.contentDocument.getElementById('main'); if(m) out.textContent = f.contentWindow.location.hash + m.textContent; }, 100)</script>").encode()
+
+            class Handler(base):
+                def do_GET(self):
+                    self._cookie = None
+                    if self.path == "/rahmen":
+                        return self._send(200, rahmen, "text/html; charset=utf-8")
+                    seiten.extend([1] if self.path == "/" else [])
+                    if self.path == "/js/ereignisse.js" and rest[0] > 0:
+                        rest[0] -= 1
+                        return self._send(502, b"Bad Gateway", "text/html")
+                    return base.do_GET(self)
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                out = subprocess.run([browser, "--headless", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=15000", "--dump-dom",
+                                      f"http://127.0.0.1:{srv.server_port}/rahmen"], capture_output=True, text=True, timeout=120).stdout
+            finally:
+                srv.shutdown()
+                srv.server_close()
+            main = out.split('<pre id="out">')[1].split("</pre>")[0]
+            self.assertTrue(main.startswith("#set-gast"), main[:300])
+            self.assertIn(text, main, main[:300])
+            self.assertEqual(len(seiten), 2 if fehler == 1 else 3)
+
+    def browser(self):
+        # Braucht ein Chromium (in GitHub Actions vorhanden); ohne wird der Test übersprungen
+        import glob
+        import shutil
         browser = os.environ.get("CHROME_BIN") or next((shutil.which(n) for n in (
             "chromium", "chromium-browser", "google-chrome", "google-chrome-stable") if shutil.which(n)), None) \
             or next(iter(sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"))), None)
@@ -5648,6 +5680,14 @@ class UiContractTest(unittest.TestCase):
             if os.environ.get("CI"):
                 self.fail("kein Chromium gefunden, Oberflächentest in CI nicht übersprungen")
             self.skipTest("kein Chromium gefunden")
+        return browser
+
+    def selbsttest(self, gast=False):
+        import re as re_
+        import subprocess
+        import threading
+        from http.server import ThreadingHTTPServer
+        browser = self.browser()
         with open(os.path.join(os.path.dirname(__file__), "ui_selbsttest.html"), encoding="utf-8") as f:
             probe_page = f.read().encode()
         base, codes = self.server.Handler, []

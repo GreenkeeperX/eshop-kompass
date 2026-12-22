@@ -456,6 +456,12 @@ eine Zeile „Kleinkram in Land: n Titel, zusammen …“ mit grün „reicht f�
 „alle dazunehmen“ (ohne Schritt: „in die Länderkarte“). Die Grenze steht
 in Einstellungen, Regeln („Kleinkram unter … €“), im Regelsatz darüber und in der Legende bei „kaufen“.
 
+## Laden der Seite
+
+Bis die Daten da sind, steht „Lädt …“ in `#main`. Kommt `style.css` oder ein Skript nicht an (1.7.64), lädt die Seite sich
+bis zu zweimal neu (Skript im Kopf von `index.html`, Zähler `ek.nochmal` nur für diesen Tab), mit der Adresse vom Anfang;
+danach nennt eine Meldung die fehlende Datei. Bricht nur das Lesen der Daten ab, wiederholt `apiText` die Anfrage.
+
 ## Kopfleiste
 
 Kopf und Reiter kommen beim Scrollen mit. Erst nach 300 px weiter nach unten blenden sie sich
