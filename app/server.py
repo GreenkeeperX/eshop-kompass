@@ -362,6 +362,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/status":
                 # ohne data.json zu lesen (1.7.32), siehe store.last_sync
                 self._send(200, dict(status_for(w), last_sync=store.last_sync()))
+            elif path == "/anmelden":
+                self._send(200, zugang.SEITE, "text/html; charset=utf-8")
             elif path == "/healthz":
                 ok, why = health()
                 self._send(200 if ok else 503, {"ok": ok, "why": why, "version": sources.VERSION})
@@ -426,7 +428,7 @@ class Handler(BaseHTTPRequestHandler):
             # Eine Sicherung wächst mit Preisaufzeichnung und Kaufverlauf über 1 MB (0.99.2)
             body = self._body(50_000_000 if path == "/api/import" else 1_000_000)
             if path == "/api/zugang":
-                antwort, self._cookie = zugang.anfrage(body, w, self.client_address[0])
+                antwort, self._cookie = zugang.anfrage(body, w, self.client_address[0], self.headers.get("Host") or "")
                 self._send(200, antwort)
             elif path in ("/api/state", "/api/kaufplan"):
                 # Für einen Gast (1.7.61): dieselbe Antwort wie beim Lesen, gerechnet mit seiner eigenen Auswahl (`ui`)
