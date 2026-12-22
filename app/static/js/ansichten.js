@@ -50,7 +50,7 @@ const EV_KW = 960, EV_KDONE = new Set(), EV_KQ = [];
 let evKBusy = false;
 function evKlein(img){
   const src = img.getAttribute("src") || "";
-  if(!src.endsWith("&k=1") || img.naturalWidth < EV_KW * 1.25 || EV_KDONE.has(src)) return;
+  if(Zugang.gast() || !src.endsWith("&k=1") || img.naturalWidth < EV_KW * 1.25 || EV_KDONE.has(src)) return;
   EV_KDONE.add(src);
   EV_KQ.push(img);
   evKNext();

@@ -251,6 +251,7 @@ const dmy = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleD
 const dm = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit"}); };
 async function openVerlauf(slug){
   const v = await api("/api/verlauf?slug=" + encodeURIComponent(slug));
+  if(Zugang.gast()) v.target = S.ui.targets[slug] ?? null;       // sein eigener Zielpreis liegt nur im Browser
   // Sichtbar: Deutschland und jedes Land, in dem es ein Angebot gab
   S.vl = {data: v, show: new Set(v.countries.filter(c => c.code === "DE" || c.sale_count).map(c => c.code))};
   drawVerlauf();
@@ -260,7 +261,7 @@ async function openVerlauf(slug){
 function drawVerlauf(){
   const v = S.vl.data, d = $("verlauf");
   const color = code => code === "DE" ? "var(--ink)" : LINE_COLORS[v.countries.findIndex(c => c.code === code) % LINE_COLORS.length];
-  let h = `<header><h2>${esc(v.title)}</h2><a class="mini" href="/api/fall?slug=${encodeURIComponent(v.slug)}" download="fall-${esc(v.slug)}.json" title="Alle Daten dieses Titels als Datei (Preise, Tiefstwerte, Verlauf, Karten, Kurse, Einstellungen ohne Wishlist-Link). Schickst du sie mir, kann ich deinen Fall genau nachrechnen.">Fall exportieren</a><button class="vlx" data-act="vlclose" autofocus title="Schließen (auch Esc oder Klick daneben)" aria-label="Schließen">✕</button></header>`;
+  let h = `<header><h2>${esc(v.title)}</h2>${Zugang.gast() ? "" : `<a class="mini" href="/api/fall?slug=${encodeURIComponent(v.slug)}" download="fall-${esc(v.slug)}.json" title="Alle Daten dieses Titels als Datei (Preise, Tiefstwerte, Verlauf, Karten, Kurse, Einstellungen ohne Wishlist-Link). Schickst du sie mir, kann ich deinen Fall genau nachrechnen.">Fall exportieren</a>`}<button class="vlx" data-act="vlclose" autofocus title="Schließen (auch Esc oder Klick daneben)" aria-label="Schließen">✕</button></header>`;
   if(!v.countries.length){
     d.innerHTML = h + `<p class="hint">Noch keine Aufzeichnung für diesen Titel. Jeder Abgleich hält fest, wenn sich ein Preis ändert.</p>`;
     return;

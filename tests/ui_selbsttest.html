@@ -17,6 +17,15 @@ f.addEventListener("load", () => {
   const run = async () => {
     try{
       const byId = id => w.document.getElementById(id);
+      // Gast-Modus (1.7.61): Marke in der Kopfzeile, kein „Aktualisieren“, Korb nur im Browser
+      const guest = res.guest = w.eval("Zugang.gast()");
+      if(guest !== !!byId("zg-marke") || guest !== (w.getComputedStyle(byId("syncBtn")).display === "none")) throw new Error("Kopfzeile passt nicht zum Gast-Modus");
+      if(guest){
+        await w.eval("change('Probe', () => { S.ui.basket = [S.state.matrix.rows[0].slug]; })");
+        await w.eval("refresh()");
+        if(w.eval("(S.ui.basket || []).length") !== 1 || !w.localStorage.getItem("ek.gast")) throw new Error("Die Auswahl des Gasts geht verloren");
+        await w.eval("localStorage.removeItem(GAST_UI), refresh()");
+      }
       // Version wie im Pokédex (1.7.35): Pille in der Kopfzeile, Hinweis mit Punkten, Dialog mit ganzer Geschichte
       const version = w.eval("S.state.version"), box = byId("neu"), pill = byId("ver"), dialog = byId("vdlg");
       if(pill.hidden || pill.textContent !== "v" + version || pill.classList.contains("frisch")) throw new Error("Versionspille fehlt oder ist beim Erstbesuch farbig");

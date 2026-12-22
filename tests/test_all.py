@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["DATA_DIR"] = tempfile.mkdtemp()
 
-from app import countries, kaufplan, planner, sources, store, sync  # noqa: E402
+from app import countries, kaufplan, planner, sources, store, sync, zugang  # noqa: E402
 
 NOW = datetime(2026, 10, 11, 17, 0, tzinfo=timezone.utc)
 
@@ -5622,6 +5622,14 @@ class UiContractTest(unittest.TestCase):
             self.assertEqual(fields - used, set(), f"{name}: liest die Oberfläche nicht mehr, aus dem Vertrag nehmen")
 
     def test_phone_width_without_overflow_or_errors(self):
+        self.selbsttest()
+
+    def test_als_gast(self):
+        """1.7.61: Dieselbe Runde durch alle Ansichten als Gast, ohne Skriptfehler und ohne abgelehnte Anfrage."""
+        with mock.patch.object(zugang, "_lesen", lambda: {"an": True, "geraete": []}):
+            self.selbsttest(gast=True)
+
+    def selbsttest(self, gast=False):
         # Braucht ein Chromium (in GitHub Actions vorhanden); ohne wird der Test übersprungen
         import glob
         import re as re_
@@ -5640,9 +5648,13 @@ class UiContractTest(unittest.TestCase):
             self.skipTest("kein Chromium gefunden")
         with open(os.path.join(os.path.dirname(__file__), "ui_selbsttest.html"), encoding="utf-8") as f:
             probe_page = f.read().encode()
-        base = self.server.Handler
+        base, codes = self.server.Handler, []
 
         class Handler(base):
+            def send_response(self, code, *a):
+                codes.append((code, self.command, self.path.split("?")[0]))
+                base.send_response(self, code, *a)
+
             def do_GET(self):
                 if self.path == "/selbsttest":
                     self.send_response(200)
@@ -5669,6 +5681,8 @@ class UiContractTest(unittest.TestCase):
         res = json.loads(html.unescape(m.group(1)) or "null")
         self.assertTrue(res, out.stdout[-500:])
         self.assertEqual(res["errors"], [])
+        self.assertEqual([c for c in codes if c[0] >= 400 and c[2] not in ("/bild", "/favicon.ico")], [])
+        self.assertEqual(res["guest"], gast)
         probe = res["tabs"].pop("probe")
         self.assertTrue(probe["wide"], "Der Prüfer erkennt einen zu breiten Kasten nicht")
         self.assertGreaterEqual(len(res["tabs"]), 8)
@@ -5720,6 +5734,167 @@ class UiThemeTest(unittest.TestCase):
         self.assertEqual(tokens(auto.group(1)), tokens(chosen.group(1)))
         self.assertIn('localStorage.getItem("ek.theme")', page)   # vor dem ersten Zeichnen
 
+
+
+class GastTest(unittest.TestCase):
+    """1.7.61: Gast-Modus (app/zugang.py): Einschalten mit Startcode, Geräte, Kurzcode, und was ein Gast darf."""
+
+    def setUp(self):
+        import threading
+        from http.server import ThreadingHTTPServer
+        from app import server
+        self.server = server
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        patch = mock.patch.object(store, "DATA_DIR", self.dir)
+        patch.start()
+        self.addCleanup(patch.stop)
+        zugang._kurz.clear()
+        zugang._falsch.clear()
+        data, settings = ui_sample()
+        store.save_data(data)
+        store.save_settings(dict(settings, wishlist_url="https://deku.example/erfunden1", current_country="NO",
+                                 nso_until="2027-01-02", countries={"NO": {"enabled": True, "balance": 77.5}}))
+        store.save_ui({"basket": ["long-1"], "targets": {"long-1": 3}})
+        store.save_purchases([{"at": "2026-10-02T10:00:00+00:00", "code": "NO", "slugs": ["long-5"], "titles": ["Fünf"],
+                               "cost": 12.34, "de": 20, "games": 12.34, "rest": 0, "currency": "NOK"}])
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        self.port = srv.server_port
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+
+    def ruf(self, weg, rumpf=None, cookie="", ctype="application/json"):
+        """(Status, Kopfzeilen, Antwort als JSON)"""
+        import http.client
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
+        kopf = {"Cookie": cookie} if cookie else {}
+        if rumpf is None:
+            c.request("GET", weg, headers=kopf)
+        else:
+            c.request("POST", weg, body=json.dumps(rumpf), headers={"Content-Type": ctype, **kopf})
+        r = c.getresponse()
+        text = r.read()
+        c.close()
+        return r.status, r.headers, json.loads(text) if "json" in (r.headers.get("Content-Type") or "") else text
+
+    def aktion(self, status=200, cookie="", **rumpf):
+        code, kopf, body = self.ruf("/api/zugang", rumpf, cookie)
+        self.assertEqual(code, status, body)
+        return body, (kopf.get("Set-Cookie") or "").split(";")[0]
+
+    def einschalten(self):
+        antwort, cookie = self.aktion(aktion="einschalten", code=zugang.startcode(), name="Erstes Gerät")
+        self.assertTrue(antwort["an"] and antwort["admin"] and cookie.startswith("eshop_geraet="))
+        return cookie
+
+    def dateien(self):
+        out = {}
+        for n in sorted(os.listdir(self.dir)):
+            with open(os.path.join(self.dir, n), "rb") as f:
+                out[n] = f.read()
+        return out
+
+    def test_aus_ist_alles_wie_vorher(self):
+        st = self.ruf("/api/state")[2]
+        self.assertEqual(st["zugang"], {"an": False, "admin": True})
+        self.assertIn("erfunden1", st["settings"]["wishlist_url"])
+        self.assertEqual(self.ruf("/api/ui", {"plan_good": True})[0], 200)
+        self.assertTrue(store.load_ui()["plan_good"])
+        self.assertEqual(self.ruf("/api/export")[0], 200)
+        self.assertNotIn(zugang.DATEI, os.listdir(self.dir))
+
+    def test_jeder_weg_hat_genau_eine_klasse(self):
+        """Ein neuer Weg muss eingeordnet werden; ohne Eintrag wäre er für Gäste gesperrt, aber niemand hätte es entschieden."""
+        s = self.server
+        with open(s.__file__, encoding="utf-8") as f:
+            lesen, schreiben = f.read().split("def do_GET(self)")[1].split("def do_POST(self)")
+        wege = lambda text: set(re.findall(r'"(/api/[a-z_/]+)"', text))
+        self.assertEqual(wege(lesen), s.GAST_FREI | s.ADMIN_LESEN)
+        self.assertEqual(wege(schreiben), s.GAST_FREI_POST | s.ADMIN_POST)
+        self.assertFalse(s.GAST_FREI & s.ADMIN_LESEN or s.GAST_FREI_POST & s.ADMIN_POST)
+
+    def test_gast_aendert_nichts(self):
+        admin, s = self.einschalten(), self.server
+        vorher = self.dateien()
+        for weg in sorted(s.ADMIN_POST):
+            code, _, body = self.ruf(weg, {"plan_good": True, "text": "x"}, ctype="image/jpeg" if "bild" in weg else "application/json")
+            self.assertEqual((code, body["gast"]), (403, "admin"), weg)
+        for weg in sorted(s.ADMIN_LESEN):
+            code, _, body = self.ruf(weg + "?slug=long-1")
+            self.assertEqual((code, set(body)), (403, {"error", "gast"}), weg)
+        for weg in sorted(s.GAST_FREI):
+            self.assertEqual(self.ruf(weg + "?slug=long-1")[0], 200, weg)
+        eigen = {"basket": ["long-2"], "ui": {"basket": ["long-2"], "targets": {"long-2": 1}, "plan_good": True}}
+        for weg in sorted(s.GAST_FREI_POST - {"/api/zugang"}):
+            self.assertEqual(self.ruf(weg, eigen)[0], 200, weg)
+        for weg in ("/", "/healthz", "/js/zugang.js"):
+            self.assertEqual(self.ruf(weg)[0], 200, weg)
+        self.assertEqual(self.dateien(), vorher)
+        self.assertEqual(self.ruf("/api/ui", {"plan_good": True}, admin)[0], 200)
+        self.assertEqual(self.ruf("/api/export", cookie=admin)[0], 200)
+
+    def test_gast_bekommt_keine_eigenen_angaben(self):
+        admin = self.einschalten()
+        sync.status["log"].append("10:00:00 Protokollzeile")
+        self.addCleanup(sync.status["log"].clear)
+        st = self.ruf("/api/state")[2]
+        self.assertEqual(st["zugang"], {"an": True, "admin": False})
+        e = st["settings"]
+        self.assertEqual((e["wishlist_url"], e["collection_url"], e["current_country"], e["nso_until"]), ("", "", "", ""))
+        self.assertEqual({c["balance"] for c in e["countries"].values()}, {0})
+        self.assertEqual({k: st[k] for k in self.server.GAST_LEER}, self.server.GAST_LEER)
+        self.assertEqual((st["status"]["log"], st["nso"]["until"], st["nso"]["suggest"]), ([], "", None))
+        self.assertEqual(st["ui"]["targets"], {"long-1": 3})                  # die Auswahl des Servers sieht er
+        self.assertEqual(self.ruf("/api/status")[2]["log"], [])
+        for text in (st, self.ruf("/api/plaene", {})[2], self.ruf("/api/kaufplan")[2], self.ruf("/api/status")[2]):
+            for geheim in ("erfunden1", "Protokollzeile", "77.5", "12.34"):
+                self.assertNotIn(geheim, json.dumps(text))
+        self.assertIn("long-5", self.ruf("/api/kaufplan")[2]["bought_slugs"])        # gekauft bleibt gekauft
+        alles = self.ruf("/api/state", cookie=admin)[2]
+        self.assertEqual((alles["settings"]["countries"]["NO"]["balance"], alles["nso"]["until"]), (77.5, "2027-01-02"))
+        self.assertTrue(self.ruf("/api/kaufplan", cookie=admin)[2]["bought"])
+
+    def test_gast_rechnet_mit_eigener_auswahl(self):
+        self.einschalten()
+        ziel = lambda st, slug: next(r["target"] for r in st["radar"] if r["slug"] == slug)
+        ui = {"basket": ["long-2"], "targets": {"long-2": 4.5}, "plan_skip": {"BR": ["long-3"]}}
+        st = self.ruf("/api/state", {"ui": ui})[2]
+        self.assertEqual((ziel(st, "long-1"), ziel(st, "long-2"), st["ui"]["basket"]), (None, 4.5, ["long-2"]))
+        plan = self.ruf("/api/plaene", {"basket": ["long-2"], "ui": ui})[2]
+        self.assertTrue(all(i["slug"] == "long-2" for p in plan["bplans"] for i in p["items"]))
+        self.assertEqual(plan["kauf"], self.ruf("/api/kaufplan", {"ui": ui})[2])
+        self.assertEqual(self.ruf("/api/state", {"ui": "kaputt"})[0], 200)
+        self.assertEqual(ziel(self.ruf("/api/state")[2], "long-1"), 3)
+        self.assertEqual(store.load_ui()["basket"], ["long-1"])
+
+    def test_geraete_und_codes(self):
+        admin = self.einschalten()
+        kurz = self.aktion(cookie=admin, aktion="code")[0]
+        self.aktion(400, aktion="code")                        # ein Gast bekommt keinen Code
+        antwort, zweites = self.aktion(aktion="freischalten", code=kurz["code"].lower().replace("-", " "), name="  Zweites   Gerät ")
+        self.assertEqual([g["name"] for g in antwort["geraete"]], ["Erstes Gerät", "Zweites Gerät"])
+        self.assertEqual(self.ruf("/api/export", cookie=zweites)[0], 200)
+        self.aktion(400, aktion="freischalten", code=kurz["code"])                   # gilt einmal
+        self.aktion(cookie=admin, aktion="entfernen", id=antwort["geraet"])
+        self.assertEqual(self.ruf("/api/export", cookie=zweites)[0], 403)
+        for _ in range(zugang.VERSUCHE):
+            self.aktion(400, aktion="freischalten", code="FALSCH22")
+        self.assertIn("Zu viele", self.aktion(400, aktion="freischalten", code=zugang.startcode())[0]["error"])
+        zugang._falsch.clear()
+        self.assertTrue(self.aktion(aktion="freischalten", code=zugang.startcode())[0]["admin"])     # alle Geräte verloren
+        self.aktion(400, aktion="ausschalten")
+        self.aktion(cookie=admin, aktion="ausschalten")
+        self.assertEqual(self.ruf("/api/export")[0], 200)
+        with open(os.path.join(self.dir, zugang.DATEI), encoding="utf-8") as f:
+            self.assertNotIn(admin.split("=")[1], f.read())                          # nur die Prüfsumme
+        self.assertNotIn("geraete", json.dumps(self.ruf("/api/export")[2]))          # die Sicherung kennt die Geräte nicht
+
+    def test_grosser_rumpf_bekommt_eine_antwort(self):
+        """Der Rumpf eines abgelehnten Speicherns ist gelesen: der Browser bekommt die Antwort, keinen Abbruch."""
+        self.einschalten()
+        self.assertEqual(self.ruf("/api/eshop_history", {"text": "x" * 600_000})[0], 403)
 
 
 class ZeroTest(unittest.TestCase):

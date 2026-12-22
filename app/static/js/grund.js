@@ -79,9 +79,14 @@ async function api(path, body){
   const [r, text] = await apiText(path, body === undefined ? {} :
     {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}, body === undefined);
   const j = JSON.parse(text);
-  if(!r.ok) throw new Error(j.error || r.status);
+  if(!r.ok){
+    // Gast-Modus (1.7.61): eine Meldung für alle Wege; wer den Fehler fängt, zeigt mit `gast` keine zweite (failed)
+    if(j.gast) Zugang.abgelehnt(j.error);
+    throw Object.assign(new Error(j.error || r.status), {gast: j.gast});
+  }
   return j;
 }
+const failed = (err, text = "Fehler") => { if(!err.gast) toast(`${text}: ${err.message}`); };
 
 /* ---------- Zahlen, Zeiten, Links ---------- */
 const DIGITS = {};
@@ -318,8 +323,23 @@ function markTip(x, cur){
 
 /* ---------- Zustand ---------- */
 const planBody = (basket = []) => ({overrides:S.ui.overrides, must:[], basket});
-function saveUi(){ return api("/api/ui", S.ui).catch(err => toast("Nicht gespeichert: " + err.message)); }
+/* Ein Gast (1.7.61) beginnt mit der Auswahl des Servers. Seine erste Änderung an Korb, Zielpreisen oder Kaufplan macht
+   daraus eine eigene: Sie liegt nur in diesem Browser und geht zum Rechnen mit der Anfrage mit */
+const GAST_UI = "ek.gast";
+function guestUi(){
+  if(!Zugang.gast()) return null;
+  try{ return JSON.parse(localStorage.getItem(GAST_UI) || "null"); }catch(e){ return null; }
+}
+async function saveUi(){
+  if(Zugang.gast()){
+    try{ localStorage.setItem(GAST_UI, JSON.stringify(S.ui)); }catch(e){ toast("Nicht gemerkt: Der Browser speichert nichts"); }
+    return;
+  }
+  return api("/api/ui", S.ui).catch(err => failed(err, "Nicht gespeichert"));
+}
+const loadKauf = async () => { S.kauf = Zugang.gast() ? await api("/api/kaufplan", {ui: S.ui}) : await api("/api/kaufplan"); };
 function migrateLocal(){   // frühere Versionen merkten sich den Korb im Browser
+  if(Zugang.gast()) return;
   try{
     const b = JSON.parse(localStorage.getItem("ek.basket") || "null");
     const o = JSON.parse(localStorage.getItem("ek.overrides") || "null");
@@ -333,16 +353,20 @@ function migrateLocal(){   // frühere Versionen merkten sich den Korb im Browse
   }catch(e){}
 }
 async function loadPlans(save){
+  if(save && Zugang.gast()) await saveUi();
   // Länder zeigen immer die Körbe je Land; der gemeinsame Korb (Wishlist, Ansicht Korb) rechnet extra (0.59).
   // Alles in einer Anfrage (0.99): ein Datenstand für alle drei, und mit `save` speichert der Server
   // die Auswahl vorher, statt dass Speichern und Rechnen gleichzeitig laufen
-  const r = await api("/api/plaene", Object.assign({basket: S.ui.basket, overrides: S.ui.overrides}, save ? {ui: S.ui} : {}));
+  const r = await api("/api/plaene", Object.assign({basket: S.ui.basket, overrides: S.ui.overrides}, save || Zugang.gast() ? {ui: S.ui} : {}));
   S.plans = r.plans;
   S.bplans = r.bplans; S.mix = r.mix;
   S.kauf = r.kauf;
 }
 async function refresh(){
   S.state = await api("/api/state");
+  Zugang.setze(S.state.zugang);
+  const own = guestUi();       // eigene Zielpreise ändern die Urteile: der Server rechnet mit ihnen
+  if(own) S.state = await api("/api/state", {ui: own});
   S.ui = S.state.ui;
   if(S.dense === null) S.dense = S.ui.dense !== false;
   if(!S.lsort) S.lsort = S.ui.sort || "optimum";
@@ -486,6 +510,7 @@ async function showVersions(){
 $("vdlg").addEventListener("click", e => { if(e.target === $("vdlg")) $("vdlg").close(); });
 
 function banners(){
+  if(Zugang.gast()) return "";       // Hinweise zum Abgleich: nur für Geräte, die etwas daran ändern können
   let h = "";
   const st = S.state.status;
   if(!S.state.settings.wishlist_url)
@@ -571,7 +596,11 @@ function render(){
   else if(S.tab === "titel") keepImgs(m, banners() + (S.tview === "table" ? viewMatrix() : S.tview === "korb" ? (S.ui.basket ? viewCompare() : viewKorbEmpty()) : viewTitles()));
   else if(S.tab === "sammlung") keepImgs(m, banners() + (S.cview === "spiele" ? viewGames() : viewCollection()));
   else if(S.tab === "laender") m.innerHTML = banners() + viewCards();
-  else { m.innerHTML = viewSettings(); showLog(S.state.status.log); }
+  else {
+    const box = $("zugang");        // schon geladen: beim Neuzeichnen behalten, mit Kurzcode und halb Getipptem
+    m.innerHTML = viewSettings(); showLog(S.state.status.log);
+    if(box) $("zugang").replaceWith(box); else Zugang.kasten($("zugang"));
+  }
   // Tabellen mit eigenem Scrollkasten, fensterhoch: Titel-Tabelle und Korb (0.61)
   document.body.classList.toggle("fit", (S.tab === "titel" && (S.tview === "table" || S.tview === "korb" && !!document.querySelector(".fitbox"))) && innerWidth > 700);
   if(!document.body.classList.contains("fit")) showStick();

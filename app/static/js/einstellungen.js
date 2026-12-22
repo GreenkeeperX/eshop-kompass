@@ -24,7 +24,24 @@ function faktorCell(pi){
   const r = pi.rating && pi.rating.level && !["cheaper", "same", "dearer"].includes(pi.rating.level) ? pi.rating.text.split(",")[0] : "";
   return `<span title="${esc(tip)} · 1 € = ${(1 / pi.unit).toLocaleString("de-DE", {maximumFractionDigits: 3})} ${esc(pi.currency)}" class="${pi.factor < 1 ? "lvl-neg" : "lvl-pos"}">${est ? "≈ " : ""}${fac(pi.factor)}</span> <small class="hint">${how}${r ? `, ${esc(r)}` : ""}</small>`;
 }
+/* Einstellungen für Gäste (1.7.61): eine eigene kleine Seite. Was hier fehlt, schickt der Server ihnen gar nicht */
+const QUELLEN = [["DekuDeals", "https://www.dekudeals.com", "Wishlist, Sammlung, Tiefstpreise und Preisverläufe"],
+  ["Nintendo", "https://www.nintendo.com", "heutige Preise in den eShops, Sprachen, Bilder"],
+  ["titledb", "https://github.com/blawar/titledb", "Bilder und Sprachen"], ["IGDB", "https://www.igdb.com", "Spielmodi und Bilder"],
+  ["SteamGridDB", "https://www.steamgriddb.com", "Bilder, wo sonst keines bekannt ist"]];
+function viewGuestSettings(){
+  return `<section class="setc"><h3 class="sec">Gerät freischalten</h3><div id="zugang"></div></section>
+    <section class="setc"><h3 class="sec">Deine Auswahl</h3>
+    <p class="hint">Korb, Zielpreise und Änderungen am Kaufplan bleiben in diesem Browser und ändern hier für niemanden sonst etwas. Der Kaufplan rechnet ohne Guthaben auf dem Nintendo-Konto.</p>
+    <p style="margin-top:8px">${guestUi() ? `<button type="button" data-act="guestreset">Eigene Auswahl verwerfen</button>` : `<span class="mut">Noch nichts geändert: Du siehst die Auswahl des Servers.</span>`}</p></section>
+    <section class="setc"><h3 class="sec">Ansicht</h3><p>${THEMES.map(([k, ic, l]) => `<button type="button" data-act="thmset" data-v="${k}">${ic} ${l}</button>`).join(" ")}</p></section>
+    <section class="setc"><h3 class="sec">Version und Quellen</h3>
+    <p>eShop-Kompass ${esc(S.state.version)} <button type="button" class="link" data-act="neu">Was ist neu?</button></p>
+    <p class="hint">${S.state.last_sync ? `Preise vom ${esc(srcWhen(S.state.last_sync))}. ` : ""}Wechselkurse vom ${esc(fxStamp())}.</p>
+    <ul class="hint">${QUELLEN.map(([n, u, t]) => `<li><a class="tl" href="${u}" target="_blank" rel="noopener">${n}</a>: ${t}</li>`).join("")}</ul></section>`;
+}
 function viewSettings(){
+  if(Zugang.gast()) return viewGuestSettings();
   const s = S.state.settings, lv = S.state.levels;
   const sel = (v, cur, l) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${l}</option>`;
   const on = c => c.code === "DE" || s.countries[c.code].enabled;
@@ -64,7 +81,7 @@ function viewSettings(){
   const jump = [["set-laender", "Länder", oldCards, "Kartenpreise älter als 30 Tage"], ["set-regeln", "Regeln und Gebühren"],
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", er.filter(r => ["unknown", "ask", "plan"].includes(r.group)).length, "Käufe offen"],
-    ["set-quellen", "Quellen", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"]];
+    ["set-quellen", "Quellen", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
   let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
     <form class="set" id="setForm">
     <section class="setc"><h3 class="sec" id="set-laender">Länder</h3>
@@ -111,7 +128,8 @@ function viewSettings(){
     <p style="margin-top:8px"><a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a>
       <a class="btn" style="margin-left:8px" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
       <label style="margin-left:8px"><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label></p>
-    ${speicherBox()}</section>`;
+    ${speicherBox()}</section>
+    <section class="setc"><h3 class="sec" id="set-gast">Gast-Modus</h3><div id="zugang"></div></section>`;
   return h;
 }
 /* Speicherplatz des Datenordners (1.7.49, wie im Pokédex und im VR-Navigator): Teile nach Größe mit Balken, jede Stufe

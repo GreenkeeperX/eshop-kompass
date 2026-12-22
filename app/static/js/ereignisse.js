@@ -55,6 +55,7 @@ function dropFrom(code, s){
 }
 document.addEventListener("click", async e => {
   if(!e.target.closest(".thm")) themeMenu(false);
+  if(e.target.closest("#zg-marke")){ e.preventDefault(); go("settings"); return; }      // Marke „Gast“ in der Kopfzeile
   const el = e.target.closest("[data-act]");
   if(!el) return;
   const a = el.dataset.act, d = el.dataset;
@@ -62,6 +63,7 @@ document.addEventListener("click", async e => {
   if(el.closest("summary") && el.tagName === "BUTTON") e.preventDefault();
   try{
     if(a === "tab"){ go(d.tab); }
+    else if(a === "guestreset"){ localStorage.removeItem(GAST_UI); await refresh(); toast("Wieder die Auswahl des Servers"); }
     else if(a === "legend"){ openLegend(); }
     else if(a === "neu"){ await showVersions(); }
     else if(a === "neuok"){ versionSeen(); }
@@ -133,7 +135,7 @@ document.addEventListener("click", async e => {
       const m = S.state.nso, v = (m.variants || []).find(x => x.key === d.v);
       S.folds.nso = 1;
       if(v){ m.mine = v.key; m.rows = v.rows; m.champ = v.champ; S.state.settings.nso_variant = v.key; render(); }
-      await api("/api/settings", {nso_variant: d.v});
+      if(!Zugang.gast()) await api("/api/settings", {nso_variant: d.v});
       if(!v) await refresh();
     }
     else if(a === "nsoxadd"){
@@ -225,19 +227,19 @@ document.addEventListener("click", async e => {
       k[d.c] = a === "planskip" ? list.filter(x => x !== d.s).concat(d.s) : list.filter(x => x !== d.s);
       if(!k[d.c].length) delete k[d.c];
       const name = (rowOf(d.s) || {}).title || d.s;
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(a === "planskip" ? `${name} aus ${country(d.c).name} herausgenommen` : `${name} wieder im Plan`);
     }
     else if(a === "planreset"){
       delete (S.ui.plan_skip || {})[d.c]; delete (S.ui.plan_fill || {})[d.c];
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render(); toast(`${country(d.c).name} wie vorgeschlagen`);
+      await saveUi(); await loadKauf(); render(); toast(`${country(d.c).name} wie vorgeschlagen`);
     }
     else if(a === "tojetzt"){
       // Korb in den Kaufplan (1.3.0): als dazugenommene Titel in den Schritt dieses Lands
       const p = (S.bplans || []).find(x => x.code === d.c), slugs = p ? p.items.map(i => i.slug) : [];
       if(!slugs.length) return;
       fillStep(d.c, slugs);
-      await saveUi(); S.kauf = await api("/api/kaufplan"); go("jetzt");
+      await saveUi(); await loadKauf(); go("jetzt");
       const st = S.kauf.steps.find(x => x.code === d.c), got = st ? st.items.filter(i => slugs.includes(i.slug)).length : 0;
       toast(got === slugs.length ? `${got} Titel im Schritt ${country(d.c).name}`
         : `${got} von ${slugs.length} Titeln im Schritt ${country(d.c).name}; die übrigen stehen unter „Wartet“`);
@@ -258,22 +260,22 @@ document.addEventListener("click", async e => {
       if(!(n >= 0)){ toast("Kein gültiger Preis"); return; }
       const m = S.ui.plan_assume = S.ui.plan_assume || {};
       (m[d.c] = m[d.c] || {})[d.s] = n;
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(`${r.title || d.s}: Plan rechnet mit ${money(n, cur)} in ${country(d.c).name}`);
     }
     else if(a === "unassume" || a === "unassumeall"){
       const m = S.ui.plan_assume = S.ui.plan_assume || {};
       if(a === "unassumeall") S.ui.plan_assume = {};
       else if(m[d.c]){ delete m[d.c][d.s]; if(!Object.keys(m[d.c]).length) delete m[d.c]; }
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(a === "unassumeall" ? "Angenommene Preise verworfen" : "Annahme verworfen");
     }
     else if(a === "planresetall"){
       // Ganzer Plan wie vorgeschlagen (1.0.3), mit Rückgängig
       const prev = {skip: S.ui.plan_skip || {}, fill: S.ui.plan_fill || {}};
       S.ui.plan_skip = {}; S.ui.plan_fill = {};
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
-      toast("Plan wie vorgeschlagen", async () => { S.ui.plan_skip = prev.skip; S.ui.plan_fill = prev.fill; await saveUi(); S.kauf = await api("/api/kaufplan"); render(); });
+      await saveUi(); await loadKauf(); render();
+      toast("Plan wie vorgeschlagen", async () => { S.ui.plan_skip = prev.skip; S.ui.plan_fill = prev.fill; await saveUi(); await loadKauf(); render(); });
     }
     else if(a === "undrop"){
       const name = (rowOf(d.s) || {}).title || d.s;
@@ -295,7 +297,7 @@ document.addEventListener("click", async e => {
       const f = S.ui.plan_fill = S.ui.plan_fill || {};
       if(a === "planfill") fillStep(d.c, d.s.split(","));
       else { f[d.c] = (f[d.c] || []).filter(x => x !== d.s); if(!f[d.c].length) delete f[d.c]; }
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(a === "planfill" ? "Füllartikel im Plan" : "Füllartikel herausgenommen");
     }
     else if(a === "unbought"){ await api("/api/bought/undo", {}); toast("Letzter Kauf zurückgenommen"); await refresh(); }
@@ -372,7 +374,7 @@ document.addEventListener("click", async e => {
       l.textContent = S.diagText;
       l.scrollTop = 0;
     }
-  }catch(err){ toast("Fehler: " + err.message); }
+  }catch(err){ failed(err); }
 });
 document.addEventListener("change", async e => {
   const el = e.target, a = el.dataset.act;
@@ -392,14 +394,14 @@ document.addEventListener("change", async e => {
       // Aus „Wartet“ (bis 1.3 „Nicht im Plan“) in einen Schritt (0.97): wie „Titel dazunehmen“ dort
       const name = (rowOf(el.dataset.s) || {}).title || el.dataset.s;
       fillStep(el.value, [el.dataset.s]);
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(`${name} im Schritt ${country(el.value).name}`);
     }
     else if(a === "planpick" && el.value){
       const nm = el.selectedOptions[0].textContent.split(" · ")[0];
       const from = (S.kauf.steps || []).find(p => p.code !== el.dataset.c && p.items.some(i => i.slug === el.value));
       fillStep(el.dataset.c, [el.value]);
-      await saveUi(); S.kauf = await api("/api/kaufplan"); render();
+      await saveUi(); await loadKauf(); render();
       toast(from ? `${nm} von ${from.name} nach ${country(el.dataset.c).name} verschoben` : `${nm} im Plan`);
     }
     else if((a === "pick" || a === "bpick") && el.value){ addTo(el.dataset.c, [el.value]); await replan(); }
@@ -423,14 +425,14 @@ document.addEventListener("change", async e => {
       toast(a === "acct" ? (el.value ? `Konto steht in ${country(el.value).name}` : "Konto ohne Land") : "Guthaben gespeichert",
         async () => { await api("/api/settings", back); await refresh(); });
     }
-    else if(a === "plangood"){ S.ui.plan_good = el.checked; await saveUi(); S.kauf = await api("/api/kaufplan"); render(); }
+    else if(a === "plangood"){ S.ui.plan_good = el.checked; await saveUi(); await loadKauf(); render(); }
     else if(a === "target"){
       const v = num0(el.value);
       if(v > 0) S.ui.targets[el.dataset.s] = v; else delete S.ui.targets[el.dataset.s];
       await saveUi();
       await refresh();
     }
-  }catch(err){ toast("Fehler: " + err.message); }
+  }catch(err){ failed(err); }
 });
 document.addEventListener("input", e => {
   const el = e.target;
@@ -574,5 +576,5 @@ function jpHandOver(){
     : `<div class="box"><p>${ids ? "Die IDs kopieren und im Store-Tab ins Feld des Lesezeichens einfügen:" : "Gerade sind keine Japan-Titel offen."}</p>${ids ? `<textarea id="jpids" readonly rows="4" style="width:100%">${esc(ids)}</textarea> <button data-act="jpcopy">IDs kopieren</button>` : ""}</div>`;
   if(sent && ids) setTimeout(() => window.close(), 1500);
 }
-refresh().then(() => JPASK ? jpHandOver() : KAEUFE ? (S.tab = "sammlung", saveView(), eshopImport(KAEUFE).catch(err => toast("Fehler: " + err.message)))
-  : JPSPR && (S.tab = "settings", saveView(), render(), jpImport(JPSPR).then(() => { const t = $("sprachen"); if(t) t.scrollIntoView(); }, err => toast("Fehler: " + err.message)))).catch(err => { $("main").innerHTML = `<div class="banner">Server nicht erreichbar: ${esc(err.message)}</div>`; });
+refresh().then(() => JPASK ? jpHandOver() : KAEUFE ? (S.tab = "sammlung", saveView(), eshopImport(KAEUFE).catch(err => failed(err)))
+  : JPSPR && (S.tab = "settings", saveView(), render(), jpImport(JPSPR).then(() => { const t = $("sprachen"); if(t) t.scrollIntoView(); }, err => failed(err)))).catch(err => { $("main").innerHTML = `<div class="banner">Server nicht erreichbar: ${esc(err.message)}</div>`; });
