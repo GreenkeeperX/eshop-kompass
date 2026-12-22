@@ -5541,6 +5541,41 @@ class BetriebTest(unittest.TestCase):
         self.assertFalse(s.pruefen(self.now)["ok"])
         self.assertIn("Wiederherstellungstest fehlgeschlagen", self.gesamt()[1])
 
+    def test_wiederherstellung_behaelt_das_datum_der_kartenpreise(self):
+        """1.7.69: Einlesen setzte „Kartenpreise geprüft“ auf heute; der Test meldete deshalb settings.countries."""
+        s = self.sicherung
+        store.save_settings({"countries": {"DG": {"enabled": True, "cards": "50 = 41.50"}, "JP": {"cards": "1000", "balance": 12}}})
+        alt = store.load_settings()
+        alt["countries"]["DG"]["cards_checked"] = "2026-11-02"
+        alt["countries"]["JP"].update(cards_checked="2026-10-20", altes_feld=1)          # Feld einer früheren Version
+        alt["countries"]["XX"] = {"enabled": True}                                       # Land, das es nicht mehr gibt
+        store._save("settings.json", alt)
+        s.machen(now=self.now)
+        r = s.pruefen(self.now)
+        self.assertTrue(r["ok"], r)
+        # zurück aus der Sicherung, nachdem die Karten geändert waren
+        store.save_settings({"countries": {"DG": {"cards": "25 = 20.90"}}})
+        s.einlesen(s.lesen(s.dateien()[0]["file"]))
+        self.assertEqual([store.load_settings()["countries"][c]["cards_checked"] for c in ("DG", "JP")], ["2026-11-02", "2026-10-20"])
+        # eine fremde Datei bringt kein ungültiges Datum hinein
+        s.einlesen({"settings": {"countries": {"DG": {"cards": "50 = 41.50", "cards_checked": "<b>"}, "JP": None}}})
+        self.assertEqual(store.load_settings()["countries"]["DG"]["cards_checked"], "2026-11-02")
+
+    def test_wiederherstellungstest_nennt_das_feld_und_prueft_nach_dem_update(self):
+        s = self.sicherung
+        store.save_settings({"countries": {"JP": {"balance": 12}}})
+        s.machen(now=self.now)
+        alt = store.load_settings()
+        neu = json.loads(json.dumps(alt))
+        neu["countries"]["JP"]["balance"] = 0
+        self.assertEqual(s._anders(alt, neu), ["settings.countries.JP.balance"])
+        s._merken(check={"at": self.now.isoformat(), "ok": False, "error": "erfunden", "version": "1.0"})
+        s.taeglich(self.now + timedelta(minutes=5))                      # neue Version: gleich noch einmal
+        self.assertTrue(s.stand()["check"]["ok"])
+        s._merken(check={"at": self.now.isoformat(), "ok": False, "error": "erfunden", "version": sources.VERSION})
+        s.taeglich(self.now + timedelta(minutes=5))
+        self.assertFalse(s.stand()["check"]["ok"])                       # dieselbe Version: erst am nächsten Tag
+
     def gesamt(self, **st):
         data = {"last_sync": "2026-12-01T11:00:00+00:00", "sources": {}}
         v = {"data_ok": True, "has_data": True, "disk": {"free_mb": st.pop("frei", 9000)},
