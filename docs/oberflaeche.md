@@ -550,6 +550,10 @@ Flächen und Schrift (`--bg`, `--card`, `--ink`, `--ink-hi`, `--muted`, `--line`
 | Gewählt, hervorgehoben | `--accent` | `button.primary`, `.seg button.on`, `.fb.on`, `.kb.on` | Hauptknopf und gewählter Knopf, alle gleich hell (ab 1.7.5; `.fb.on` war in Textfarbe und blendete im Dunkeln, etwa „alle 119“). `.fb.on` nicht fett, sonst springt die Zeile |
 | Betonung ohne Wertung | `--accent` | `.lvl-neg`, `.pct.m-low` | Kurs-/Preisniveau unter 1 bzw. günstiger, ohne Urteil |
 
+Hell gefüllt (`button.primary`) ist nur der eine Knopf, für den ein Kasten, Formular oder Dialog da ist: „Aktualisieren“, „Speichern“,
+„Gast-Modus einschalten“, „Verstanden“. Höchstens einer je Kasten. Was dort nur selten gebraucht wird, etwa „Weiteres Gerät freischalten“, bleibt
+umrandet (Entscheidung 22.12.2026).
+
 ## Marken und Zeichen
 
 - ★ (gold): Einkaufspreis erreicht den Bestpreis (24 Monate, zählende Länder).

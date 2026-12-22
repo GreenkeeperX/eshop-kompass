@@ -1003,6 +1003,8 @@ div.dk>.dk-n{padding-left:16px}
 .zg-teilen > div{flex:1 1 200px;min-width:0}
 .zg-gross{display:block;font:600 24px/1.4 ui-monospace,monospace;letter-spacing:.08em}
 .zg-link{font-size:13px;overflow-wrap:anywhere}
+.zg .scroll ~ .scroll{margin-top:22px}      /* Geräte und Tools: zwei Tabellen untereinander */
+.zg .scroll + .hint{margin-top:8px}
 .zg-hilfe{margin:10px 0 0}
 .zg-hilfe>summary{cursor:pointer}
 .zg-hilfe dl{margin:6px 0 0;font-size:14px}
@@ -1014,7 +1016,10 @@ div.dk>.dk-n{padding-left:16px}
 .zg-dialog input{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .zg .bar{background:none;border:0;padding:0}
 .zg .bar button{font-size:13px;padding:5px 12px}
-.zg table.rows td,.zg table.rows th{text-align:left;padding:3px 14px 3px 0}
+.zg table.rows{font-size:13px}
+.zg table.rows td,.zg table.rows th{text-align:left;padding:3px 10px 3px 0}
+.zg table.rows button{font-size:12.5px;padding:3px 9px}
+.zg table.rows td:first-child{white-space:normal;overflow-wrap:anywhere}
 .zg-fehler .note{color:var(--stop)}
 /* Was nur ein freigeschaltetes Gerät ändern kann, sieht ein Gast nicht; der Server lehnt es ohnehin ab */
 html.gast :is(#syncBtn,[data-act=bought],[data-act=unbought],[data-act=dlcmark],[data-act=lang],[data-act=owndel],[data-act=nsoxdel],[data-act=showlog]){display:none}
