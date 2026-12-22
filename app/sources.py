@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.55"
+VERSION = "1.7.56"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.56", "22.12.2026", [
+        "Plakat: Der Streifen unter dem Namen und die Zusatzangaben oben rechts sind durchsichtiger, vom Bild ist mehr zu sehen.",
+        "Sammlung · Spiele: Kacheln und Plakat zeigen die Metacritic-Wertung in ihrer Farbe unten rechts, das Plakat zeigte bisher keine.",
+        "Kacheln zeigen Zusatzangaben wie Mein Stand, Switch 2 und GameShare oben rechts im Bild statt hinter dem Namen.",
+    ]),
     ("1.7.55", "22.12.2026", [
         "Reißt die Verbindung zum Server kurz ab (WLAN, VPN), lädt die Oberfläche ihre Daten bis zu zweimal neu, statt gleich einen Fehler zu zeigen.",
     ]),

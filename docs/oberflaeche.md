@@ -49,10 +49,14 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    `.nohist` und `.mini` nur .06em (gemessen); Firefox kennt `text-box` noch nicht, dort gilt im Block
    `@supports not (text-box: …)` oben .1em und unten .2em Polster.
 10. **Plakat** (ab 1.7.52): Zusatzangaben eines Spiels (`gBadges(g, true)`) stehen oben rechts im Bild (`.gt-k`), jede auf
-   fester Fläche in Kartenfarbe (`.gt-kb`), nicht am Namen. Die Kopfzeile über einem aufgeklappten Titel in Kacheln und
+   eigener Fläche (`.gt-kb`), nicht am Namen; ab 1.7.56 auch in den Kacheln. Die Kopfzeile über einem aufgeklappten Titel in Kacheln und
    Plakat klappt ihn zu (`tshut`, `evHead`), statt zu sortieren.
    Ab 1.7.54 so breit wie die Kacheln (220 px); Name und Angabe unten auf einem festen, leicht unscharfen Streifen
    (`.gt-t`, dunkel in beiden Farbschemata) statt auf einem Verlauf, der Name höchstens zweizeilig.
+   Ab 1.7.56 decken Streifen und Marken 45 Prozent dunkel (`rgb(14 16 18/.45)`, Unschärfe 3 px) mit Schriftschatten; darauf
+   gelten immer die Farben der dunklen Ansicht (`.gt-k,.gt-r` an der Regel `:root[data-theme=dark]`). Metacritic (`.gt-r`)
+   steht unten rechts, im Plakat auf der Grundlinie der Angaben, in den Kacheln als Marke im Bild, nicht zusätzlich in der
+   Angabenzeile. Am Handy höchstens zwei Marken, das Plakat dort 16:10.
 11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
 ## Hell, dunkel, System
@@ -250,7 +254,7 @@ Sammlung · DLC und Jetzt bleiben ohne Umschalter.
   der Abstand (`overBest`), Genres. DLC bekommen keine eigenen Kacheln (Entscheidung 17.12.2026): sie folgen unter
   „DLC n“ in der gewohnten gruppierten Liste (`titleGroups`). Aufgeklappt steht unter der Kachel über die ganze
   Breite die Tabellenzeile mit Einzelheiten.
-- **Kacheln Spiele:** Spieler, Metacritic, Spielzeit, Genres; im Plakat nur Spieler. Aufgeklappt Kopfzeile, Zeile
+- **Kacheln Spiele:** Marken und Metacritic im Bild, darunter Spieler, Spielzeit, Genres; im Plakat Spieler und Metacritic. Aufgeklappt Kopfzeile, Zeile
   und Einzelheiten wie in der Liste.
 - **Einzelheiten:** Bild links, Angaben daneben, ohne Bild fällt der Bereich weg. Wishlist ohne rechte Spalte;
   Spiele: Bild und Angaben in der Spalte Spiel, Mein Stand und Beschreibung bündig unter der Spalte Konsole. Die

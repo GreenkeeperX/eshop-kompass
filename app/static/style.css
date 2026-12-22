@@ -16,7 +16,7 @@
   --go:#5fd0a5; --go-bg:#183328; --go-fill:#22694b; --on-go:#f3fbf6; --go-mark:transparent; --stop:#ff8a80; --stop-bg:#3b1c19; --deal:#8cc0e8; --brand:#ff3d48;
   --open:var(--bg); --hov:color-mix(in srgb,var(--bg) 70%,var(--card)); --gg-s:28%; --gg-bl:21%; --gg-ts:45%; --gg-tl:80%; --sc-s:60%; --sc-l:66%; --hcbg:#253033;
 }}
-:root[data-theme=dark]{color-scheme:dark;
+:root[data-theme=dark],.gt-k,.gt-r{color-scheme:dark;
   --bg:#121617; --card:#1a2022; --ink:#cdd5d4; --ink-hi:#e5ebea; --muted:#94a3a1; --line:#2c3537;
   --accent:#cdd5d4; --warn:#cfa2ee; --warn-bg:#2f2338;
   --sale:#ff8a80; --best:#252d2f; --chip:#252d2f; --gold:#f2c14e; --gold-ink:#2b2000; --pink:#f48fc4;
@@ -837,19 +837,33 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gt-d.glist{padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .poster .gt-b{position:relative;aspect-ratio:2/1;border:0}
 .poster .gt-i{position:absolute;inset:0;aspect-ratio:auto}
-.poster .gt-t{position:absolute;inset:auto 0 0 0;padding:7px 10px 8px;background:rgb(14 16 18/.6);backdrop-filter:blur(8px) saturate(1.15);color:#fff;z-index:2}   /* 1.7.54: fester, leicht unscharfer Streifen, auf jedem Bild lesbar */
+.poster .gt-t{position:absolute;inset:auto 0 0 0;padding:7px 10px 8px;background:rgb(14 16 18/.45);backdrop-filter:blur(3px) saturate(1.15);text-shadow:0 1px 2px rgb(0 0 0/.6);color:#fff;z-index:2}   /* 1.7.56: weniger dunkel und unscharf, das Bild scheint durch; der Schatten hält die Schrift lesbar */
 .poster .gt-n{color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* ganzer Name in der Hoverkarte */
 .poster .gt-t .hint{color:rgb(255 255 255/.78)}
 .poster .gt-t .abv,.poster .gt-t .bad{color:#ffb0b0}
 .poster .gt-t .gn,.poster .gt-t .best{color:#8fe3a6}
 .poster .gt-t .pct{color:#a9d4ff}
 .poster .gtile.open .gt-b{outline:2px solid var(--brand)}
-/* 1.7.52: Zusatzangaben (Mein Stand, Switch 2, GameShare, ohne Deutsch …) oben rechts im Bild statt am Namen; jede Marke
-   auf einer festen Fläche in Kartenfarbe, ihre eigene Tönung liegt darüber */
-.poster .gt-k{position:absolute;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none}
-.poster .gt-k:empty{display:none}
-.poster .gt-kb{display:inline-flex;background:var(--card);border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.35)}
-.poster .gt-kb>*{margin:0}
+/* 1.7.56 (Entscheidung 22.12.2026): Zusatzangaben (Mein Stand, Switch 2, GameShare, ohne Deutsch …) oben rechts im Bild, im Plakat und in den
+   Kacheln, so durchsichtig wie der Streifen des Plakats. Sie stehen immer auf dunklem Grund und nehmen deshalb die Farben der
+   dunklen Ansicht (Regel :root[data-theme=dark],.gt-k,.gt-r). Wertung in ihrer Farbe unten rechts: im Plakat im Streifen auf
+   der Grundlinie der Angaben, in den Kacheln im Bild */
+.gt-k{position:absolute;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none}
+.gt-k:empty{display:none}
+.gt-kb,.gt-i .gt-r{background:rgb(14 16 18/.45);backdrop-filter:blur(3px) saturate(1.15);border-radius:4px;color:var(--ink)}
+.gt-kb,.gt-r{text-shadow:0 0 3px rgb(0 0 0/.75),0 1px 2px rgb(0 0 0/.6)}   /* farbige Schrift auch auf hellen Bildern lesbar */
+.gt-kb{display:inline-flex}
+.gt-kb>*{margin:0}
+.gt-kb .b,.gt-kb .lgt{background:none}
+.gt-kb .lgt.de{border-color:transparent;color:var(--ink-hi)}
+.gt-r{font-weight:700;font-variant-numeric:tabular-nums}
+.gt-r .gsc,.gt-r .galt{font-weight:inherit}
+.gt-r .galt{color:var(--ink)}
+.gt-i .gt-r{position:absolute;right:6px;bottom:6px;z-index:3;padding:3px 6px;font-size:13px;line-height:1.1;pointer-events:none}
+.poster .gt-t{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.poster .gt-n{grid-column:1/-1}
+.poster .gt-f{align-self:end;align-self:last baseline}
+.poster .gt-r{align-self:end;align-self:last baseline;font-size:15px;line-height:1.2}
 /* Hoverkarte */
 .ghc{position:absolute;z-index:30;width:380px;max-width:calc(100vw - 16px);background:var(--hcbg);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--line));border-radius:12px;padding:0 0 10px;pointer-events:none;box-shadow:0 8px 28px rgb(0 0 0/.35);font-size:13px;overflow:hidden}
 .ghc[hidden]{display:none}
@@ -917,6 +931,9 @@ button.slimp{padding-top:4px;padding-bottom:4px}
   .poster .gt-t{padding:6px 8px 6px;gap:2px}
   .poster .gt-n{font-size:13px}
   .poster .gt-f .tl+.tl,.poster .gt-f .hint{display:none}
+  .poster .gt-r{font-size:14px}
+  .poster .gt-b{aspect-ratio:16/10}   /* 1.7.56: Platz für Marken oben und zweizeilige Namen unten */
+  .gt-k{flex-wrap:nowrap;overflow:hidden}.gt-kb:nth-child(n+3){display:none}   /* 1.7.56: oben Platz für zwei Marken */
 }
 /* 1.7.49: Speicherplatz wie im Pokédex und im VR-Navigator: Name, Balken, Größe, Dateien; jede Stufe klappbar */
 .dk>summary,div.dk{display:grid;grid-template-columns:minmax(160px,1.6fr) 1fr 72px 110px;gap:8px;align-items:center;padding:3px 0;font-size:13px;font-weight:400;max-width:760px}

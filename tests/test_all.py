@@ -5684,11 +5684,20 @@ class UiContractTest(unittest.TestCase):
 class UiThemeTest(unittest.TestCase):
     """Hell, dunkel, System (0.55): Die dunklen Farben stehen zweimal in style.css, für
     „wie das Gerät“ und für die Wahl „Dunkel“. Beide Blöcke müssen gleich bleiben."""
+    def test_rating_and_badges_in_the_picture(self):
+        """1.7.56: Kacheln und Plakat zeigen Marken oben rechts im Bild und Metacritic unten rechts, nicht doppelt
+        in der Angabenzeile oder hinter dem Namen."""
+        tiles = ui_source().split("function gTiles(")[1].split("\nfunction ")[0]
+        self.assertIn('<span class="gt-k">${gBadges(g, true)}</span>', tiles)
+        self.assertIn('<span class="gt-r">${gScore(g)}</span>', tiles)
+        self.assertNotIn('<span class="hint">Metacritic</span>', tiles)
+        self.assertIn('<span class="gt-n">${esc(g.title)}</span>', tiles)
+
     def test_dark_tokens_match(self):
         import re
         page = ui_source()
         auto = re.search(r"@media \(prefers-color-scheme: dark\)\{:root:not\(\[data-theme=light\]\)\{([^}]*)\}\}", page)
-        chosen = re.search(r":root\[data-theme=dark\]\{color-scheme:dark;([^}]*)\}", page)
+        chosen = re.search(r":root\[data-theme=dark\],\.gt-k,\.gt-r\{color-scheme:dark;([^}]*)\}", page)
         self.assertTrue(auto and chosen)
         tokens = lambda css: dict(re.findall(r"(--[\w-]+):\s*([^;]+);", css))
         self.assertGreater(len(tokens(auto.group(1))), 10)
