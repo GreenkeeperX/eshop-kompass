@@ -37,8 +37,9 @@ const evFit = img => {
   EV_R.set(u, r);
   img.classList.add("ld");
   evKlein(img);
-  if(Math.abs(r - 2) <= .15) return;
-  img.classList.add("cv");
+  const fits = Math.abs(r - 2) <= .15;
+  if(fits && !img.closest(".poster")) return;     // 1.7.59: im Plakat steht hinter dem Streifen immer das unscharfe Bild
+  img.classList.toggle("cv", !fits);
   const p = img.parentElement;
   if(p){ p.classList.add("cvp"); p.style.setProperty("--cvbg", `url(${JSON.stringify(img.currentSrc || img.src)})`); }
 };

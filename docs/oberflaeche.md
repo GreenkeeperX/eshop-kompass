@@ -57,7 +57,8 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    (`rgb(14 16 18/.5)`, Unschärfe 3 px), Marken im Bild zu 60 (Unschärfe 8 px); darauf
    gelten immer die Farben der dunklen Ansicht (`.gt-k,.gt-r` an der Regel `:root[data-theme=dark]`). Metacritic (`.gt-r`)
    steht nur im Plakat unten rechts, auf der Grundlinie der Angaben; in den Kacheln ab 1.7.58 wieder unter dem Bild in der
-   Angabenzeile. Am Handy höchstens zwei Marken, das Plakat dort 16:10.
+   Angabenzeile. Am Handy höchstens zwei Marken. Das Plakat ist ab 1.7.59 überall 16:10 (wie im VR-Navigator), das Bild darin so groß wie in
+   der Kachel (2:1) und oben anliegend; hinter dem Streifen füllt das unscharfe Bild den Rest.
 11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
 ## Hell, dunkel, System
