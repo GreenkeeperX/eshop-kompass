@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.57"
+VERSION = "1.7.58"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.58", "22.12.2026", [
+        "Sammlung · Spiele: In den Kacheln steht Metacritic wieder unter dem Bild bei den Angaben. Im Plakat bleibt die Wertung unten rechts.",
+    ]),
     ("1.7.57", "22.12.2026", [
         "Kacheln und Plakat: Die Zusatzangaben und die Metacritic-Wertung im Bild haben wieder einen dichteren Grund, der Streifen unter dem Namen deckt minimal mehr.",
     ]),

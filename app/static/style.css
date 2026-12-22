@@ -846,11 +846,11 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .poster .gtile.open .gt-b{outline:2px solid var(--brand)}
 /* 1.7.56 (Entscheidung 22.12.2026): Zusatzangaben (Mein Stand, Switch 2, GameShare, ohne Deutsch …) oben rechts im Bild, im Plakat und in den
    Kacheln, so durchsichtig wie der Streifen des Plakats. Sie stehen immer auf dunklem Grund und nehmen deshalb die Farben der
-   dunklen Ansicht (Regel :root[data-theme=dark],.gt-k,.gt-r). Wertung in ihrer Farbe unten rechts: im Plakat im Streifen auf
-   der Grundlinie der Angaben, in den Kacheln im Bild */
+   dunklen Ansicht (Regel :root[data-theme=dark],.gt-k,.gt-r). Im Plakat steht die Wertung in ihrer Farbe rechts im
+   Streifen auf der Grundlinie der Angaben; in den Kacheln steht sie bei den Angaben unter dem Bild (1.7.58) */
 .gt-k{position:absolute;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none}
 .gt-k:empty{display:none}
-.gt-kb,.gt-i .gt-r{background:rgb(14 16 18/.6);backdrop-filter:blur(8px) saturate(1.15);border-radius:4px;color:var(--ink)}   /* 1.7.57: dichter als der Streifen, kleine farbige Schrift bleibt lesbar */
+.gt-kb{background:rgb(14 16 18/.6);backdrop-filter:blur(8px) saturate(1.15);border-radius:4px;color:var(--ink)}   /* 1.7.57: dichter als der Streifen, kleine farbige Schrift bleibt lesbar */
 .gt-kb,.gt-r{text-shadow:0 0 3px rgb(0 0 0/.75),0 1px 2px rgb(0 0 0/.6)}   /* farbige Schrift auch auf hellen Bildern lesbar */
 .gt-kb{display:inline-flex}
 .gt-kb>*{margin:0}
@@ -859,7 +859,6 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gt-r{font-weight:700;font-variant-numeric:tabular-nums}
 .gt-r .gsc,.gt-r .galt{font-weight:inherit}
 .gt-r .galt{color:var(--ink)}
-.gt-i .gt-r{position:absolute;right:6px;bottom:6px;z-index:3;padding:3px 6px;font-size:13px;line-height:1.1;pointer-events:none}
 .poster .gt-t{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
 .poster .gt-n{grid-column:1/-1}
 .poster .gt-f{align-self:end;align-self:last baseline}

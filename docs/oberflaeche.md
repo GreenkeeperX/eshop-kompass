@@ -54,9 +54,9 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    Ab 1.7.54 so breit wie die Kacheln (220 px); Name und Angabe unten auf einem festen, leicht unscharfen Streifen
    (`.gt-t`, dunkel in beiden Farbschemata) statt auf einem Verlauf, der Name höchstens zweizeilig.
    Streifen und Marken sind durchscheinend dunkel mit Schriftschatten, ab 1.7.57 der Streifen zu 50 Prozent
-   (`rgb(14 16 18/.5)`, Unschärfe 3 px), Marken und Metacritic im Bild zu 60 (Unschärfe 8 px); darauf
+   (`rgb(14 16 18/.5)`, Unschärfe 3 px), Marken im Bild zu 60 (Unschärfe 8 px); darauf
    gelten immer die Farben der dunklen Ansicht (`.gt-k,.gt-r` an der Regel `:root[data-theme=dark]`). Metacritic (`.gt-r`)
-   steht unten rechts, im Plakat auf der Grundlinie der Angaben, in den Kacheln als Marke im Bild, nicht zusätzlich in der
+   steht nur im Plakat unten rechts, auf der Grundlinie der Angaben; in den Kacheln ab 1.7.58 wieder unter dem Bild in der
    Angabenzeile. Am Handy höchstens zwei Marken, das Plakat dort 16:10.
 11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
