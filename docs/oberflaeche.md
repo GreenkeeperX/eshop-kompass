@@ -497,9 +497,11 @@ Auswahl, Ansicht, Gerät freischalten und Version und Quellen, die beiden letzte
 einzelne Knöpfe, die nur ein freigeschaltetes Gerät nutzen kann, blendet die letzte Regel in `style.css` aus. Kommt ein
 Knopf dazu, der den Server ändert, gehört er dort hinein. Mein Stand zeigt nur das Zeichen am Namen.
 
-Mit gemeinsamer Geräteliste (ab 1.7.67, Baustein Stand 4) nennt der Kasten die Tools, für die sie gilt, und führt zur Seite `/anmelden`
+Mit gemeinsamer Geräteliste (ab 1.7.67, Baustein Stand 4) führt der Kasten zur Seite `/anmelden`
 (`app/anmelden.html`, eigenes kleines Aussehen, in allen Tools gleich): Übersicht der Adressen, „Überall anmelden“, Rückfrage bei einer
 neuen Adresse. Gäste sehen dort und unter „Gerät freischalten“ den Knopf „In einem anderen Tool schon freigeschaltet“.
+Seit 1.7.68 (Stand 5) steht darin je Tool eine Zeile mit „an“ oder „aus“ und einem Knopf; „ausschalten“ fragt mit einem zweiten Klick
+nach. Darunter eingeklappt „Wie ging das noch mal?“ (`.zg-hilfe`): kurze Anleitung zum Nachschlagen. Ändert sich ein Ablauf, dort mitpflegen.
 
 „Weiteres Gerät freischalten“ zeigt Code, QR-Code (`js/qr.js`, ohne Bibliothek) und Link (ab 1.7.62). Der Link `#freischalten=…`
 fragt nach, bevor er freischaltet, und verschwindet beim Öffnen aus der Adresszeile; unter `localhost` steht nur der Code.
