@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.70"
+VERSION = "1.7.71"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.71", "22.12.2026", [
+        "Öffnest du die Tools über https, meldet sich ein neues Gerät jetzt auch unter ihren IP-Adressen (http) mit an. Bisher hieß es dort „gerade nicht erreichbar“.",
+    ]),
     ("1.7.70", "22.12.2026", [
         "Im Kasten „Gast-Modus“ haben die Listen der Geräte und der Tools jetzt sichtbaren Abstand zueinander, und am Handy sind ihre Knöpfe ganz zu sehen.",
         "„Weiteres Gerät freischalten“ ist dort nicht mehr hell gefüllt; so sehen nur noch Hauptknöpfe aus.",
