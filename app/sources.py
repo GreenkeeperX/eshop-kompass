@@ -17,10 +17,15 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.71"
+VERSION = "1.7.72"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.72", "22.12.2026", [
+        "Einstellungen: Der Zustand steht als farbige Marke hinter Status und Abgleich, auch zugeklappt und in allen drei Tools gleich.",
+        "Gast-Modus: Geräte und Tools stehen am PC nebeneinander, die Tools heißen dort wie in ihrer eigenen Kopfzeile.",
+        "Überschriften der Einstellungen sind so groß wie in den anderen beiden Tools, Tabellen nur noch so breit wie nötig.",
+    ]),
     ("1.7.71", "22.12.2026", [
         "Öffnest du die Tools über https, meldet sich ein neues Gerät jetzt auch unter ihren IP-Adressen (http) mit an. Bisher hieß es dort „gerade nicht erreichbar“.",
     ]),

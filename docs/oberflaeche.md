@@ -761,6 +761,11 @@ Abgleich, Sicherung, Gast-Modus. „Zu erledigen“ steht hier weiter unter „J
 (`karte(id, Titel, Info, Inhalt, zu)`, `.setc.karte`), die Kopfzeile nennt grau das Nötigste. Von Haus aus zu sind
 Status, Gast-Modus, Sprachen und Käufe ohne Offenes; gemerkt wird nur die Abweichung (`S.folds`, `zu:<id>` und `auf:<id>`).
 Sprünge gehen immer über `zeige(Element)`: Es öffnet jede Klappe darum und rechnet die Höhe der Sprungleiste ein.
+Zustand als Marke `.badge` (ok grün, warn, bad rot, still grau) hinter der Überschrift, in allen drei Tools gleich:
+Status („alles in Ordnung“, „n Hinweise“, „n Probleme“), Zu erledigen („n offen“), Abgleich („alles ok“, „n Quellen
+mit Problem“, „mit Fehlern“ …, dahinter „Stand … · nächster …“), Gast-Modus („an“). Speicherplatz überall „… belegt, …
+frei“, eine Nachkommastelle, „von …“ nur in der Klappe Speicherplatz. Kartenüberschrift 17 px, Klappteil 15 px,
+Angaben daneben 13 px. Tabellen sind so breit wie ihr Inhalt. (ab 1.7.72, `zustand`)
 **Status** (`statusKarte`, `GET /api/betrieb`): zugeklappt „alles in Ordnung“ grün, Hinweise violett, Probleme rot, mit
 Gründen, dahinter belegt und frei; innen Tabelle, Speicherplatz und Leistungstest. Lädt beim Öffnen und zeichnet nur sich
 selbst neu (`statusNeu`), damit nebenan niemand beim Tippen gestört wird. Sicherung: Klappe „Automatische
