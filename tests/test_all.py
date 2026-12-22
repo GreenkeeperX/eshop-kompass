@@ -5702,6 +5702,13 @@ class UiThemeTest(unittest.TestCase):
         self.assertIn(".poster .gt-b{position:relative;aspect-ratio:16/10}", page)
         self.assertIn('if(fits && !img.closest(".poster")) return;', page)
 
+    def test_poster_strips_have_one_height(self):
+        """1.7.60: Name und Angaben stehen im Plakat in je einer Zeile, damit alle Streifen gleich hoch sind."""
+        page = ui_source()
+        self.assertIn(".poster .gt-n{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}", page)
+        self.assertIn(".poster .gt-f{align-self:end;align-self:baseline;height:1.5em;line-height:1.5;", page)
+        self.assertNotIn("-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}   /* ganzer Name", page)
+
     def test_dark_tokens_match(self):
         import re
         page = ui_source()
