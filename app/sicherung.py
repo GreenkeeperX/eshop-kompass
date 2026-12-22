@@ -20,13 +20,13 @@ import tempfile
 import threading
 from datetime import datetime, timedelta, timezone
 
-from . import sources, store
+from . import countries, sources, store
 
 ORDNER = "sicherungen"
 STAND = "sicherung.json"
 BEHALTEN = 14               # neueste Dateien, die bleiben: bei täglicher Sicherung zwei Wochen
 TAEGLICH_H = 20             # nächste Sicherung, wenn die letzte so lange her ist
-PRUEFEN_TAGE = 30           # Wiederherstellungstest so oft; nach einem Fehlschlag nach einem Tag
+PRUEFEN_TAGE = 30           # Wiederherstellungstest so oft; nach einem Fehlschlag nach einem Tag oder mit der nächsten Version
 PRUEFEN_S = 300             # so lange darf er dauern
 WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = re.compile(r"^eshop-kompass-(\d{8}-\d{6})-([a-z-]+)\.json\.gz$")
@@ -121,7 +121,8 @@ def taeglich(now=None):
     if _faellig(letzte, timedelta(hours=TAEGLICH_H), now) or not dateien():
         machen(now=now)
     test = st.get("check") or {}
-    if _faellig(test.get("at"), timedelta(days=PRUEFEN_TAGE if test.get("ok") else 1), now):
+    behoben = bool(test) and not test.get("ok") and test.get("version") != sources.VERSION       # neue Version: gleich noch einmal
+    if behoben or _faellig(test.get("at"), timedelta(days=PRUEFEN_TAGE if test.get("ok") else 1), now):
         pruefen(now=now)
 
 
@@ -129,6 +130,8 @@ def einlesen(body):
     """Eine Sicherung übernehmen: nur bekannte Felder, fehlende bleiben wie sie sind."""
     if isinstance(body.get("settings"), dict):
         store.save_settings(body["settings"])
+        if isinstance(body["settings"].get("countries"), dict):
+            store.restore_cards_checked(body["settings"]["countries"])
     if isinstance(body.get("ui"), dict):
         store.save_ui(body["ui"])
     if isinstance(body.get("purchases"), list) and not store.load_purchases():
@@ -151,6 +154,15 @@ def _zahlen(s):
             "targets": len((s.get("ui") or {}).get("targets") or {})}
 
 
+def _anders(alt, neu):
+    """Einstellungen, die nach dem Einlesen anders sind, je Land das Feld (1.7.69). Felder und Länder, die es im Programm nicht mehr
+    gibt, zählen nicht: Eine alte Datei schleppt sie mit, benutzt werden sie nirgends."""
+    out = [f"settings.{k}" for k in ("wishlist_url", "refresh_hours") if alt.get(k) != neu.get(k)]
+    vorgabe, laender = countries.default_country_settings(), alt.get("countries") or {}
+    return out + [f"settings.countries.{c}.{k}" for c, felder in vorgabe.items() for k in felder
+                  if k in (laender.get(c) or {}) and laender[c][k] != neu["countries"][c].get(k)]
+
+
 def _probe(pfad):
     """Der Test selbst, im eigenen Prozess mit temporärem DATA_DIR: einlesen, vergleichen, rechnen."""
     from . import planner
@@ -159,7 +171,7 @@ def _probe(pfad):
     einlesen(alt)
     neu = inhalt()
     a, b = _zahlen(alt), _zahlen(neu)
-    anders = [k for k in a if a[k] != b[k]] + [f"settings.{k}" for k in ("wishlist_url", "refresh_hours", "countries") if alt["settings"].get(k) != neu["settings"].get(k)]
+    anders = [k for k in a if a[k] != b[k]] + _anders(alt["settings"], neu["settings"])
     if anders:
         raise ValueError("nach dem Einlesen anders: " + ", ".join(anders))
     planner.purchase_plan(store.load_data(), neu["settings"], neu["ui"]["targets"], bought=neu["purchases"])
@@ -171,7 +183,7 @@ def pruefen(now=None):
     da = dateien()
     if not da:
         return None
-    res = {"at": _iso(now or datetime.now(timezone.utc)), "file": da[0]["file"], "ok": False}
+    res = {"at": _iso(now or datetime.now(timezone.utc)), "file": da[0]["file"], "ok": False, "version": sources.VERSION}
     try:
         with tempfile.TemporaryDirectory(dir=store.DATA_DIR, prefix=".pruefung-") as tmp:
             env = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG", "LC_ALL", "PYTHONPATH", "TZ")}

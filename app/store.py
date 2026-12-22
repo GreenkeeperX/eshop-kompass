@@ -398,6 +398,19 @@ def save_settings(new):
         return s
 
 
+def restore_cards_checked(incoming):
+    """Nach dem Einlesen einer Sicherung (1.7.69): wann die Kartenpreise zuletzt geprüft wurden. `save_settings` setzt bei neuen
+    Karten das heutige Datum; dieselben Karten aus einer Sicherung behalten ihres, sonst käme die Erinnerung zu spät."""
+    with lock:
+        s = load_settings()
+        for code, c in incoming.items():
+            cur = s["countries"].get(code)
+            if cur and isinstance(c, dict) and cur.get("cards") and str(c.get("cards") or "").strip() == cur["cards"] \
+                    and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(c.get("cards_checked") or "")):
+                cur["cards_checked"] = c["cards_checked"]
+        _save("settings.json", s)
+
+
 def merge_cards(text, add):
     """Ergänzt eine Kartenliste um Zeilen, ohne Vorhandenes zu verlieren.
 
