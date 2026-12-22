@@ -6311,5 +6311,8 @@ class StabilityTest(unittest.TestCase):
         self.assertIn("tools.repo_check", wf)
 
 
+from tests.gemeinsame_geraete import GemeinsameGeraete  # noqa: E402,F401
+
+
 if __name__ == "__main__":
     unittest.main()
