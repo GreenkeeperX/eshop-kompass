@@ -63,10 +63,22 @@ function sortRows(t, arr, keys){
   }).map(x => x[0]);
 }
 
+// 1.7.55: Reißt die Verbindung ab (WLAN, VPN, Namensauflösung), liest die Oberfläche bis zu zweimal neu, statt gleich einen
+// Fehler zu zeigen. Nur beim Lesen: ein POST könnte schon angekommen sein
+const API_WAIT = [700, 2500];
+async function apiText(path, opt, again){
+  for(let i = 0; ; i++){
+    try{ const r = await fetch(path, opt); return [r, await r.text()]; }
+    catch(e){
+      if(!again || i >= API_WAIT.length) throw new Error("Server nicht erreichbar, die Verbindung brach ab");
+      await new Promise(done => setTimeout(done, API_WAIT[i]));
+    }
+  }
+}
 async function api(path, body){
-  const r = await fetch(path, body === undefined ? {} :
-    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-  const j = await r.json();
+  const [r, text] = await apiText(path, body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}, body === undefined);
+  const j = JSON.parse(text);
   if(!r.ok) throw new Error(j.error || r.status);
   return j;
 }

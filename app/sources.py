@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.54"
+VERSION = "1.7.55"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.55", "22.12.2026", [
+        "Reißt die Verbindung zum Server kurz ab (WLAN, VPN), lädt die Oberfläche ihre Daten bis zu zweimal neu, statt gleich einen Fehler zu zeigen.",
+    ]),
     ("1.7.54", "22.12.2026", [
         "Plakat: so groß wie die Kacheln, und der Name steht auf einem festen, dunklen Streifen, auf jedem Bild gut lesbar (höchstens zwei Zeilen, ganz in der Hoverkarte).",
     ]),
