@@ -251,6 +251,11 @@ speichert dieselbe Anfrage die Auswahl vorher (`ui`). Drei gleichzeitige Anfrage
 Server gegenseitig. Große Antworten kommen gepackt (gzip). Gemessen mit echten Daten: Seite bis
 fertig 1,7 s → 0,9 s, Neurechnen nach × 1,6 s → 0,4 s.
 
+Ab 1.7.85 behält der Browser, was er schon hat (wie in Pokédex und VR-Navigator): Stile und Skripte tragen die Prüfsumme ihres
+Inhalts in der Adresse (`server.index_html`, `static_file`) und gelten unbegrenzt, ein Update lädt nur geänderte Dateien neu.
+Seite und `/api/state` haben einen ETag: Der Browser fragt bei jedem Öffnen nach und bekommt ohne Änderung nur 304. Bis 1.7.84
+lud jedes Öffnen alles neu (`no-store`). Alle übrigen Antworten bleiben `no-store`.
+
 ## Ansichten mit Bildern (ab 1.7.40)
 
 Wishlist (Liste) und Sammlung · Spiele haben vier Ansichten (`ansichten.js`, Entscheidung 16.12.2026): Liste wie

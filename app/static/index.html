@@ -15,7 +15,7 @@
   window.addEventListener("error", function(e){
     var el = e.target;
     if(fehlt || !el || !(el.tagName === "SCRIPT" || el.tagName === "LINK")) return;
-    fehlt = (el.getAttribute("src") || el.getAttribute("href")).split("/").pop();
+    fehlt = (el.getAttribute("src") || el.getAttribute("href")).split("/").pop().split("?")[0];
     if(n >= 2) return;
     try{ sessionStorage.setItem(K, n + 1); }catch(x){ n = 2; return; }
     setTimeout(function(){ history.replaceState(null, "", adresse); location.reload(); }, 700 * (n + 1));

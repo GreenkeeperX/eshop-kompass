@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.84"
+VERSION = "1.7.85"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.85", "23.12.2026", [
+        "Schneller geöffnet, vor allem über eine langsame Leitung: Der Browser behält die Oberfläche und lädt nach einem Update nur die geänderten Teile. Preise und Listen lädt er nur neu, wenn sich etwas geändert hat; gefragt wird weiter bei jedem Öffnen.",
+    ]),
     ("1.7.84", "23.12.2026", [
         "Kopfzeile: Die Knöpfe stehen in Pokédex, eShopKompass und VR-Navigator jetzt gleich: Version, Auge oder „Gast“, dann die übrigen, überall mit demselben Abstand. „?“ steht dafür hinter dem Auge. Am Handy stehen Name und Knöpfe in einer Zeile, der Stand darunter.",
         "Einstellungen in der Gast-Ansicht: „Gast-Ansicht beenden“ steht als eigener Knopf unter dem Hinweis statt am Ende des Satzes.",
