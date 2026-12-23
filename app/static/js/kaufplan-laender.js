@@ -222,8 +222,10 @@ function boughtBox(k){
   const dk = s => `<a class="pl" href="${esc(deku(s))}" target="_blank" rel="noopener" title="Bei DekuDeals öffnen und von der Wishlist nehmen">bei DekuDeals</a>`;
   const rows = k.bought.map(b => {
     const slugs = b.slugs || [], titles = b.titles || [];
+    // 1.7.80: jeder Titel führt zu seinem Spiel in der Sammlung; was dort noch fehlt, sagt es
+    const later = `<span class="mut" title="Steht in der Sammlung, sobald er in deiner DekuDeals-Sammlung eingetragen und abgeglichen ist"> · noch nicht in der Sammlung</span>`;
     const names = (slugs.length === titles.length ? slugs : titles).map((s, j) => slugs.length === titles.length
-      ? `<li>${titleBtn(s, esc(titles[j]))}</li>` : `<li>${esc(s)}</li>`).join("");
+      ? `<li>${collLink(s, titles[j], esc(titles[j])) || titleBtn(s, esc(titles[j])) + later}</li>` : `<li>${esc(s)}</li>`).join("");
     const paid = `<span title="${b.games !== null && b.games !== undefined ? `Spiele ${eur(b.games)}, Karten ${eur(b.cost)}: der Rest bleibt als Guthaben` : `Kartenkosten`}">${eur(b.games ?? b.cost)}</span>`;
     return `<details class="npf bkf" data-k="bk:${esc(b.at)}" ${S.folds["bk:" + b.at] ? "open" : ""}><summary class="bkr"><span>${dmy(b.at)}</span><span>${esc(country(b.code).name)}</span>` +
       `<span class="bk-n">${titles.length} Titel</span><span class="r">${paid}</span><span class="r mut">${b.de !== null && b.de !== undefined ? `statt ${eur(b.de)}` : ""}</span>` +

@@ -397,6 +397,33 @@ function gPatchMarks(g){
   if(at >= 0) box.querySelectorAll("button")[at]?.focus();
   return true;
 }
+/* Gekauftes zur Sammlung (1.7.80): Titel in „Gekauft“ führen zu ihrem Spiel in der Ansicht „Spiele“, ein Paket zu
+   seinem ersten Spiel, ein DLC zu seinem Hauptspiel. Was dort (noch) fehlt, verlinkt nicht ins Leere: Es steht erst
+   da, wenn es in deiner DekuDeals-Sammlung eingetragen und abgeglichen ist */
+function boughtGame(slug, title){
+  const games = (S.state.spiele || {}).games || [];
+  const g = games.find(x => x.slug === slug) || games.find(x => x.pack && x.pack.slug === slug)
+    || (title ? games.find(x => x.via === title) : null);
+  if(g) return {g, how: g.slug === slug ? "" : "pack"};
+  const c = ((S.state.collection || {}).games || []).find(x => (x.dlc || []).some(d => d.slug === slug));
+  const p = c && games.find(x => x.slug === c.slug);
+  return p ? {g: p, how: "dlc"} : null;
+}
+function collLink(slug, title, inner){
+  const hit = boughtGame(slug, title);
+  if(!hit) return null;
+  const tip = hit.how === "dlc" ? `DLC zu ${hit.g.title}: das Spiel in der Sammlung zeigen`
+    : hit.how === "pack" ? `Steckt drin: ${hit.g.title}. In der Sammlung zeigen` : "In der Sammlung zeigen";
+  return `<button class="link" data-act="gogame" data-s="${esc(hit.g.slug)}" title="${esc(tip)}">${inner}</button>`;
+}
+function goGame(slug){
+  const g = ((S.state.spiele || {}).games || []).find(x => x.slug === slug);
+  if(!g) return;
+  // Blendet ein Filter oder eine Mischung das Spiel aus, gelten wieder alle Spiele
+  if(S.g.mix || !gFilter(S.g, [g]).length){ S.g = Object.assign({}, G0, {g: [], how: []}); }
+  S.cview = "spiele"; S.gAll = false; S.gShut.clear(); S.gOpen = slug; S.gJump = slug;
+  go("sammlung", false);
+}
 /* Ereignisse der Ansicht */
 document.addEventListener("click", e => {
   // Ein offenes Menü schließt bei einem Klick daneben
@@ -405,7 +432,8 @@ document.addEventListener("click", e => {
   if(!el) return;
   const a = el.dataset.act, v = el.dataset.v, d = S.g;
   const done = () => { gHash(); render(); };
-  if(a === "cview"){ S.cview = v; S.gOpen = null; S.gAll = false; S.gShut.clear(); saveView(); window.scrollTo(0, 0); done(); }
+  if(a === "gogame"){ goGame(el.dataset.s); }
+  else if(a === "cview"){ S.cview = v; S.gOpen = null; S.gAll = false; S.gShut.clear(); saveView(); window.scrollTo(0, 0); done(); }
   // Markieren zum Kopieren klappt nicht um (1.7.12)
   else if(a === "gfold"){ const open = !gfOpen(); if(open === !matchMedia(GF_NARROW).matches) delete S.folds["g-filter"]; else S.folds["g-filter"] = !open; saveView(); render(); }
   else if(a === "gall"){ S.gAll = !!v; S.gShut.clear(); S.gOpen = null; render(); }
