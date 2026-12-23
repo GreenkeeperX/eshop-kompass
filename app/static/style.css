@@ -29,8 +29,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{padding:0 16px 60px}
 body.fit .wrap{padding-bottom:10px}
-header.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 0 6px}
+/* Zwischen den Knöpfen überall derselbe Abstand (10 px, Entscheidung 23.12.2026); nur links von ihnen etwas mehr Luft */
+header.top{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:14px 0 6px}
 header.top h1{font-size:23px;margin:0;letter-spacing:-.015em}
+@media (min-width:701px){header.top h1{margin-right:8px}}
 /* Text im Dunkeln (1.7.15): Grundschrift gedeckt (--ink), hell bleiben nur Name, aktiver Reiter und Überschriften (--ink-hi) */
 header.top h1,h1,h2,h3,h4,nav button.on,details.cg>summary>b,.gr.open button.link.g-n,.big,.pc .money{color:var(--ink-hi)}
 header.top #syncBtn{font-size:14px;padding:5px 12px}
@@ -38,6 +40,10 @@ header.top h1 a.home{color:inherit;text-decoration:none}
 header.top h1 .brand{color:var(--brand)}
 header.top .meta{color:var(--muted);font-size:13px;flex:1;min-width:200px}
 /* Version wie im Pokédex (1.7.35): Pille neben der Ansicht, farbig solange ungesehen; Hinweis mit den Punkten der Version */
+/* Am Handy wie im VR-Navigator (ab 1.7.84): Name und Knöpfe in einer Zeile, der Stand und „Aktualisieren“ darunter */
+@media (max-width:700px){header.top .meta{min-width:90px}}
+@media (max-width:520px){header.top h1{flex:1 0 auto;white-space:nowrap;font-size:20px}header.top .meta{order:5;flex:1 1 150px;min-width:0}header.top #syncBtn{order:6}}
+@media (max-width:380px){header.top h1{flex-basis:100%}header.top #syncBtn{order:0}}
 button.ver{font-size:12px;padding:2px 8px;border-radius:999px;color:var(--muted)}
 button.ver.frisch{color:var(--brand);border-color:var(--brand);font-weight:600}
 .note.neu{background:var(--card);border:1px solid var(--brand);border-radius:8px;margin:10px 0;padding:8px 12px;font-size:14px}
@@ -1020,16 +1026,15 @@ div.dk>.dk-n{padding-left:16px}
 .jump .jall{margin-left:auto;font-size:13px;color:var(--muted)}
 .jump .jall .link{color:var(--muted)}
 /* Gast-Modus (js/zugang.js) */
-.zg-marke{font-size:12px;font-weight:600;line-height:1.5;padding:2px 9px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);text-decoration:none;margin-left:-8px}
-.zg-ansicht{display:inline-grid;place-items:center}.zg-ansicht:not(.zg-marke){width:30px;height:30px;padding:0;border-radius:50%;margin-left:-8px}
+.zg-marke{font-size:12px;font-weight:600;line-height:1.5;padding:2px 9px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);text-decoration:none}
+.zg-ansicht{display:inline-grid;place-items:center}.zg-ansicht:not(.zg-marke){width:30px;height:30px;padding:0;border-radius:50%}
 .zg-ansicht.zg-marke{display:inline-flex;gap:5px;background:none;cursor:pointer}
 @media (max-width:520px){.zg-ansicht.zg-marke svg{display:none}}
-@media (max-width:700px){html:not(.gast) header.top:has(#zg-ansicht) .meta{min-width:140px}}
-@media (max-width:700px){html.gast header.top .meta{min-width:90px}}
 .zg .scroll + .bar{margin-top:10px}
 .zg-meldung{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:45;max-width:min(520px,92vw);background:var(--ink);color:var(--bg);border:1px solid var(--line);
   border-radius:8px;padding:9px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px}
 .zg-meldung[hidden]{display:none}
+.zg-probe{display:grid;gap:8px;justify-items:start;margin:4px 0 12px}.zg-probe p{margin:0}
 .zg-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
 .zg-form label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
 #thmWahl svg{vertical-align:-3px}#thmWahl+.hint{margin-top:8px}

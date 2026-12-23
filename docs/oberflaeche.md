@@ -499,8 +499,8 @@ Kopfzeile sitzt an der gemessenen Höhe der ersten (`--grp`), ohne Spalt.
 
 Name oben links 23 px, „Aktualisieren“ 14 px, damit der Name sich vom Menü abhebt.
 
-Die Versionsnummer steht wie im Pokédex als Pille „vX.Y.Z“ rechts in der Kopfzeile, zwischen „?“
-und dem Knopf für die Ansicht (`button.ver`, 12 px, gedeckt). Sie öffnet das Fenster „Was ist neu?“
+Die Versionsnummer steht wie im Pokédex als Pille „vX.Y.Z“ rechts in der Kopfzeile, ab 1.7.84
+als erster Knopf (`button.ver`, 12 px, gedeckt). Sie öffnet das Fenster „Was ist neu?“
 (`#vdlg`, Kopf mit ✕ bleibt stehen, Klick daneben schließt) mit der ganzen Versionsgeschichte seit
 der ersten Veröffentlichung, neueste zuerst. Beim ersten Besuch merkt sich der Browser die Version.
 Nach einem Wechsel ist die Pille in Markenrot (`.frisch`), und unter den Reitern steht „Neu in
@@ -522,6 +522,9 @@ Gast-Ansicht (ab 1.7.83, Baustein Stand 9): Am freigeschalteten Gerät steht hin
 damit die Kopfzeile so breit ist wie beim Gast); ein Klick beendet sie. `Zugang.gast()` ist dann wahr, und der Server antwortet
 wie einem Gast (`probe` im Stand). Nur zwei Zusätze sieht ein echter Gast nicht: die Meldung beim Einschalten und „Gast-Ansicht
 beenden“ unter „Gerät freischalten“.
+
+Knöpfe der Kopfzeile (ab 1.7.84, in allen drei Tools gleich): Version, Auge oder „Gast“, „?“, hell und dunkel, „Aktualisieren“. Zwischen
+allen 10 px (`gap` von `header.top`, keine eigenen Ränder an den Knöpfen), auch am Handy.
 
 Mit gemeinsamer Geräteliste (ab 1.7.67, Baustein Stand 4) führt der Kasten zur Seite `/anmelden`
 (`app/anmelden.html`, eigenes kleines Aussehen, in allen Tools gleich): Übersicht der Adressen, „Überall anmelden“, Rückfrage bei einer
