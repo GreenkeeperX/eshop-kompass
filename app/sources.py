@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.80"
+VERSION = "1.7.81"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.81", "23.12.2026", [
+        "Sammlung: Das Suchfeld heißt wie im VR-Navigator „Name, Entwickler oder Genre suchen“. Gesucht wird wie bisher auch im Publisher.",
+    ]),
     ("1.7.80", "23.12.2026", [
         "Gekauft: Die Titel eines Kaufs führen zu ihrem Spiel in der Sammlung, ein DLC zu seinem Hauptspiel. Steht ein Titel dort noch nicht, sagt es „noch nicht in der Sammlung“; er kommt dazu, sobald er in deiner DekuDeals-Sammlung eingetragen und abgeglichen ist.",
     ]),
