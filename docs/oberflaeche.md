@@ -62,6 +62,16 @@ gegen eine bestehende Ansicht derselben Art halten, etwa die Wishlist-Liste oder
    der Kachel (2:1) und oben anliegend; hinter dem Streifen füllt das unscharfe Bild den Rest.
 11. **Mitpflegen:** Legende, README, diese Datei und „Eine Sache, mehrere Orte“ im selben Commit.
 
+## Schriftgrößen (ab 1.7.79)
+
+Dieselben Stufen wie im VR-Navigator (Entscheidung 23.12.2026), keine halben Pixel:
+23 px Name des Tools, 17 px Kartenüberschriften, 15 px Grundschrift, Reiter und Suchfeld, 14 px Filter
+der Sammlung (Auswahlfelder und Menüs 30 px hoch), 13 px Tabellenzeilen, Hinweise, Klappzeilen und Knöpfe,
+12 px kleine Knöpfe, Urteile und Marken mit Fläche, 11 px Spaltenköpfe, Stufen („schwer“) und kleine
+Zusätze unter einem Wert, 10 px Sprachmarken und `DLC`, 9 px nur Sortierpfeile. Ausnahmen: die größere
+Listenansicht des Kaufplans (15 px), der Preis im Kopf einer Karte, der gemeinsame Gast-Kasten
+(`.zg`, wie in den Geschwistern). Neue Regeln nehmen eine dieser Stufen.
+
 ## Hell, dunkel, System
 
 - Umschalter oben rechts, rechts vom "?": rund, zeigt nur das Zeichen der aktuellen Wahl
