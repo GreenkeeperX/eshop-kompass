@@ -1969,8 +1969,8 @@ def sync_related(data, settings, fetch, sleep, now=None):
     summary(f"{status['done']} Seiten gelesen")
 
 
-NIN_V = 6        # 1.6.2: Spielerzahl je Spielweise; 1.7.1: Sprachen; 1.7.2: Seitenkennung; 1.7.11: Kurzbeschreibung;
-                 # 1.7.38: Bilder. Ältere neu holen
+NIN_V = 7        # 1.6.2: Spielerzahl je Spielweise; 1.7.1: Sprachen; 1.7.2: Seitenkennung; 1.7.11: Kurzbeschreibung;
+                 # 1.7.38: Bilder; 1.7.76: Bilder der Switch-2-Spiele (16:9, assets.nintendo.eu). Ältere neu holen
 
 
 def _wish_nin(data):

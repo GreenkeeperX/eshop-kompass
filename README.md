@@ -358,7 +358,9 @@ die Wishlist zum Einkaufen, dann was du hast. Die Wishlist hat drei Ansichten: L
 Tabelle und Korb. Die Liste und Sammlung · Spiele zeigen auf Wunsch Bilder (ab 1.7.40, Symbole rechts in
 der Leiste, je Seite gemerkt): Liste, Vorschau mit kleinem Bild, Kacheln und Plakat. DLC stehen in Kacheln
 und Plakat darunter in der gewohnten Liste. Bilder kommen aus der Nintendo-Europa-Suche, der Abgleich
-speichert sie im Datenordner; ohne Bild steht ein gezeichnetes Switch-Zeichen. Mit der Maus über einem
+speichert sie im Datenordner; ohne Bild steht ein gezeichnetes Switch-Zeichen. Switch-2-Spiele haben dort
+kein 2:1-Bild, dann nimmt das Tool das breite 16:9-Bild (ab 1.7.76); ein Paket ohne eigenes Bild zeigt das des
+enthaltenen Spiels. Mit der Maus über einem
 Namen erscheint eine Karte mit Bild und den wichtigsten Angaben. Die Länderkarten öffnen sich aus dem Kaufplan. Ein Klick auf den Namen oben links
 lädt die Startseite neu.
 

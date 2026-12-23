@@ -1417,6 +1417,13 @@ def wish_info(data, slug):
         im = _img(items.get(par), rel.get(par))
         if im:
             im["of"] = par
+    # Ab 1.7.76: ein Paket ohne eigenes Bild (die Nintendo-Suche führt Pakete oft nicht) nimmt das des ersten
+    # enthaltenen Spiels mit Bild
+    for sub, _ in [] if im else [h for h in (rel.get(slug) or {}).get("has") or [] if isinstance(h, list) and len(h) == 2]:
+        im = _img(items.get(sub), rel.get(sub))
+        if im:
+            im["of"] = sub
+            break
     if im:
         out["img"] = im
     ni = it.get("nin") or {}

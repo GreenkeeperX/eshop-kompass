@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.75"
+VERSION = "1.7.76"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.76", "23.12.2026", [
+        "Switch-2-Spiele bekommen ihr Titelbild von Nintendo. Die Nintendo-Suche nennt es für sie an anderer Stelle und auf einem anderen Bildserver, deshalb fehlte es bisher. Die Bilder kommen mit dem nächsten Abgleich.",
+        "Ein Paket ohne eigenes Bild, etwa eine Deluxe Edition, zeigt das Bild des enthaltenen Spiels.",
+    ]),
     ("1.7.75", "23.12.2026", [
         "Guthabenkarten: Ein hoher Shop-Preis bis zum Dreifachen des Werts zählt als echter Preis, die Karte wird dann einfach nicht genutzt. Erst nach 30 Tagen durchgehend auffällig teuer erinnert „Kartenpreise prüfen“.",
         "„Kartenpreise prüfen“ nennt den Grund, etwa einen fehlenden Abruf, statt immer „von Hand eingetragen“.",
@@ -1704,13 +1708,14 @@ INFO_EU_FIELDS = ("nsuid_txt,title,pretty_game_categories_txt,players_from,playe
                   "play_mode_tabletop_mode_b,play_mode_handheld_mode_b,multiplayer_mode,paid_subscription_online_play_b,"
                   "publisher,dates_released_dts,age_rating_type,age_rating_value,system_names_txt,playable_on_txt,"
                   "players_from_system_i,players_to_system_i,players_from_online_i,players_to_online_i,language_availability,url,excerpt,"
-                  "image_url_h2x1_s,image_url_sq_s")
+                  "image_url_h2x1_s,image_url_h16x9_s,image_url_sq_s")
 SOLR_DE_URL = SOLR_URL.replace("/en/", "/de/")     # Kurzbeschreibung auf Deutsch (1.7.11)
 
 
 # Bilder (1.7.38): nur von Nintendos eigenen Bildservern, nur https
 IMG_HOSTS = ("fs-prod-cdn.nintendo-europe.com", "www.nintendo.com", "assets.nintendo.com", "img-eshop.cdn.nintendo.net",
-             "cdn2.steamgriddb.com", "cdn.steamgriddb.com", "images.igdb.com")   # ab 1.7.50 SteamGridDB (sgdb.py) und IGDB
+             "cdn2.steamgriddb.com", "cdn.steamgriddb.com", "images.igdb.com",    # ab 1.7.50 SteamGridDB (sgdb.py) und IGDB
+             "assets.nintendo.eu")      # ab 1.7.76 Bilder der Switch-2-Spiele in der Nintendo-Suche
 
 
 def img_url(url):
@@ -1720,6 +1725,20 @@ def img_url(url):
         u = "https:" + u
     m = re.match(r"https://([^/:?#]+)/\S+$", u)
     return u[:400] if m and m.group(1).lower() in IMG_HOSTS else None
+
+
+_NEU_RE = re.compile(r"^(https://assets\.nintendo\.eu/image/[a-z]+/)([a-z]_[a-z0-9]+(?:,[a-z]_[a-z0-9]+)*)/")
+
+
+def nintendo_eu_bild(url, breite=None):
+    """Bild von assets.nintendo.eu (1.7.76, Switch-2-Spiele): immer als JPEG (f_auto lieferte je nach Browser AVIF oder
+    WebP, die Ablage kennt JPEG, PNG und WebP), auf Wunsch breiter (die Suche nennt nur 500 px). Andere Adressen bleiben."""
+    m = _NEU_RE.match(str(url or ""))
+    if not m:
+        return url
+    teile = [t for t in m.group(2).split(",") if not t.startswith("f_") and not (breite and t.startswith("w_"))]
+    teile = ["f_jpg"] + teile + ([f"w_{int(breite)}"] if breite else [])
+    return m.group(1) + ",".join(teile) + "/" + url[m.end():]
 
 
 def clean_desc(text, limit=1500):
@@ -1782,8 +1801,10 @@ def parse_info_eu(payload):
             x["page"] = page_id(d["url"])          # Seitenkennung, für die GameShare-Liste (1.7.2)
         if clean_desc(d.get("excerpt")):
             x["desc_en"] = clean_desc(d["excerpt"])    # englisch, falls die deutsche Suche nichts nennt (1.7.11)
-        # Bilder (1.7.38): breit 2:1 für Kacheln und Einzelheiten, quadratisch für kleine Vorschaubilder
-        im = {k: img_url(d.get(f)) for k, f in (("wide", "image_url_h2x1_s"), ("square", "image_url_sq_s"))}
+        # Bilder (1.7.38): breit 2:1 für Kacheln und Einzelheiten, quadratisch für kleine Vorschaubilder. Ab 1.7.76
+        # ohne 2:1-Bild das breite 16:9: Switch-2-Spiele haben in der Suche nur dieses, oft auf assets.nintendo.eu
+        im = {"wide": img_url(d.get("image_url_h2x1_s")) or nintendo_eu_bild(img_url(d.get("image_url_h16x9_s")), 1280),
+              "square": nintendo_eu_bild(img_url(d.get("image_url_sq_s")))}
         if any(im.values()):
             x["img"] = {k: v for k, v in im.items() if v}
         for n in d.get("nsuid_txt") or []:
