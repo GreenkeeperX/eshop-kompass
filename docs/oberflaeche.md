@@ -320,7 +320,7 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
 „So funktioniert die Sammlung“ nur in der DLC-Ansicht und „So funktioniert die Sammlung“. Code in `js/spiele.js`
 (`viewGames`), Daten aus `state.spiele` (`planner.game_infos`).
 
-- **Werkzeugzeile:** eigenes Suchfeld `#gq` (Name, Genre, Verlag, Entwickler; `fold1` wie `hits`),
+- **Werkzeugzeile:** eigenes Suchfeld `#gq` (Name, Genre, Verlag, Entwickler; `fold1` wie `hits`; Platzhalter ab 1.7.80 wie im VR-Navigator „Name, Entwickler oder Genre suchen“, der Verlag zählt weiter mit),
   Sortieren (Name, Wertung, Spielzeit kurz zuerst, Erscheinen neu zuerst, Spieler, Zufall mit „Neu
   mischen“; „zuletzt gekauft“ entfiel in 1.7.0, zu wenige Kaufdaten). Sortiert ein Spaltenkopf, zeigt
   das Menü „nach Spalte“ (ab 1.7.29 die Spalte selbst mit Richtung, etwa „Jahr ▲“, wie im VR-Navigator); eine Wahl im Menü, eine Mischung oder „alle Filter zurücksetzen“ hebt die
