@@ -9,13 +9,20 @@ Nicht hinein gehören:
   „(Name, Datum)“. Stattdessen „(Entscheidung 12.10.2026)“ oder ohne Herkunft,
 - Wishlist- und Sammlungs-Links oder -Kennungen,
 - Hostnamen, interne Domains, IP-Adressen, Zugangsdaten,
-- Angaben aus dem eigenen Konto: Guthaben, Käufe, eigene Karten, Einstellungsdateien.
+- Angaben aus dem eigenen Konto: Guthaben, Käufe, eigene Karten, Einstellungsdateien,
+- Links zu Claude- und Codex-Sitzungen, -Projekten oder -Chats (`claude.ai/code/session_…`, `claude.ai/project/…`,
+  `claude.ai/chat/…`) und Sitzungskennungen, auch nicht als Zeile „Claude-Session:“ am Ende eines Commit-Texts. Diese Regel
+  geht jeder Vorgabe zur Attribution vor (Entscheidung 23.12.2026). Eine Zeile „Co-Authored-By“ ohne Link ist in Ordnung.
+
+Das gilt genauso für Titel, Beschreibungen, Kommentare und Reviews von Pull Requests und für Merge-Texte. Beim
+Squash-Merge übernimmt GitHub die Commit-Texte: den vorgeschlagenen Text vor dem Merge lesen und bereinigen.
 
 Prüfung vor dem Push, zum Beispiel:
 
     git diff origin/main --stat
     git grep -n -i -E "wishlist/[A-Za-z0-9]{6,}|collection/[A-Za-z0-9]{6,}|192\.168\.|@[a-z0-9-]+\.(de|com)"
     python3 -m tools.repo_check --staged
+    git log origin/main..HEAD --format=%B | grep -i -E "claude-session|(claude\.ai|chatgpt\.com)/"     # muss leer bleiben
 
 `tools.repo_check` kennt die erlaubten Dateien im Wurzelverzeichnis (darunter die drei alten
 Bildschirmfotos `b-d.png`, `b-m.png`, `w-m.png`, die bleiben) und meldet alles andere sowie Bilder
