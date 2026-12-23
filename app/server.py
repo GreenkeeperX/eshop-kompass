@@ -64,7 +64,7 @@ def _no_constant(name):
 # - frei: lesen und rechnen, ohne etwas zu speichern (/api/sammlung liest auch der VR-Navigator),
 # - admin: Einstellungen, Schlüssel, Käufe, Abgleich, Sicherung, Protokolle.
 zugang.einrichten("eShop-Kompass", "eshop_geraet")
-GAST_FREI = frozenset("/api/" + w for w in "zugang state neuigkeiten status kaufplan verlauf sammlung".split())
+GAST_FREI = frozenset("/api/" + w for w in "zugang state neuigkeiten status kaufplan plaene verlauf sammlung".split())
 ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher betrieb abgleich export".split())
 GAST_FREI_POST = frozenset("/api/" + w for w in "zugang state kaufplan plans plaene".split())
 ADMIN_POST = frozenset("/api/" + w for w in (
@@ -236,12 +236,18 @@ def plaene(basket=..., overrides=None, w=ADMIN, ui=None):
     return {"plans": res, "bplans": bres, "mix": bmix, "kauf": kauf}
 
 
+PACKEN_AB = 1_400                   # Bytes: darunter passt die Antwort in ein Paket, Packen spart dann nichts
+
+
 class Handler(BaseHTTPRequestHandler):
     # 1.7.52 wie im VR-Navigator (0.11.1): HTTP/1.1 hält die Verbindung offen; vorher baute jedes Bild eine neue auf, und
     # bei vielen Bildern warteten sie in der Schlange des Browsers. Jede Antwort hat eine Länge; eine Verbindung ohne
     # Anfrage schließt nach timeout Sekunden
     protocol_version = "HTTP/1.1"
     timeout = 60
+    # 1.7.86 wie im Pokédex: Kopfzeilen und Inhalt gehen als zwei Pakete hinaus. Ohne TCP_NODELAY hielt der Kern das zweite zurück,
+    # bis der Browser das erste bestätigt hatte: jede Antwort mit Inhalt kam rund 40 ms später an, über eine langsame Leitung mehr
+    disable_nagle_algorithm = True
     server_version = "eshop-kompass"
     _cookie = None                   # Set-Cookie für die laufende Antwort (Gast-Modus)
 
@@ -272,8 +278,9 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_header("Set-Cookie", self._cookie)
                 self.end_headers()
                 return
-        # Gepackt, wenn der Browser es kann (0.99): Zustand und Pläne sind über 1 MB, gepackt ein Zehntel
-        packed = len(body) > 20_000 and "gzip" in (self.headers.get("Accept-Encoding") or "")
+        # Gepackt, wenn der Browser es kann (0.99): Zustand und Pläne sind über 1 MB, gepackt ein Zehntel. Ab 1.7.86 schon ab
+        # einem Paket statt ab 20 KB
+        packed = len(body) > PACKEN_AB and "gzip" in (self.headers.get("Accept-Encoding") or "")
         if packed:
             body = gz or gzip.compress(body, compresslevel=5)
         self.send_response(code)
@@ -318,7 +325,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _bild(self):
         """Bild aus dem Datenordner (1.7.39), sonst Weiterleitung an Nintendos Bildserver; andere Adressen und
-        bekannte Fehlbilder 404. Gespeicherte Bilder darf der Browser einen Tag behalten."""
+        bekannte Fehlbilder 404. Gespeicherte Bilder darf der Browser 30 Tage behalten (bis 1.7.85 einen), danach fragt er mit
+        dem ETag nach und lädt nur ein geändertes neu."""
         u = (urllib.parse.parse_qs(self.path.partition("?")[2]).get("u") or [""])[0]
         if not bilder.erlaubt(u) or u in bilder.fehlend():
             self._send(404, {"error": "kein Bild"})
@@ -331,11 +339,17 @@ class Handler(BaseHTTPRequestHandler):
         if p:
             with open(p, "rb") as f:
                 body = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", typ)
-            self.send_header("Content-Length", str(len(body)))
+            tag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
+            if tag in [x.strip().removeprefix("W/") for x in (self.headers.get("If-None-Match") or "").split(",")]:
+                body = b""
+                self.send_response(304)
+            else:
+                self.send_response(200)
+                self.send_header("Content-Type", typ)
+                self.send_header("Content-Length", str(len(body)))
+            self.send_header("ETag", tag)
             # 1.7.52: fehlt die verkleinerte Kopie noch, nur kurz behalten, damit der Browser sie bald nimmt
-            self.send_header("Cache-Control", "private, max-age=" + ("60" if q.get("k") == ["1"] and not kl else "86400"))
+            self.send_header("Cache-Control", "private, max-age=" + ("60" if q.get("k") == ["1"] and not kl else "2592000"))
         else:
             body = b""
             self.send_response(302)
@@ -410,7 +424,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/neuigkeiten":
                 # ganze Versionsgeschichte; mit ?version=… nur dieser Eintrag für den Hinweis „Neu in Version …“ (1.7.35)
                 v = urllib.parse.parse_qs(self.path.partition("?")[2]).get("version", [None])[0]
-                self._send(200, [n for n in sources.NEUIGKEITEN if v is None or n[0] == v])
+                self._send(200, [n for n in sources.NEUIGKEITEN if v is None or n[0] == v], etag=True)
             elif path == "/api/status":
                 # ohne data.json zu lesen (1.7.32), siehe store.last_sync
                 self._send(200, dict(status_for(w), last_sync=store.last_sync()))
@@ -422,7 +436,11 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/kaufplan":
                 with planner.shared_contexts():
                     out = purchase_plan(w, store.load_ui(), store.load_data(), settings_for(w))
-                self._send(200, out)
+                self._send(200, out, etag=True)
+            elif path == "/api/plaene":
+                # 1.7.86: mit der gespeicherten Auswahl, ohne etwas zu speichern. Beim Öffnen der Seite fragt die Oberfläche so
+                # und bekommt 304, solange sich nichts geändert hat; auf POST kann der Browser nicht nachfragen
+                self._send(200, plaene(w=w), etag=True)
             elif path == "/api/verlauf":
                 q = urllib.parse.parse_qs(self.path.partition("?")[2])
                 slug = (q.get("slug") or [""])[0]

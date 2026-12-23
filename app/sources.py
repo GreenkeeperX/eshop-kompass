@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.85"
+VERSION = "1.7.86"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.86", "23.12.2026", [
+        "Schneller geöffnet: Jede Antwort des Servers kommt rund 40 ms früher an, und Kaufplan und Körbe lädt der Browser nur neu, wenn sich etwas geändert hat.",
+        "Gespeicherte Bilder behält der Browser 30 Tage statt einen.",
+    ]),
     ("1.7.85", "23.12.2026", [
         "Schneller geöffnet, vor allem über eine langsame Leitung: Der Browser behält die Oberfläche und lädt nach einem Update nur die geänderten Teile. Preise und Listen lädt er nur neu, wenn sich etwas geändert hat; gefragt wird weiter bei jedem Öffnen.",
     ]),
