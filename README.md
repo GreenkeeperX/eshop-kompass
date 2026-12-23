@@ -726,7 +726,7 @@ DekuDeals, der Preis „x € in Land“ zum Preisverlauf dort für dieses Land.
   und „Ohne Zusatzinhalte“, A–Z spaltenweise. Die Suche klappt
   Abschnitte mit Treffern auf. Noch nicht gelesene Spiele stehen offen am Ende. Filter und
   Reihenfolge (Name, Zahl, Preis oder Angebote fehlender DLC) stehen über den Spielen, daneben
-  zwei Symbole zum Auf- und Zuklappen ihrer Kästen (ab 1.7.77).
+  zwei Symbole zum Auf- und Zuklappen ihrer Kästen (ab 1.7.77; grau, wenn sie nichts ändern, ab 1.7.78).
 - **Preise fehlender DLC:** der günstigste Preis je DLC, je Spiel und insgesamt die Summe, mit
   denselben Zeichen wie die Titelliste (Stern am Bestpreis, grün bei „kaufen“ oder „gut“,
   Rabatt blau), soweit Tiefstpreise bekannt sind. Steht ein fehlender DLC auf deiner Wishlist,

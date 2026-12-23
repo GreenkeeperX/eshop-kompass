@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.77"
+VERSION = "1.7.78"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.78", "23.12.2026", [
+        "Die Symbole „alle aufklappen“ und „alle zuklappen“ werden grau, wenn sie nichts ändern würden: aufklappen, wenn schon alles offen ist, zuklappen, wenn nichts offen ist.",
+    ]),
     ("1.7.77", "23.12.2026", [
         "Sammlung, Spiele: Mischungen und Filter klappen unter dem neuen Knopf „Filter“ in der Leiste zu. Am Handy starten sie zugeklappt, am PC offen; jedes Gerät merkt sich deine Wahl. Die Zahl am Knopf zeigt, wie viele Filter wirken.",
         "„alle aufklappen“ und „alle zuklappen“ sind in der Sammlung jetzt zwei Symbole vor den Ansichten, wie im VR-Navigator.",

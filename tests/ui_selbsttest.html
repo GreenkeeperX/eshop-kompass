@@ -113,6 +113,13 @@ f.addEventListener("load", () => {
       w.document.querySelector(".gfbtn").click();
       if(w.document.getElementById("gfold").hidden || w.eval(`S.folds["g-filter"]`) !== false) res.errors.push("Knopf „Filter“ klappt nicht auf");
       w.eval(`S.g.sc = 0; delete S.folds["g-filter"]`);
+      // 1.7.78: „alle aufklappen“ grau, wenn alles offen ist; „alle zuklappen“ grau, wenn nichts offen ist
+      const fb = () => [...w.document.querySelectorAll('.gfold button[data-act="gall"]')].map(b => b.disabled).join();
+      w.eval(`S.gAll = false; S.gOpen = null; S.gShut.clear(); render()`);
+      if(fb() !== "false,true") res.errors.push("Symbole auf/zu der Spiele, alles zu: " + fb());
+      w.document.querySelector('.gfold button[data-act="gall"][data-v="1"]').click();
+      if(fb() !== "true,false") res.errors.push("Symbole auf/zu der Spiele, alles offen: " + fb());
+      w.eval(`S.gAll = false; S.gShut.clear(); render()`);
       const d = w.document, container = d.createElement("div");
       container.className = "scroll";
       container.innerHTML = "<table><thead><tr><th>Titel</th><th>Preis</th></tr></thead><tbody>" +
