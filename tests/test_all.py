@@ -3380,6 +3380,28 @@ class CollectionTest(unittest.TestCase):
         rows = {r["slug"]: r for r in planner.radar(data, settings)}
         self.assertEqual(rows[wish]["img"]["wide"], nin["img"]["wide"])
 
+    def test_switch2_images_and_bundle(self):
+        # 1.7.76: Switch-2-Spiele haben in der Nintendo-Suche kein 2:1-Bild, nur 16:9, oft auf assets.nintendo.eu
+        # (als JPEG, breiter); ein Paket ohne eigenes Bild nimmt das des enthaltenen Spiels
+        from app import bilder
+        base = "https://assets.nintendo.eu/image/private/"
+        doc = {"nsuid_txt": ["70010000000009"], "image_url_h16x9_s": base + "f_auto,q_auto,w_500/abc123",
+               "image_url_sq_s": base + "f_auto,q_auto,w_500/sq456"}
+        x = sources.parse_info_eu({"response": {"docs": [doc]}})["70010000000009"]
+        self.assertEqual(x["img"], {"wide": base + "f_jpg,q_auto,w_1280/abc123", "square": base + "f_jpg,q_auto,w_500/sq456"})
+        self.assertIn("image_url_h16x9_s", sources.INFO_EU_FIELDS)
+        self.assertTrue(bilder.erlaubt(x["img"]["wide"]))
+        both = dict(doc, image_url_h2x1_s="//fs-prod-cdn.nintendo-europe.com/media/images/2x1_B.jpg")
+        self.assertEqual(sources.parse_info_eu({"response": {"docs": [both]}})["70010000000009"]["img"]["wide"],
+                         "https://fs-prod-cdn.nintendo-europe.com/media/images/2x1_B.jpg")
+        self.assertEqual(sources.nintendo_eu_bild("https://www.nintendo.com/eu/a.jpg", 1280), "https://www.nintendo.com/eu/a.jpg")
+        data, settings = sample()
+        data["items"]["game-x"] = {"title": "Game X", "ids": {}, "active": True, "nin": {"img": x["img"], "at": 1, "v": sync.NIN_V}}
+        data["items"]["bundle-x"] = {"title": "Game X: Deluxe Edition", "ids": {}, "active": True, "nin": {"none": True, "at": 1}}
+        data.setdefault("rel", {})["bundle-x"] = {"title": "Game X: Deluxe Edition", "has": [["game-x-dlc", "DLC"], ["game-x", "Game X"]]}
+        im = planner.wish_info(data, "bundle-x")["img"]
+        self.assertEqual((im["wide"], im["of"]), (x["img"]["wide"], "game-x"))
+
     def test_scenes_from_titledb(self):
         # 1.7.44: Szenen aus titledb (DE.de) erst nach der Nintendo-Suche; titledb-Titelbild nur ohne Bild von Nintendo;
         # Reihenfolge im Bildspeicher: breit, quadratisch, Titelbild titledb, Szenen
