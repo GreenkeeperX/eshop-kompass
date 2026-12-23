@@ -308,6 +308,16 @@ function gDetail(g){
   const im = evImg(g);
   return `<div class="gd${im ? " gdi" : ""}">${im ? `<div class="gdl">${evDetImg(im, "g:" + g.slug, g.title)}<div class="gdf">${facts}</div></div>` : `<div class="gdf">${facts}</div>`}<div class="gdm"><span class="fl">Mein Stand</span><span class="gmk">${mine}</span>${desc}</div><p class="hint gds">${small}</p></div>`;
 }
+/* Filter zum Zuklappen (1.7.77, wie im VR-Navigator 0.11.78/0.11.79): Mischungen und Filter stehen unter dem Knopf „Filter“ in der
+   Leiste. Am Handy startet das zu, am PC offen; was du wählst, merkt sich das Gerät (S.folds["g-filter"], true heißt zu). Der Knopf hat
+   ein Regler-Symbol und keinen Pfeil (▾ hieße „Menü“), ist nie gefüllt; offen werden Rahmen und Symbol leicht rot (Markenfarbe). Die Zahl: wie viele
+   Filter gerade wirken (ohne Suche, Sortierung und Mischung) */
+const GF_NARROW = "(max-width:760px)";
+const GF_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="10.5" cy="4.5" r="1.8" fill="var(--card)"/><circle cx="5.5" cy="11.5" r="1.8" fill="var(--card)"/></svg>`;
+const gfOpen = () => "g-filter" in S.folds ? !S.folds["g-filter"] : !matchMedia(GF_NARROW).matches;
+const gfCount = d => ["sys", "pl", "sc", "hr", "st", "usk"].filter(k => d[k]).length + d.g.length + d.how.length;
+const gfBtn = d => { const open = gfOpen(), n = gfCount(d);
+  return `<button class="gfbtn" data-act="gfold" aria-expanded="${open}" aria-controls="gfold" title="${open ? "Mischungen und Filter zuklappen" : "Mischungen und Filter zeigen"}">${GF_ICON}Filter${n ? ` <span class="cnt">${n}</span>` : ""}</button>`; };
 function gMenu(k, head, n, body){
   return `<details class="gmenu" data-gm="${k}" ${S.gMenu === k ? "open" : ""}><summary>${head}${n ? ` <span class="cnt">${n}</span>` : ""}</summary><div class="pop">${body}</div></details>`;
 }
@@ -332,18 +342,19 @@ function viewGames(){
       <label>Wertung <select data-gset="sc">${opt([[0, "egal"], [70, "ab 70"], [80, "ab 80"], [90, "ab 90"]], d.sc)}</select></label>
       <label>Spielzeit <select data-gset="hr">${opt([[0, "egal"], [5, "bis 5 h"], [10, "bis 10 h"], [20, "bis 20 h"], [-40, "ab 40 h"]], d.hr)}</select></label>
       <label title="Höchstens diese Altersfreigabe: USK, ohne USK PEGI; Spiele ohne Angabe fallen heraus">USK <select data-gset="usk">${opt([["", "egal"], ["0", "bis 0"], ["6", "bis 6"], ["12", "bis 12"], ["16", "bis 16"]], d.usk)}</select></label>
-      <label title="Dein Stand je Spiel, setzt du in den Einzelheiten">Mein Stand <select data-gset="st">${opt(G_STF, d.st)}</select></label></div>
-    ${label ? `<div class="chips gact">${d.how.map(h => `<button class="fb" data-act="ghowoff" data-v="${h}" title="Filter entfernen">${esc((G_HOW.find(x => x[0] === h) || [h, h])[1])} ×</button>`).join("")}${d.g.map(x => `<button class="fb" data-act="ggoff" data-v="${esc(x)}" title="Filter entfernen">${esc(x)} ×</button>`).join("")}<button class="link gres" data-act="greset">alle Filter zurücksetzen</button></div>` : ""}`;
+      <label title="Dein Stand je Spiel, setzt du in den Einzelheiten">Mein Stand <select data-gset="st">${opt(G_STF, d.st)}</select></label></div>`;
+  const actChips = `${label ? `<div class="chips gact">${d.how.map(h => `<button class="fb" data-act="ghowoff" data-v="${h}" title="Filter entfernen">${esc((G_HOW.find(x => x[0] === h) || [h, h])[1])} ×</button>`).join("")}${d.g.map(x => `<button class="fb" data-act="ggoff" data-v="${esc(x)}" title="Filter entfernen">${esc(x)} ×</button>`).join("")}<button class="link gres" data-act="greset">alle Filter zurücksetzen</button></div>` : ""}`;
   const tools = `<div class="tools"><span class="sbox"><input type="search" id="gq" placeholder="Spiel, Genre oder Verlag" aria-label="Spiel, Genre oder Verlag suchen" value="${esc(d.q)}">${d.q ? `<button class="sx" data-act="gqclear" title="Suche leeren (Esc)">×</button>` : ""}</span>
     <label>Sortieren <select data-gset="sort">${S.sorts.spiele ? `<option value="" selected>${G_TH[S.sorts.spiele.k] || "Spalte"} ${S.sorts.spiele.dir > 0 ? "▲" : "▼"}</option>` : ""}${opt(G_SORTS, S.sorts.spiele ? "" : d.sort)}</select></label>${d.sort === "random" && !S.sorts.spiele ? `<button class="fb" data-act="gshuffle">Neu mischen</button>` : ""}
-    <span class="foldall"><button class="link" data-act="gall" data-v="1">alle aufklappen</button> · <button class="link" data-act="gall" data-v="">alle zuklappen</button></span>${evSeg("spiele")}</div>`;
+    ${gfBtn(d)}${foldIcons("gall")}${evSeg("spiele")}</div>`;
   const pickCard = d.mix === "surprise" ? `<section class="box gpick"><h3>Vorschlag${label ? ` <span class="mut">${esc(label)}</span>` : ""}</h3>
     ${pick.length ? `<div class="glist">${pick.map(g => gRow(g, true)).join("")}</div>` : `<p class="hint">Nichts passt zu den Filtern.</p>`}
     <p class="gpa"><button data-act="gmixoff" data-v="surprise">Schließen</button> <button class="primary" data-act="gmix" data-v="surprise">Noch mal</button></p></section>` : "";
   const head = `<div class="gr nph" role="row"><span class="gh-sp" aria-hidden="true">Spieler</span>${gTh("title", "Spiel", "", "gh-t")}${gTh("offline", "Konsole", "Spieler an einer Konsole (Couch, Splitscreen)", "", -1)}${gTh("local", "Lokal", "Spieler mit mehreren Konsolen im selben Raum", "", -1)}${gTh("online", "Online", "Spieler online", "", -1)}${gTh("coop", "Koop", "Laut IGDB: lokal, online oder beides; „ja“: nur ein Hinweis von HowLongToBeat", "", -1)}${gTh("mc", "Metacritic", "Grau und kursiv: keine Metacritic-Wertung, dafür OpenCritic", "r", -1)}${gTh("hours", "Spielzeit", "HowLongToBeat: Story, sonst allein", "r")}${gTh("genre", "Genre", "Von Nintendo, sonst DekuDeals")}${gTh("year", "Jahr", "", "r", -1)}</div>`;
   const note = `<p class="hint">${rows.length === all.length ? `Alle ${all.length} Spiele` : `${rows.length} von ${all.length} Spielen`}. Angaben von DekuDeals, Nintendo prüft gegen: violett heißt, Nintendo nennt etwas anderes (Tooltip). Genre von Nintendo.</p>`;
   if(!all.length) return collTop() + tools + `<p class="mut">Noch keine Spiele bekannt.</p>`;
-  return collTop() + tools + mixes + filters + pickCard + note +
+  // 1.7.77: Mischungen und Filter klappen unter dem Knopf „Filter“; gesetzte Filter bleiben als Marken sichtbar
+  return collTop() + tools + `<div id="gfold"${gfOpen() ? "" : " hidden"}>${mixes}${filters}</div>` + actChips + pickCard + note +
     (["tiles", "poster"].includes(evGet("spiele")) ? (rows.length ? gTiles(rows, head, evGet("spiele") === "poster") : `<p class="mut">Kein Spiel passt zu den Filtern.</p>`) :
     `<div class="glist box${evGet("spiele") === "thumb" ? " gth" : ""}">${head}${rows.map(g => gRow(g)).join("") || `<p class="mut">Kein Spiel passt zu den Filtern.</p>`}</div>`) +
     "";
@@ -395,6 +406,7 @@ document.addEventListener("click", e => {
   const done = () => { gHash(); render(); };
   if(a === "cview"){ S.cview = v; S.gOpen = null; S.gAll = false; S.gShut.clear(); saveView(); window.scrollTo(0, 0); done(); }
   // Markieren zum Kopieren klappt nicht um (1.7.12)
+  else if(a === "gfold"){ const open = !gfOpen(); if(open === !matchMedia(GF_NARROW).matches) delete S.folds["g-filter"]; else S.folds["g-filter"] = !open; saveView(); render(); }
   else if(a === "gall"){ S.gAll = !!v; S.gShut.clear(); S.gOpen = null; render(); }
   else if(a === "gdesc"){ if(String(window.getSelection() || "").trim()) return; S.gDesc = S.gDesc === el.dataset.s ? null : el.dataset.s; render(); }
   else if(a === "gopen"){

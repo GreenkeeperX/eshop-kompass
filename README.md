@@ -726,7 +726,7 @@ DekuDeals, der Preis „x € in Land“ zum Preisverlauf dort für dieses Land.
   und „Ohne Zusatzinhalte“, A–Z spaltenweise. Die Suche klappt
   Abschnitte mit Treffern auf. Noch nicht gelesene Spiele stehen offen am Ende. Filter und
   Reihenfolge (Name, Zahl, Preis oder Angebote fehlender DLC) stehen über den Spielen, daneben
-  „alle aufklappen · alle zuklappen“ für ihre Kästen.
+  zwei Symbole zum Auf- und Zuklappen ihrer Kästen (ab 1.7.77).
 - **Preise fehlender DLC:** der günstigste Preis je DLC, je Spiel und insgesamt die Summe, mit
   denselben Zeichen wie die Titelliste (Stern am Bestpreis, grün bei „kaufen“ oder „gut“,
   Rabatt blau), soweit Tiefstpreise bekannt sind. Steht ein fehlender DLC auf deiner Wishlist,
@@ -809,6 +809,8 @@ Handheld“).
 - **Filter:** System (Switch 2 oder nur Switch), Genre (eines davon oder alle), Spielweise (an einer
   Konsole, lokal drahtlos, online, Koop, Handheld, TV; mehrere müssen alle passen), Spieler ab n,
   Wertung ab, Spielzeit. Jeder Eintrag in den Menüs nennt, wie viele Spiele dazu passen.
+- **Knopf „Filter“** (ab 1.7.77): Mischungen und Filter klappen unter ihm zu, am Handy zu Beginn zu, am PC offen; jedes
+  Gerät merkt sich die Wahl. Die Zahl am Knopf zeigt, wie viele Filter wirken; gewählte stehen auch zugeklappt als Marken darunter.
 - **Mischungen:** ein Klick setzt passende Filter: Couch-Abend, Koop zu zweit, Große Runde, Online mit
   Freunden, Kurz und gut, Für unterwegs. „Überrasch mich“ schlägt drei Spiele aus dem vor, was die
   Filter zeigen, gut bewertete öfter.
