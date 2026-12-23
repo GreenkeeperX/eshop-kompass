@@ -287,9 +287,12 @@ def purchase_plan(data, settings, targets=None, include_good=False, now=None, bo
                 allowed.append(code)
             dropped[:] = [d for d in dropped if d["code"] != code]
 
+    # Schon Gekauftes schlägt „Passt dazu“ nicht vor (1.7.73): Vorher stand ein eben als gekauft
+    # vermerkter Titel dort, bis der nächste Abgleich ihn von der Wishlist nahm
+    nofill = done | {x["slug"] for x in s2_skip} | {x["slug"] for x in packed}
     for p in steps:
         slugs, was = made[p["code"]]
-        p["fillers"] = plan_country(ctx, p["code"], basket=slugs, allowed=was)["fillers"]
+        p["fillers"] = plan_country(ctx, p["code"], basket=slugs, allowed=was, nofill=nofill)["fillers"]
 
     # Jeder Titel steht nur einmal unter "Nicht im Plan", mit dem Grund, der zählt: Fiel
     # sein günstigstes Land heraus und kam er nirgends sonst in den Plan, dort; sonst
@@ -318,7 +321,6 @@ def purchase_plan(data, settings, targets=None, include_good=False, now=None, bo
         lock = {"code": cur_code, "name": countries.BY_CODE[cur_code]["name"],
                 "currency": (cur_c or {}).get("currency"), "balance": cur_balance / 100,
                 "left": left, "fits": fit[:5]}
-    nofill = done | {x["slug"] for x in s2_skip} | {x["slug"] for x in packed}
     rest_suggestions(data, settings, ctx, steps, planned, nofill, now)
     where = {i["slug"]: p["code"] for p in steps for i in p["items"]}
     # Titel eines herausgefallenen Lands, die der Plan woanders kauft (0.95): Der Grund am Titel

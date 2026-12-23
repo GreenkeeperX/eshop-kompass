@@ -813,7 +813,7 @@ def make_payer(ctx, c):
 
 # --------------------------------------------------------------------- Plan
 
-def plan_country(ctx, code, override=None, must=(), basket=None, allowed=None, fillers=True):
+def plan_country(ctx, code, override=None, must=(), basket=None, allowed=None, fillers=True, nofill=()):
     """Plan für ein Land. Mit `basket` gilt derselbe Warenkorb für alle Länder,
     sonst die Angebote des Landes plus eigene Änderungen (`override`).
 
@@ -821,7 +821,8 @@ def plan_country(ctx, code, override=None, must=(), basket=None, allowed=None, f
     Wechsel kosten (günstigstes zählendes Land gleicher oder leichterer Stufe oder das
     Land, in dem das Konto steht, siehe Context.alt_price), minus was sie hier kosten.
     `allowed` begrenzt die Länder, die als Alternative zählen (Kaufplan). Ohne `fillers` fehlen
-    die Vorschläge „Passt dazu“; sie kosten die meiste Rechenzeit („Andere Länder“, 0.77)."""
+    die Vorschläge „Passt dazu“; sie kosten die meiste Rechenzeit („Andere Länder“, 0.77). Was in
+    `nofill` steht, schlagen sie nicht vor (Kaufplan: schon gekauft, 1.7.73)."""
     c = ctx.countries[code]
     override = override or {}
     is_ref = code == countries.REFERENCE
@@ -1010,7 +1011,7 @@ def plan_country(ctx, code, override=None, must=(), basket=None, allowed=None, f
         out["warnings"].append(f"{nolang} Titel ohne deutsche Fassung")
 
     if not is_ref and fillers:
-        out["fillers"] = _fillers(ctx, c, chosen, total, base, pay, has_cards, alt)
+        out["fillers"] = _fillers(ctx, c, chosen, total, base, pay, has_cards, alt, nofill)
         if not basket:
             out["trims"] = _trims(ctx, c, chosen, total, base, pay, alt, must)
     return out
@@ -1044,11 +1045,13 @@ def _trims(ctx, c, chosen, total, base, pay, ref, must):
     return sorted(res, key=lambda t: -t["gain"])[:2]
 
 
-def _fillers(ctx, c, chosen, total, base, pay, has_cards, ref):
+def _fillers(ctx, c, chosen, total, base, pay, has_cards, ref, nofill=()):
     offers = c["offers"]
+    # Was du schon hast, schlägt „Passt dazu“ nicht vor (1.7.73), wie „Passt in den Rest“
+    nofill = set(nofill) | ctx.owned
     # Nur Titel, die hier höchstens „gut“ über ihrem Bestpreis liegen (0.77, Entscheidung 19.10.2026):
     # Was heute spart, aber weit über dem Bestpreis liegt, wäre im nächsten Angebot günstiger
-    cand = [s for s in ctx.order if s in offers and s not in chosen and s in ref
+    cand = [s for s in ctx.order if s in offers and s not in chosen and s in ref and s not in nofill
             and ctx.grade(ctx.oeur(c, offers[s]), s) in ("buy", "good", None)]
 
     def rate_combo(slugs):
@@ -1119,7 +1122,7 @@ def mix(ctx, basket):
     return {"cost": _r(total), "parts": sorted(parts.values(), key=lambda p: -p["cost"])}
 
 
-def plans(data, settings, overrides=None, must=(), basket=None, now=None, with_mix=False, only=None):
+def plans(data, settings, overrides=None, must=(), basket=None, now=None, with_mix=False, only=None, nofill=()):
     data, settings = with_added(data, settings, list(basket or []) + list(must or []) +
                               [s for o in (overrides or {}).values() for s in (o or {}).get("add") or []])
     ctx = _context(data, settings, now)
@@ -1127,12 +1130,14 @@ def plans(data, settings, overrides=None, must=(), basket=None, now=None, with_m
     must = [s for s in must if s in ctx.items]
     basket = [s for s in dict.fromkeys(basket or []) if s in ctx.items]
     # only: nur diese Länder (und das Vergleichsland), etwa für „Andere Länder“ am Schritt (1.0.3)
-    res = [plan_country(ctx, code, overrides.get(code), must, basket)
+    # nofill: schon Gekauftes (Kaufprotokoll), das „Passt dazu“ und „Passt in den Rest“ nicht vorschlagen (1.7.73)
+    nofill = set(nofill)
+    res = [plan_country(ctx, code, overrides.get(code), must, basket, nofill=nofill)
            for code in ctx.countries if not only or code in only or code == countries.REFERENCE]
     if with_mix:
         # Länderkarten und Korb zeigen „Passt in den Rest“ wie der Kaufplan (0.94)
         from .kaufplan import rest_suggestions
-        rest_suggestions(data, settings, ctx, res, None, set(), now)
+        rest_suggestions(data, settings, ctx, res, None, nofill, now)
         ref = [p for p in res if p["is_ref"]]
         rest = sorted((p for p in res if not p["is_ref"]),
                       key=lambda p: (bool(p.get("must_missing")), len(p["missing"]),
