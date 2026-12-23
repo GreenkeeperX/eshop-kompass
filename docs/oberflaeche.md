@@ -518,6 +518,11 @@ Auswahl, Ansicht, Gerät freischalten und Version und Quellen, die beiden letzte
 einzelne Knöpfe, die nur ein freigeschaltetes Gerät nutzen kann, blendet die letzte Regel in `style.css` aus. Kommt ein
 Knopf dazu, der den Server ändert, gehört er dort hinein. Mein Stand zeigt nur das Zeichen am Namen.
 
+Gast-Ansicht (ab 1.7.83, Baustein Stand 9): Am freigeschalteten Gerät steht hinter der Version der runde Knopf mit dem Auge (`#zg-ansicht`, so groß wie der Knopf für hell und dunkel). Eingeschaltet wird er zur Marke „Gast“ mit dem Auge davor (am Handy ohne,
+damit die Kopfzeile so breit ist wie beim Gast); ein Klick beendet sie. `Zugang.gast()` ist dann wahr, und der Server antwortet
+wie einem Gast (`probe` im Stand). Nur zwei Zusätze sieht ein echter Gast nicht: die Meldung beim Einschalten und „Gast-Ansicht
+beenden“ unter „Gerät freischalten“.
+
 Mit gemeinsamer Geräteliste (ab 1.7.67, Baustein Stand 4) führt der Kasten zur Seite `/anmelden`
 (`app/anmelden.html`, eigenes kleines Aussehen, in allen Tools gleich): Übersicht der Adressen, „Überall anmelden“, Rückfrage bei einer
 neuen Adresse. Gäste sehen dort und unter „Gerät freischalten“ den Knopf „In einem anderen Tool schon freigeschaltet“.
