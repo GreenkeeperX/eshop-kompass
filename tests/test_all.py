@@ -593,6 +593,23 @@ class PlanTest(unittest.TestCase):
             br = self.by(planner.plans(self.data, self.settings, now=NOW))["BR"]
         self.assertNotIn("nidhogg-2", [x for f in br["fillers"] for x in f["slugs"]])
 
+    def test_bought_not_suggested_as_filler(self):
+        # 1.7.73: Ein eben als gekauft vermerkter Titel stand bis zum nächsten Abgleich unter „Passt dazu“
+        self.only_sales()
+        slugs = lambda p: [x for f in p["fillers"] for x in f["slugs"]] + [f["slug"] for f in p.get("fill") or []]
+        args = dict(include_good=False, now=NOW, fill={"BR": ["hades"]})
+        br = self.by(planner.purchase_plan(self.data, self.settings, {}, **args)["steps"])["BR"]
+        self.assertIn("nidhogg-2", slugs(br))
+        br = self.by(planner.purchase_plan(self.data, self.settings, {}, bought=[{"slugs": ["nidhogg-2"], "code": "BR"}],
+                                           **args)["steps"])["BR"]
+        self.assertNotIn("nidhogg-2", slugs(br))
+        # Länderkarten und Korb ebenso, und was in der Sammlung steht, auch ohne Kaufprotokoll
+        self.assertIn("nidhogg-2", slugs(self.by(planner.plans(self.data, self.settings, now=NOW))["BR"]))
+        br = self.by(planner.plans(self.data, self.settings, now=NOW, with_mix=True, nofill={"nidhogg-2"})[0])["BR"]
+        self.assertNotIn("nidhogg-2", slugs(br))
+        self.data["owned"] = ["nidhogg-2"]
+        self.assertNotIn("nidhogg-2", slugs(self.by(planner.plans(self.data, self.settings, now=NOW))["BR"]))
+
     def test_cheaper_elsewhere_names_country_outside_plan(self):
         # 1.7.19: „sonst“ zählt nur Länder im Plan; ein günstigeres herausgefallenes Land steht als Hinweis daneben
         class Ctx:
@@ -5615,7 +5632,7 @@ class UiContractTest(unittest.TestCase):
     PAGE = os.path.join(os.path.dirname(__file__), "..", "app", "static", "index.html")
 
     def test_nso_resttage_farbig(self):
-        # 1.7.73: Resttage der Mitgliedschaft über 60 grün, 15 bis 60 violett, 14 und weniger rot
+        # 1.7.74: Resttage der Mitgliedschaft über 60 grün, 15 bis 60 violett, 14 und weniger rot
         with open(os.path.join(os.path.dirname(self.PAGE), "js", "jetzt.js"), encoding="utf-8") as f:
             js = f.read()
         self.assertIn('dl > 60 ? "gn" : dl > 14 ? "warnc" : "over"', js)

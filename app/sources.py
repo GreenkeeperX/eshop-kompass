@@ -17,12 +17,16 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.73"
+VERSION = "1.7.74"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
-    ("1.7.73", "23.12.2026", [
+    ("1.7.74", "23.12.2026", [
         "Online-Mitgliedschaft: Die verbleibenden Tage sind farbig, grün über 60 Tage, violett ab 60 und rot ab 14 Tagen.",
+    ]),
+    ("1.7.73", "23.12.2026", [
+        "Vermerkst du einen Schritt als gekauft, schlagen „Passt dazu“ und „Passt in den Rest“ dessen Titel sofort nicht mehr vor, im Plan, auf den Länderkarten und im Korb. Bisher standen sie dort noch bis zum nächsten Abgleich.",
+        "Was schon in deiner Sammlung steht, schlägt „Passt dazu“ ebenfalls nicht mehr vor.",
     ]),
     ("1.7.72", "22.12.2026", [
         "Einstellungen: Der Zustand steht als farbige Marke hinter Status und Abgleich, auch zugeklappt und in allen drei Tools gleich.",

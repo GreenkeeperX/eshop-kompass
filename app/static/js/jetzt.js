@@ -107,7 +107,7 @@ function nsoBox(){
   const planned = new Set(((S.kauf || {}).steps || []).map(p => p.code));
   const grade = r => r.grade === "buy" ? "g-buy" : r.grade === "good" ? "g-good" : "";
   const starOf = r => r.at_best ? `<span class="star" title="${esc(sel.champ != null && r.eur != null ? bestTip(r.eur, sel.champ, r.champ_name) : "Am Bestpreis")}">★</span>` : "";
-  // Resttage farbig (1.7.73): über 60 Tage grün, 15 bis 60 violett wie „Zu erledigen“, 14 und weniger rot
+  // Resttage farbig (1.7.74): über 60 Tage grün, 15 bis 60 violett wie „Zu erledigen“, 14 und weniger rot
   const dl = m.days_left, dlc = dl == null ? "" : dl > 60 ? "gn" : dl > 14 ? "warnc" : "over";
   const until = m.until ? `läuft bis ${esc(dmy(m.until))}${dl !== null && dl >= 0 ? ` (<span class="${dlc}" title="Grün über 60 Tage, violett ab 60, rot ab 14 Tagen">noch ${dl} ${dl === 1 ? "Tag" : "Tage"}</span>)` : dl < 0 ? ` (<span class="over">abgelaufen</span>)` : ""}` : "Ablaufdatum offen";
   const myLabel = mineV ? mineV.label : "12 Monate";
