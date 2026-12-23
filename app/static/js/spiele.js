@@ -346,7 +346,8 @@ function viewGames(){
   const actChips = `${label ? `<div class="chips gact">${d.how.map(h => `<button class="fb" data-act="ghowoff" data-v="${h}" title="Filter entfernen">${esc((G_HOW.find(x => x[0] === h) || [h, h])[1])} ×</button>`).join("")}${d.g.map(x => `<button class="fb" data-act="ggoff" data-v="${esc(x)}" title="Filter entfernen">${esc(x)} ×</button>`).join("")}<button class="link gres" data-act="greset">alle Filter zurücksetzen</button></div>` : ""}`;
   const tools = `<div class="tools"><span class="sbox"><input type="search" id="gq" placeholder="Spiel, Genre oder Verlag" aria-label="Spiel, Genre oder Verlag suchen" value="${esc(d.q)}">${d.q ? `<button class="sx" data-act="gqclear" title="Suche leeren (Esc)">×</button>` : ""}</span>
     <label>Sortieren <select data-gset="sort">${S.sorts.spiele ? `<option value="" selected>${G_TH[S.sorts.spiele.k] || "Spalte"} ${S.sorts.spiele.dir > 0 ? "▲" : "▼"}</option>` : ""}${opt(G_SORTS, S.sorts.spiele ? "" : d.sort)}</select></label>${d.sort === "random" && !S.sorts.spiele ? `<button class="fb" data-act="gshuffle">Neu mischen</button>` : ""}
-    ${gfBtn(d)}${foldIcons("gall")}${evSeg("spiele")}</div>`;
+    ${gfBtn(d)}${foldIcons("gall", {noOpen: !rows.length || (S.gAll ? !rows.some(g => S.gShut.has(g.slug)) : rows.length === 1 && S.gOpen === rows[0].slug),
+      noShut: S.gAll ? rows.every(g => S.gShut.has(g.slug)) : !S.gOpen})}${evSeg("spiele")}</div>`;
   const pickCard = d.mix === "surprise" ? `<section class="box gpick"><h3>Vorschlag${label ? ` <span class="mut">${esc(label)}</span>` : ""}</h3>
     ${pick.length ? `<div class="glist">${pick.map(g => gRow(g, true)).join("")}</div>` : `<p class="hint">Nichts passt zu den Filtern.</p>`}
     <p class="gpa"><button data-act="gmixoff" data-v="surprise">Schließen</button> <button class="primary" data-act="gmix" data-v="surprise">Noch mal</button></p></section>` : "";

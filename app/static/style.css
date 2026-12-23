@@ -827,7 +827,8 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gfold button:not(:first-child){margin-left:-1px}
 .gfold button:first-child{border-radius:6px 0 0 6px}
 .gfold button:last-child{border-radius:0 6px 6px 0}
-.gfold button:hover,.gfold button:focus-visible{border-color:var(--accent);z-index:3}
+.gfold button:hover:not(:disabled),.gfold button:focus-visible{border-color:var(--accent);z-index:3}
+.gfold button:disabled{opacity:.4;cursor:default}
 .tools .seg.gfold{margin-left:auto}
 .tools .seg.gfold~.seg.evseg{margin-left:0}
 @media (max-width:620px){.tools .seg.gfold{margin-left:0}}

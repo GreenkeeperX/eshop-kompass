@@ -10,7 +10,16 @@ const ICO = d => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="t
    Pfeile auseinander: aufklappen, zueinander: zuklappen. o.attr hängt weitere Attribute an (etwa data-scope) */
 const FOLD_SVG = d => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const FOLD_OPEN = FOLD_SVG("M5 5.5 8 2.5l3 3M5 10.5l3 3 3-3M3 8h10"), FOLD_SHUT = FOLD_SVG("M5 2.5l3 3 3-3M5 13.5l3-3 3 3M3 8h10");
-const foldIcons = (act, o = {}) => `<span class="seg gfold" role="group" aria-label="Alle auf- oder zuklappen"><button data-act="${act}" data-v="1"${o.attr || ""} aria-label="alle aufklappen" title="${esc(o.tipOpen || "Alle aufklappen")}">${FOLD_OPEN}</button><button data-act="${act}" data-v=""${o.attr || ""} aria-label="alle zuklappen" title="Alle zuklappen">${FOLD_SHUT}</button></span>`;
+const foldIcons = (act, o = {}) => `<span class="seg gfold" role="group" aria-label="Alle auf- oder zuklappen"><button data-act="${act}" data-v="1"${o.attr || ""} aria-label="alle aufklappen" title="${esc(o.tipOpen || "Alle aufklappen")}"${o.noOpen ? " disabled" : ""}>${FOLD_OPEN}</button><button data-act="${act}" data-v=""${o.attr || ""} aria-label="alle zuklappen" title="Alle zuklappen"${o.noShut ? " disabled" : ""}>${FOLD_SHUT}</button></span>`;
+/* 1.7.78: Die Symbole für Klappgruppen (data-act foldall) zeigen, was geht: „alle aufklappen“ grau, wenn schon alles
+   offen ist, „alle zuklappen“ grau, wenn nichts offen ist. Nach jedem Zeichnen und jedem Auf- oder Zuklappen */
+function foldSync(){
+  document.querySelectorAll('main .gfold button[data-act="foldall"]').forEach(b => {
+    const box = b.dataset.scope ? document.querySelector(b.dataset.scope) : b.closest("details.box") || b.closest(".box");
+    const ds = box ? [...box.querySelectorAll("details.cgd, details.npf")] : [];
+    b.disabled = !ds.length || (b.dataset.v ? ds.every(d => d.open) : !ds.some(d => d.open));
+  });
+}
 const THEMES = [
   ["system", ICO(`<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>`), "System", "wie dein Gerät"],
   ["light", ICO(`<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>`), "Hell", ""],
@@ -645,6 +654,7 @@ function render(){
   stickCols();
   masonry();
   navFade();
+  foldSync();
 }
 /* Suche in „Titel dazunehmen …“ (1.3.0): Ein Feld vor der Auswahl filtert beim Tippen ihre Einträge und
    zeigt die Treffer als offene Liste darunter; Enter nimmt den ersten, Esc leert. Ohne Eingabe bleibt die

@@ -367,7 +367,8 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
   einzeln zugeklappte in `S.gShut`, nicht gemerkt, Wechsel der Ansicht setzt zurück).
 - **Leiste** (ab 1.7.77, wie im VR-Navigator): Suche, Sortieren, Knopf „Filter“, „alle aufklappen“ und „alle zuklappen“ als zwei
   Symbole (`foldIcons`, `.gfold`; Pfeile auseinander und zueinander, auch in der DLC-Ansicht), ganz rechts die Ansichten. Textlinks
-  gehören nicht in die Leiste.
+  gehören nicht in die Leiste. Ab 1.7.78 ist ein Symbol grau, wenn es nichts ändert: „alle aufklappen“, wenn alles offen ist, „alle
+  zuklappen“, wenn nichts offen ist (`foldSync` für die DLC-Kästen, `noOpen`/`noShut` bei den Spielen).
 - **Knopf „Filter“** (ab 1.7.77): Mischungen und Filterzeile stehen in `#gfold` (`gfBtn`, `gfOpen`, `gfCount`, Aktion `gfold`). Am Handy
   (bis 760 px) zu, am PC offen, abweichende Wahl in `S.folds["g-filter"]`. Regler-Symbol, kein Pfeil (▾ hieße „Menü“), nie gefüllt;
   offen Rahmen und Symbol leicht in der Markenfarbe (`--brand`). Die Marken der gewählten Filter und „alle Filter zurücksetzen“ bleiben sichtbar.

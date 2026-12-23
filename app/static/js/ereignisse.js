@@ -484,6 +484,7 @@ $("legend").addEventListener("click", e => { if(e.target === e.currentTarget) e.
 document.addEventListener("toggle", e => {
   // data-kc: von Haus aus offen, gemerkt wird das Zuklappen (0.76)
   const kc = e.target.dataset && e.target.dataset.kc;
+  if(e.target.matches?.("details.cgd, details.npf")) foldSync();
   if(e.target.id === "logfold" && e.target.open){ const l = $("log"); if(l) l.scrollTop = l.scrollHeight; }
   if(kc){ if(e.target.open) delete S.folds[kc]; else S.folds[kc] = 1; saveView(); return; }
   const k = e.target.dataset && e.target.dataset.k;
