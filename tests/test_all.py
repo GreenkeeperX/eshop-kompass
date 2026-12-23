@@ -6055,6 +6055,26 @@ class GastTest(unittest.TestCase):
         self.assertEqual(self.ruf("/api/export")[0], 200)
         self.assertNotIn(zugang.DATEI, os.listdir(self.dir))
 
+    def test_gast_ansicht(self):
+        """Der Schalter „als Gast anzeigen“: Der Server schickt und erlaubt genau das, was ein Gast bekommt, und es geht zurück."""
+        admin = self.einschalten()
+        _, probe = self.aktion(aktion="ansicht", an=True, cookie=admin)
+        self.assertEqual(probe, "eshop_geraet_ansicht=gast")
+        beide = f"{admin}; {probe}"
+        gast, st = self.ruf("/api/state")[2], self.ruf("/api/state", cookie=beide)[2]
+        self.assertTrue(st["zugang"].pop("probe"))
+        self.assertEqual(st, gast)
+        vorher = self.dateien()
+        for weg in sorted(self.server.ADMIN_POST):
+            self.assertEqual(self.ruf(weg, {}, beide)[0], 403, weg)
+        for weg in sorted(self.server.ADMIN_LESEN):
+            self.assertEqual(self.ruf(weg, cookie=beide)[0], 403, weg)
+        self.aktion(400, cookie=beide, aktion="ausschalten")
+        self.assertEqual(self.dateien(), vorher)
+        self.assertEqual(self.aktion(aktion="ansicht", an=False, cookie=beide), ({"ansicht": False}, "eshop_geraet_ansicht="))
+        self.assertTrue(self.ruf("/api/state", cookie=admin)[2]["zugang"]["admin"])
+        self.aktion(400, aktion="ansicht", an=True)             # ein Gast hat nichts umzuschalten
+
     def test_jeder_weg_hat_genau_eine_klasse(self):
         """Ein neuer Weg muss eingeordnet werden; ohne Eintrag wäre er für Gäste gesperrt, aber niemand hätte es entschieden."""
         s = self.server

@@ -1176,6 +1176,10 @@ gelesene Käufe, bezahlte Beträge, Protokoll und das Nintendo-Konto (Land, Guth
 schickt der Server Gästen nicht. Der Kaufplan eines Gasts rechnet deshalb ohne dein Guthaben.
 In seinen Einstellungen sieht er nur seine Auswahl, die Ansicht, das Freischalten, Version und Quellen.
 
+**Was sehen Gäste?** Das Auge in der Kopfzeile, neben der Version, zeigt dir das Tool wie einem Gast (ab 1.7.83; nur an einem freigeschalteten
+Gerät, solange der Gast-Modus an ist). Der Server schickt dann auch nur, was Gäste bekommen, und nimmt keine Änderung an. Ein Klick auf
+„Gast“ an derselben Stelle führt zurück. Es gilt für diesen Browser und dieses Tool, bis du es beendest oder den Browser schließt.
+
 #### Ein Gerät, alle Tools
 
 Freiwillig: Pokédex, eShopKompass und VR-Navigator können sich eine Geräteliste teilen (ab 1.7.67). Dann schaltest du ein Gerät einmal frei, und

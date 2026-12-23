@@ -1021,6 +1021,10 @@ div.dk>.dk-n{padding-left:16px}
 .jump .jall .link{color:var(--muted)}
 /* Gast-Modus (js/zugang.js) */
 .zg-marke{font-size:12px;font-weight:600;line-height:1.5;padding:2px 9px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);text-decoration:none;margin-left:-8px}
+.zg-ansicht{display:inline-grid;place-items:center}.zg-ansicht:not(.zg-marke){width:30px;height:30px;padding:0;border-radius:50%;margin-left:-8px}
+.zg-ansicht.zg-marke{display:inline-flex;gap:5px;background:none;cursor:pointer}
+@media (max-width:520px){.zg-ansicht.zg-marke svg{display:none}}
+@media (max-width:700px){html:not(.gast) header.top:has(#zg-ansicht) .meta{min-width:140px}}
 @media (max-width:700px){html.gast header.top .meta{min-width:90px}}
 .zg .scroll + .bar{margin-top:10px}
 .zg-meldung{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:45;max-width:min(520px,92vw);background:var(--ink);color:var(--bg);border:1px solid var(--line);
