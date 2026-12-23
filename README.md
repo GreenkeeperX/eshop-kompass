@@ -67,7 +67,8 @@ Oberfläche und Doku. Seither gilt:
 - Fällt eine Quelle aus, rechnet das Tool mit dem Letzten weiter und sagt es. Es fragt dann nie
   häufiger nach, und ein Fehler in einem Schritt des Abgleichs hält die anderen nicht auf.
 - Jede Ansicht folgt der Checkliste in [docs/oberflaeche.md](docs/oberflaeche.md) und ist am
-  Handy ohne Seitwärtsrollen bedienbar.
+  Handy ohne Seitwärtsrollen bedienbar. Schriftgrößen folgen ab 1.7.79 denselben Stufen wie im
+  VR-Navigator.
 
 ## Kurzanleitung
 
