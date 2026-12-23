@@ -3490,7 +3490,10 @@ class CollectionTest(unittest.TestCase):
                 self.assertEqual(json.loads(r.read()), {"ok": True})
                 c.request("GET", "/bild?u=" + q + "&k=1")                # dieselbe Verbindung
                 r = c.getresponse()
-                self.assertEqual((r.read(), r.getheader("Cache-Control")), (small, "private, max-age=86400"))
+                self.assertEqual((r.read(), r.getheader("Cache-Control")), (small, "private, max-age=2592000"))
+                c.request("GET", "/bild?u=" + q + "&k=1", headers={"If-None-Match": r.getheader("ETag")})     # 1.7.86
+                r = c.getresponse()
+                self.assertEqual((r.status, r.read()), (304, b""))
                 c.request("GET", "/bild?u=" + q)
                 r = c.getresponse()
                 self.assertEqual(r.read(), jpg)                          # Einzelheiten: das ganze Bild
@@ -5816,8 +5819,22 @@ class UiContractTest(unittest.TestCase):
             self.addCleanup(store.save_ui, {"targets": {}})
             store.save_ui({"targets": {"long-2": 3.33}})
             self.assertEqual(get("/api/state", **{"If-None-Match": tag})[0], 200)
-            get("/api/kaufplan")
+            # 1.7.86: Kaufplan, Pläne und Versionshinweise ebenso; GET /api/plaene rechnet wie POST ohne Änderung und speichert nichts
+            for weg in ("/api/kaufplan", "/api/plaene", "/api/neuigkeiten"):
+                self.assertEqual((get(weg)[0], kopf["Cache-Control"]), (200, "no-cache"), weg)
+                self.assertEqual(get(weg, **{"If-None-Match": kopf["ETag"]})[::2], (304, b""), weg)
+            self.addCleanup(store.save_ui, {"basket": None})
+            ui = store.save_ui({"basket": ["long-2"]})
+            self.assertEqual(json.loads(get("/api/plaene")[2]),
+                             json.loads(json.dumps(self.server.plaene(ui["basket"], ui["overrides"]))))
+            self.assertEqual(store.load_ui(), ui)
+            get("/api/status")
             self.assertEqual(kopf["Cache-Control"], "no-store")
+            # kleine Antworten gepackt und ohne Warten auf die Bestätigung des Browsers
+            self.assertTrue(self.server.Handler.disable_nagle_algorithm)
+            voll = get("/")[2]
+            self.assertEqual(gzip.decompress(get("/", **{"Accept-Encoding": "gzip"})[2]), voll)
+            self.assertEqual(kopf["Content-Encoding"], "gzip")
             for bad in ("/js/../server.py", "/js/fehlt.js", "/js/%2e%2e/server.py", "/server.py", "/js/"):
                 self.assertEqual(get(bad)[0], 404, bad)
         finally:

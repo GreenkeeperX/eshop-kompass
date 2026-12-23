@@ -254,7 +254,11 @@ fertig 1,7 s → 0,9 s, Neurechnen nach × 1,6 s → 0,4 s.
 Ab 1.7.85 behält der Browser, was er schon hat (wie in Pokédex und VR-Navigator): Stile und Skripte tragen die Prüfsumme ihres
 Inhalts in der Adresse (`server.index_html`, `static_file`) und gelten unbegrenzt, ein Update lädt nur geänderte Dateien neu.
 Seite und `/api/state` haben einen ETag: Der Browser fragt bei jedem Öffnen nach und bekommt ohne Änderung nur 304. Bis 1.7.84
-lud jedes Öffnen alles neu (`no-store`). Alle übrigen Antworten bleiben `no-store`.
+lud jedes Öffnen alles neu (`no-store`). Ab 1.7.86 auch der Kaufplan, die Versionshinweise und die Pläne: Ohne eigene Änderung fragt
+`loadPlans` mit `GET /api/plaene` (gespeicherte Auswahl, speichert nichts), weil der Browser auf einen POST nicht nachfragen kann. Gespeicherte
+Bilder gelten 30 Tage und haben einen ETag. Alle übrigen Antworten bleiben `no-store`. Packen ab 1,4 KB (`PACKEN_AB`), und
+`disable_nagle_algorithm` wie im Pokédex: vorher kam jede Antwort mit Inhalt rund 40 ms später an. Zweites Öffnen, Leitung auf 2 Mbit/s und
+80 ms gedrosselt, erfundene Daten: rund 1,05 s, jetzt 0,85 s, übertragen 55 KB, jetzt unter 1 KB.
 
 ## Ansichten mit Bildern (ab 1.7.40)
 

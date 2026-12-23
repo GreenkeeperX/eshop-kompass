@@ -389,12 +389,14 @@ function migrateLocal(){   // frühere Versionen merkten sich den Korb im Browse
     localStorage.removeItem("ek.basket"); localStorage.removeItem("ek.overrides"); localStorage.removeItem("ek.dense");
   }catch(e){}
 }
+const planKey = () => JSON.stringify([S.ui.basket, S.ui.overrides]);   // was der Server für die Pläne aus der Auswahl liest
 async function loadPlans(save){
   if(save && Zugang.gast()) await saveUi();
   // Länder zeigen immer die Körbe je Land; der gemeinsame Korb (Wishlist, Ansicht Korb) rechnet extra (0.59).
   // Alles in einer Anfrage (0.99): ein Datenstand für alle drei, und mit `save` speichert der Server
   // die Auswahl vorher, statt dass Speichern und Rechnen gleichzeitig laufen
-  const r = await api("/api/plaene", Object.assign({basket: S.ui.basket, overrides: S.ui.overrides}, save || Zugang.gast() ? {ui: S.ui} : {}));
+  // Ohne eigene Änderung fragt sie ohne Inhalt (1.7.86): dann reicht 304, wenn der Browser genau diesen Stand schon hat
+  const r = !save && !guestUi() && planKey() === S.uiKey ? await api("/api/plaene") : await api("/api/plaene", Object.assign({basket: S.ui.basket, overrides: S.ui.overrides}, save || Zugang.gast() ? {ui: S.ui} : {}));
   S.plans = r.plans;
   S.bplans = r.bplans; S.mix = r.mix;
   S.kauf = r.kauf;
@@ -405,6 +407,7 @@ async function refresh(){
   const own = guestUi();       // eigene Zielpreise ändern die Urteile: der Server rechnet mit ihnen
   if(own) S.state = await api("/api/state", {ui: own});
   S.ui = S.state.ui;
+  S.uiKey = planKey();
   if(S.dense === null) S.dense = S.ui.dense !== false;
   if(!S.lsort) S.lsort = S.ui.sort || "optimum";
   S.lastSync = S.state.last_sync;
