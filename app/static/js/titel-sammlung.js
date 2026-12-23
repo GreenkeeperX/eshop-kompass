@@ -136,10 +136,10 @@ function viewCollection(){
   h += tools + `<div id="collopen">${games.map(collGame).join("")}</div>`;
   // Was nichts mehr braucht, steht zugeklappt darunter; die Suche klappt Treffer auf (0.53.1)
   // Zahl grün: hier ist nichts mehr offen (ab 1.0.2, wie „vorhanden“ je Spiel)
-  const fold = (k, arr, head, note, inner) => arr.length ? `<details class="box cg fold" data-k="${k}" ${S.folds[k] || q ? "open" : ""}><summary><b>${head}</b> <span class="gn">${arr.length}</span></summary>${note ? `<p class="hint" style="margin:4px 0 6px">${note}</p>` : ""}${inner}</details>` : "";
-  // Alle Spiele darin auf einmal auf- oder zuklappen, dezent hinter der Erklärung (0.91)
-  const both = `<span class="foldall"><button class="link" data-act="foldall" data-v="1">alle aufklappen</button> · <button class="link" data-act="foldall" data-v="">alle zuklappen</button></span>`;
-  h += fold("colldone", done, "Ohne offene DLC", `Alle DLC da, ignoriert oder nicht mehr erhältlich. Klick auf ein Spiel zeigt seine DLC. ${both}`, `<div class="cgl">${done.map(collGame).join("")}</div>`);
+  const fold = (k, arr, head, note, inner) => arr.length ? `<details class="box cg fold" data-k="${k}" ${S.folds[k] || q ? "open" : ""}><summary><b>${head}</b> <span class="gn">${arr.length}</span></summary>${note ? `<p class="hint cgnote" style="margin:4px 0 6px">${note}</p>` : ""}${inner}</details>` : "";
+  // Alle Spiele darin auf einmal auf- oder zuklappen (0.91), ab 1.7.82 als die beiden Symbole rechts neben der Erklärung
+  const both = foldIcons("foldall", {tipOpen: "Alle Spiele aufklappen", tipShut: "Alle Spiele zuklappen"});
+  h += fold("colldone", done, "Ohne offene DLC", `<span>Alle DLC da, ignoriert oder nicht mehr erhältlich. Klick auf ein Spiel zeigt seine DLC.</span>${both}`, `<div class="cgl">${done.map(collGame).join("")}</div>`);
   h += fold("collplain", plain, "Ohne Zusatzinhalte", "", `<div class="cl">${plain.map(g => `<a class="tl" href="${esc(deku(g.slug))}" target="_blank" rel="noopener"${g.via ? ` title="über ${esc(g.via)}"` : ""}>${esc(g.title)}</a>`).join("")}</div>`);
   const list = (arr, head, note) => arr.length ? `<section class="box cg"><h3>${head} <span class="mut">${arr.length}</span></h3>${note ? `<p class="hint" style="margin:0 0 6px">${note}</p>` : ""}<div class="cl">${arr.map(g => `<a class="tl" href="${esc(deku(g.slug))}" target="_blank" rel="noopener"${g.via ? ` title="über ${esc(g.via)}"` : ""}>${esc(g.title)}</a>`).join("")}</div></section>` : "";
   h += list(waiting, "Noch nicht gelesen", "Das Tool liest je Abgleich höchstens 40 Artikelseiten, diese folgen bei den nächsten Abgleichen.");
@@ -154,12 +154,12 @@ function viewTitles(){
     title: r => r.title, verdict: r => VORDER[r.verdict], price: r => off(r)?.eur,
     over: r => off(r) && r.champ ? off(r).eur - r.champ.eur : null, end: r => off(r)?.sale && off(r).end ? +new Date(off(r).end) : null,
     alt: r => { const x = shownOffer(r); return x && x.tier >= 3 && r.easy ? r.easy.eur : null; }});
-  const thead = `<thead><tr>${sth("titel", "title", "Titel" + dlcAll(rows))}${sth("titel", "verdict", "Urteil", "", "l")}${sth("titel", "price", "Einkaufspreis", "Was du zahlst, mit Steuer, Kurs, Guthabenkarten und Gebühr: im Land des Kaufplans, sonst im günstigsten zählenden Land")}
+  const thead = `<thead><tr>${sth("titel", "title", "Titel")}${sth("titel", "verdict", "Urteil", "", "l")}${sth("titel", "price", "Einkaufspreis", "Was du zahlst, mit Steuer, Kurs, Guthabenkarten und Gebühr: im Land des Kaufplans, sonst im günstigsten zählenden Land")}
     ${sth("titel", "over", "über Bestpreis", "Einkaufspreis minus Bestpreis. Bestpreis: der niedrigste Einkaufspreis der letzten 24 Monate über alle zählenden Länder, mit deinem heutigen Einkaufsweg gerechnet")}
     ${sth("titel", "alt", "Alternative", "Liegt das beste Angebot in einem Land der Stufe schwer: das beste Angebot in einem leichten oder mittleren Land")}<th>Korb</th></tr></thead>`;
   const ev = evGet("titel");
   // Suche breit, rechts daneben Liste/Tabelle/Korb und die Ansichten wie im VR-Navigator; Sortieren und Filter darunter (1.7.42)
-  let h = `<div class="tools">${searchBox("Titel filtern")}${viewSeg()}${evSeg("titel")}</div><div class="tools">${titleSortSel()}${titleFilterBar()}</div>`;
+  let h = `<div class="tools">${searchBox("Titel filtern")}${dlcAll(rows)}${viewSeg()}${evSeg("titel")}</div><div class="tools">${titleSortSel()}${titleFilterBar()}</div>`;
   if(["tiles", "poster"].includes(ev)) return h + (rows.length ? wTiles(rows, thead, ev === "poster") : `<p class="mut">Kein Titel passt zum Filter.</p>`) + noDlcLine(match);
   h += `<div class="radar${ev === "thumb" ? " rth" : ""}"><table>${thead}<tbody>`;
   h += titleGroups(rows).join("");
@@ -199,11 +199,12 @@ function titleGroups(rows){
   }
   return out;
 }
-// Alle DLC-Gruppen auf einmal auf- oder zuklappen, im Kopf der Titelspalte, nur in der gruppierten Liste (1.1.14)
+/* Alle DLC-Gruppen auf einmal auf- oder zuklappen, nur in der gruppierten Liste (1.1.14); ab 1.7.82 als die beiden
+   Symbole in der Leiste vor den Ansichten (vorher Textlinks im Kopf der Titelspalte) */
 function dlcAll(rows){
   const s = S.sorts.titel;
   if((s && ["price", "over", "end", "alt"].includes(s.k)) || !rows.some(r => r.dlc_of)) return "";
-  return `<span class="dlcall">alle DLC <button class="link" data-act="wlfoldall" data-v="1" title="Alle DLC-Gruppen aufklappen">aufklappen</button> · <button class="link" data-act="wlfoldall" data-v="" title="Alle DLC-Gruppen zuklappen">zuklappen</button></span>`;
+  return foldIcons("wlfoldall", {tipOpen: "Alle DLC-Gruppen aufklappen", tipShut: "Alle DLC-Gruppen zuklappen"});
 }
 // Zeile unter dem Spiel (1.1.13): „▾ 53 DLC, das Spiel hast du · 4 kaufen, 1 gut“; ein Klick klappt die DLC zu
 function dlcToggle(k, dlc, shut){

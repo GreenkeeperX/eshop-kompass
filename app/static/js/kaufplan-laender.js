@@ -200,8 +200,11 @@ function waitBox(k){
   const f = keys.some(([key]) => key === S.wf) ? S.wf : "";
   const list = [...why.keys()].filter(s => !f || why.get(s).some(w => w.key === f));
   const sums = keys.map(([key, l]) => `${l} ${count(key)}`).join(" · ");
-  const chips = keys.length < 2 ? "" : `<p class="np-tools wf"><button class="fb ${f ? "" : "on"}" data-act="waitf" data-v="">alle ${why.size}</button>` +
-    keys.map(([key, l]) => `<button class="fb ${f === key ? "on" : ""}" data-act="waitf" data-v="${key}">${l} ${count(key)}</button>`).join("") + `</p>`;
+  const grid = npTitles(list, "w", {note: s => why.get(s).map(w => w.note).join(" · "), act: s => acts.get(s)});
+  // 1.7.82: Spiele mit mehreren Titeln auf einmal auf- oder zuklappen, rechts in der Zeile der Gründe
+  const fold = grid.includes('class="npf') ? foldIcons("foldall", {tipOpen: "Alle Spiele aufklappen", tipShut: "Alle Spiele zuklappen"}) : "";
+  const chips = keys.length < 2 ? (fold ? `<p class="np-tools wf">${fold}</p>` : "") : `<p class="np-tools wf"><button class="fb ${f ? "" : "on"}" data-act="waitf" data-v="">alle ${why.size}</button>` +
+    keys.map(([key, l]) => `<button class="fb ${f === key ? "on" : ""}" data-act="waitf" data-v="${key}">${l} ${count(key)}</button>`).join("") + fold + `</p>`;
   // Kleinkram, der allein eine Karte füllt (0.93): ein Vorschlag als Zeile über den Titeln
   const full = (!f || f === "kleinkram") ? (k.small_groups || []).filter(g => g.full).map(g => {
     const card = (g.cards || []).map(c => `${c.count > 1 ? c.count + "× " : ""}${money(c.face, g.currency)}`).join(" + ");
@@ -211,7 +214,7 @@ function waitBox(k){
   }).join("") : "";
   return `<details class="box fold np" data-k="notplan" ${S.folds.notplan ? "open" : ""}><summary>Wartet <span class="mut">· ${why.size} Titel: ${sums}</span></summary>` +
     `<p class="hint">Würdest du kaufen, der Plan kauft es gerade nicht; der Grund steht am Titel. Dazunehmen geht trotzdem.</p>` + chips + full +
-    `<div class="np-grid">${NP_COLS}${npTitles(list, "w", {note: s => why.get(s).map(w => w.note).join(" · "), act: s => acts.get(s)})}</div></details>`;
+    `<div class="np-grid">${NP_COLS}${grid}</div></details>`;
 }
 const TIER_OF = d => ({leicht:1, mittel:2, schwer:3})[d.tier_name];
 /* „Gekauft“ (1.4.0): das Protokoll als Raster, je Kauf eine Zeile, die Titel aufklappbar; darunter, was noch auf der
@@ -240,7 +243,9 @@ function boughtBox(k){
     `<div class="np-grid">${NP_COLS}${npTitles(how.map(x => x.slug), "own", {note: src, act: dk})}</div>` : "";
   const head = [k.bought.length ? `${k.bought.length} ${k.bought.length === 1 ? "Kauf" : "Käufe"}, insgesamt ${eur(k.bought_saving)} unter dem deutschen Preis` : "",
     how.length ? `${how.length} noch auf der Wishlist` : ""].filter(Boolean).join(" · ");
-  return `<details class="box fold np" data-k="bought" ${S.folds.bought ? "open" : ""}><summary>Gekauft <span class="mut">· ${head}</span></summary>${log}${wish}</details>`;
+  // 1.7.82: Käufe und Spiele der Wishlist auf einmal auf- oder zuklappen, rechts über dem Protokoll
+  const fold = (log + wish).includes('class="npf') ? `<p class="np-tools wf">${foldIcons("foldall", {tipOpen: "Alle Käufe und Spiele aufklappen", tipShut: "Alle Käufe und Spiele zuklappen"})}</p>` : "";
+  return `<details class="box fold np" data-k="bought" ${S.folds.bought ? "open" : ""}><summary>Gekauft <span class="mut">· ${head}</span></summary>${fold}${log}${wish}</details>`;
 }
 function altNames(codes){
   return (codes || []).length ? codes.map(c => country(c).name).join(", ") : "Deutschland";
