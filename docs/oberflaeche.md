@@ -370,7 +370,7 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
   gehören nicht in die Leiste.
 - **Knopf „Filter“** (ab 1.7.77): Mischungen und Filterzeile stehen in `#gfold` (`gfBtn`, `gfOpen`, `gfCount`, Aktion `gfold`). Am Handy
   (bis 760 px) zu, am PC offen, abweichende Wahl in `S.folds["g-filter"]`. Regler-Symbol, kein Pfeil (▾ hieße „Menü“), nie gefüllt;
-  offen Rahmen und Symbol leicht blau (`--deal`). Die Marken der gewählten Filter und „alle Filter zurücksetzen“ bleiben sichtbar.
+  offen Rahmen und Symbol leicht in der Markenfarbe (`--brand`). Die Marken der gewählten Filter und „alle Filter zurücksetzen“ bleiben sichtbar.
 - **Einzelheiten** (`gDetail`, ab 1.7.0, ab 1.7.3 wieder untereinander, Entscheidung 27.10.2026): links
   die Fakten als Name und Wert (`.gdf`, Spalte Spiel), Mein Stand (`.gdm`) ab 1.7.4 unter den mittleren
   Spalten ab den Spielern, darunter klein der Rest. Offene Zeile und Einzelheiten liegen ab 1.7.4 auf
