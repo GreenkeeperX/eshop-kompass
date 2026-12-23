@@ -182,6 +182,12 @@ def host_allowed(host, extra=None):
     return False
 
 
+def bought_slugs(w):
+    """Was im Kaufplan als gekauft vermerkt ist (1.7.73): Die Länderkarten und der Korb schlagen es nicht
+    mehr zum Auffüllen vor, schon vor dem nächsten Abgleich. Ein Gast sieht das Kaufprotokoll nicht."""
+    return {s for b in store.load_purchases() for s in b.get("slugs") or []} if w.admin else set()
+
+
 def plaene(basket=..., overrides=None, w=ADMIN, ui=None):
     """Länderkarten, Korb und Kaufplan. Korb und eigene Änderungen kommen aus der Anfrage, wie bei
     /api/plans, sonst aus der gespeicherten Auswahl."""
@@ -191,10 +197,11 @@ def plaene(basket=..., overrides=None, w=ADMIN, ui=None):
     overrides = (ui.get("overrides") if overrides is None else overrides) or {}
     basket = [str(x) for x in basket] if isinstance(basket, list) else None
     overrides = overrides if isinstance(overrides, dict) else {}
+    nofill = bought_slugs(w)
     with planner.shared_contexts():
-        res, _ = planner.plans(data, settings, overrides=overrides, with_mix=True)
+        res, _ = planner.plans(data, settings, overrides=overrides, with_mix=True, nofill=nofill)
         bres, bmix = planner.plans(data, settings, overrides=overrides, basket=basket,
-                                   with_mix=True) if basket else ([], None)
+                                   with_mix=True, nofill=nofill) if basket else ([], None)
         kauf = purchase_plan(w, ui, data, settings)
     return {"plans": res, "bplans": bres, "mix": bmix, "kauf": kauf}
 
@@ -443,7 +450,7 @@ class Handler(BaseHTTPRequestHandler):
                                                overrides=body.get("overrides") or {},
                                                must=body.get("must") or [],
                                                basket=body.get("basket") or [], with_mix=True,
-                                               only=[c for c in body.get("only") or [] if isinstance(c, str)] or None)
+                                               nofill=bought_slugs(w), only=[c for c in body.get("only") or [] if isinstance(c, str)] or None)
                 self._send(200, {"plans": res, "mix": split})
             elif path == "/api/plaene":
                 # Länderkarten, Korb und Kaufplan in einer Anfrage (0.99): ein Datenstand, ein

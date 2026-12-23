@@ -537,7 +537,8 @@ derselbe Zahlweg wie der Schritt: Nach „alle dazunehmen“ steht genau das im 
 Kosten gewinnt der kleinere Rest, dann die kleinere Summe. Von selbst kommt nichts hinein.
 
 **Passt dazu:** Ein Schritt und jede Länderkarte (der Korb je Land) schlagen bis zu zwei
-Wishlist-Titel vor, die zusätzlich am meisten sparen, auch wenn etwas in den Rest passt: Der Korb
+Wishlist-Titel vor, die zusätzlich am meisten sparen, auch wenn etwas in den Rest passt; was in der Sammlung steht
+oder im Plan als gekauft vermerkt ist, nicht (ab 1.7.73 sofort, ohne neuen Abgleich): Der Korb
 wird größer und lässt einen neuen Rest (Titel aus „Passt in den Rest“ stehen nicht noch einmal da); **Weglassen spart** nennt bis zu zwei Titel,
 ohne die der Kauf hier mehr spart, als sie anderswo kosten. „spart“ ist, was der Titel ohne den
 Wechsel hierher kosten würde (im günstigsten zählenden Land gleicher oder leichterer Stufe oder im
