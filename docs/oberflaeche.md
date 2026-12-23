@@ -770,7 +770,7 @@ Angaben daneben 13 px. Tabellen sind so breit wie ihr Inhalt. (ab 1.7.72, `zusta
 Gründen, dahinter belegt und frei; innen Tabelle, Speicherplatz und Leistungstest. Lädt beim Öffnen und zeichnet nur sich
 selbst neu (`statusNeu`), damit nebenan niemand beim Tippen gestört wird. Sicherung: Klappe „Automatische
 Sicherungen“ (`sichListe`) mit „herunterladen“ und „einlesen“ je Zeile. Die Sprungleiste trägt hinter Status und
-Länder (Kartenpreise älter als 30 Tage, ab 1.7.31 nur ohne frisch gelesene Shop-Preise, ab 1.7.36 nie für Karten nur mit Wert, `cardsOld`, auch in „Zu erledigen“ und am Stand der Karten), Sprachen (offen), Käufe (nicht in der Sammlung, zuordnen,
+Länder (Kartenpreise älter als 30 Tage, ab 1.7.31 nur ohne frisch gelesene Shop-Preise, ab 1.7.36 nie für Karten nur mit Wert, `cardsOld`, auch in „Zu erledigen“ und am Stand der Karten; dort ab 1.7.75 mit dem Grund der ersten Karte, `cardsWhy`, und für Karten 30 Tage durchgehend über Faktor 1,60, `dear_days`; Sprungleiste „Kartenpreise prüfen“), Sprachen (offen), Käufe (nicht in der Sammlung, zuordnen,
 nachtragen) und Abgleich (Quellen mit Problem) eine violette Zahl (`.warnc`), wenn dort etwas offen ist; die
 Werkzeuge bleiben in ihren Karten (Entscheidung 26.10.2026). Regeln und Gebühren stehen je als Satz,
 die Felder in „Grenzen anpassen“ und „Gebühren anpassen“. „Abgleich“ (bis 1.7.64 „Quellen und Abgleich“): oben Zeitplan

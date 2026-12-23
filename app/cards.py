@@ -4,7 +4,7 @@ Beträge in Landeswährung werden als ganze Hundertstel gerechnet (cents).
 """
 import math
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from .sources import parse_amount
@@ -34,7 +34,26 @@ def card_hist_window(hist, now):
 # Nennwert zum Mittelkurs. Ein Lesefehler (etwa ein Gebührenhinweis statt des Preises)
 # würde sonst als „günstiger“ alle Vergleiche kippen. Kleine Karten mit Servicegebühr
 # liegen bei rund 135 %, deutsche Karten unter Nennwert bei rund 90 %.
-CARD_PLAUSIBLE = (0.70, 1.60)
+# Ab 1.7.75 (Entscheidung 23.12.2026) bis Faktor 3: Ein hoher Preis ist meist echt (kleine Karten,
+# wenn die günstigen Angebote vergriffen sind) und macht die Karte nur unattraktiv. Darüber bleibt es
+# ein Lesefehler, etwa eine falsche Währung. Erst wenn eine Karte CARD_DEAR_DAYS Tage lang über
+# CARD_DEAR liegt, erinnert „Kartenpreise prüfen“ daran, Link oder Shop zu hinterfragen.
+CARD_PLAUSIBLE = (0.70, 3.00)
+CARD_DEAR = 1.60
+CARD_DEAR_DAYS = 30
+
+
+def dear_days(hist, now):
+    """Seit wie vielen Tagen eine Karte ohne Unterbrechung über CARD_DEAR liegt, laut ihrem
+    Faktorverlauf {Datum: Faktor}; 0, wenn der jüngste Faktor darunter liegt."""
+    since = None
+    for day in sorted(hist, reverse=True):
+        if hist[day] <= CARD_DEAR:
+            break
+        since = day
+    if since is None:
+        return 0
+    return (now.date() - datetime.fromisoformat(since).date()).days
 
 
 def cents(value):

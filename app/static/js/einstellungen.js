@@ -160,7 +160,7 @@ function viewSettings(){
   }).length;
   const badSrc = (S.state.sources || []).filter(x => x.ok === false).length;
   const contra = ((S.state.spiele || {}).contra || []).length, kaufN = er.filter(r => ["unknown", "ask", "plan"].includes(r.group)).length;
-  const jump = [["set-status", "Status"], ["set-laender", "Länder", oldCards, "Kartenpreise älter als 30 Tage"], ["set-regeln", "Regeln und Gebühren"],
+  const jump = [["set-status", "Status"], ["set-laender", "Länder", oldCards, "Kartenpreise prüfen"], ["set-regeln", "Regeln und Gebühren"],
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", kaufN, "Käufe offen"],
     ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];

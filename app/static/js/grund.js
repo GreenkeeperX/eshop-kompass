@@ -244,10 +244,26 @@ function cardRows(code){ return (S.state.card_status || {})[code] || []; }
 // festem Yen-Betrag: Da gibt es nichts zu prüfen
 function cardsOld(code){
   const x = S.state.settings.countries[code] || {};
+  // 1.7.75: Eine Karte, die seit 30 Tagen durchgehend auffällig teuer ist (Faktor über 1,60), auch bei jüngerem Stand der Kartenliste
+  if(cardRows(code).some(r => r.stock && r.dear_days >= r.dear_after)) return true;
   if(!x.cards || !x.cards_checked || Date.now() - new Date(x.cards_checked) <= 30 * 86400000) return false;
   const rows = cardRows(code).filter(r => r.stock);
   const fresh = r => (r.live && Date.now() / 1000 - r.live < 14 * 86400) || (!r.url && r.cost === null);
   return !rows.length || rows.some(r => !fresh(r));
+}
+// Warum „Kartenpreise prüfen“ (1.7.75): der Grund der ersten Karte ohne frischen Shop-Preis, nicht pauschal
+// „von Hand eingetragen“. Eine Karte mit Link nennt den Fehler ihres letzten Abrufs
+function cardsWhy(code){
+  const rows = cardRows(code).filter(r => r.stock), cur = (S.state.pay[code] || {}).currency || "";
+  const d = rows.find(r => r.dear_days >= r.dear_after);
+  const name = r => `${String(r.face).replace(".", ",")} ${cur}`.trim();
+  if(d) return `${name(d)}: seit ${d.dear_days} Tagen auffällig teuer (Faktor ${d.factor.toFixed(2).replace(".", ",")}), Link oder Shop prüfen`;
+  const r = rows.find(r => !((r.live && Date.now() / 1000 - r.live < 14 * 86400) || (!r.url && r.cost === null)));
+  if(!r) return rows.length ? "" : "keine lieferbare Karte";
+  const face = name(r);
+  if(!r.url) return "von Hand eingetragen, älter als 30 Tage";
+  if(r.error) return `${face}: ${r.error}`;
+  return r.live ? `${face}: Shop-Preis älter als 14 Tage` : `${face}: noch kein Shop-Preis`;
 }
 function cardSummary(code){
   const rows = cardRows(code).filter(r => r.stock && r.factor !== null), pi = S.state.pay[code] || {};
