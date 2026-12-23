@@ -1,5 +1,6 @@
 """Kleiner Webserver: liefert die Oberfläche und eine JSON-Schnittstelle."""
 import gzip
+import hashlib
 import ipaddress
 import json
 import math
@@ -15,6 +16,35 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import betrieb, bilder, countries, planner, sicherung, sources, store, sync, zugang
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
+
+
+_static = {}
+_static_lock = threading.Lock()
+
+
+def static_file(rel):
+    """Eine Datei der Oberfläche: (roh, gepackt, Kennung). Einmal gelesen und gepackt, solange sie sich nicht ändert (1.7.85,
+    wie in Pokédex und VR-Navigator). Die Kennung ist die Prüfsumme des Inhalts."""
+    path = os.path.join(STATIC, rel)
+    stt = os.stat(path)
+    key = (stt.st_mtime_ns, stt.st_size)
+    hit = _static.get(rel)
+    if hit and hit[0] == key:
+        return hit[1]
+    with _static_lock:
+        with open(path, "rb") as f:
+            raw = f.read()
+        got = raw, gzip.compress(raw, compresslevel=9), hashlib.sha256(raw).hexdigest()[:12]
+        _static[rel] = (key, got)
+        return got
+
+
+def index_html():
+    """index.html mit der Kennung des Inhalts an Stilen und Skripten (1.7.85): Mit dieser Adresse behält der Browser jede Datei,
+    nach einem Update lädt er nur die geänderten neu. Vorher holte er bei jedem Öffnen alles neu (no-store)."""
+    page = static_file("index.html")[0].decode("utf-8")
+    page = re.sub(r'<script src="(js/[a-z-]+\.js)"', lambda m: f'<script src="{m.group(1)}?v={static_file(m.group(1))[2]}"', page)
+    return page.replace('<link rel="stylesheet" href="style.css"', f'<link rel="stylesheet" href="style.css?v={static_file("style.css")[2]}"').encode("utf-8")
 
 
 def _num(x):
@@ -218,7 +248,9 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+    def _send(self, code, body, ctype="application/json; charset=utf-8", cache="no-store", etag=False, gz=None):
+        """etag (1.7.85): Kennung aus dem Inhalt. Der Browser fragt jedes Mal nach (no-cache) und bekommt 304 ohne Inhalt, wenn er
+        genau diesen Stand schon hat. gz: der Inhalt schon gepackt (Dateien der Oberfläche)."""
         if not isinstance(body, bytes):
             try:
                 body = json.dumps(body, ensure_ascii=False, allow_nan=False)
@@ -230,10 +262,20 @@ class Handler(BaseHTTPRequestHandler):
                       file=sys.stderr)
                 body = json.dumps(body, ensure_ascii=False, allow_nan=False)
             body = body.encode("utf-8")
+        if etag:
+            cache, etag = "no-cache", '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
+            if etag in [x.strip().removeprefix("W/") for x in (self.headers.get("If-None-Match") or "").split(",")]:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", cache)
+                if self._cookie:
+                    self.send_header("Set-Cookie", self._cookie)
+                self.end_headers()
+                return
         # Gepackt, wenn der Browser es kann (0.99): Zustand und Pläne sind über 1 MB, gepackt ein Zehntel
         packed = len(body) > 20_000 and "gzip" in (self.headers.get("Accept-Encoding") or "")
         if packed:
-            body = gzip.compress(body, compresslevel=5)
+            body = gz or gzip.compress(body, compresslevel=5)
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         if self.command == "POST" and not getattr(self, "_read", False):
@@ -245,7 +287,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
+        if etag:
+            self.send_header("ETag", etag)
         # Nicht in fremde Seiten einbetten (eigene dürfen: Selbsttest), Typen nicht raten, keine Adresse an verlinkte Seiten (0.99.1)
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -349,15 +393,16 @@ class Handler(BaseHTTPRequestHandler):
             if w is None:
                 return
             if path in ("/", "/index.html"):
-                with open(os.path.join(STATIC, "index.html"), "rb") as f:
-                    self._send(200, f.read(), "text/html; charset=utf-8")
+                self._send(200, index_html(), "text/html; charset=utf-8", etag=True)
             elif re.fullmatch(r"/(style\.css|js/[a-z-]+\.js)", path) and os.path.isfile(os.path.join(STATIC, path[1:])):
-                # Teile der Oberfläche (0.86): nur diese Namen, kein Pfad aus der Anfrage sonst
-                with open(os.path.join(STATIC, path[1:]), "rb") as f:
-                    self._send(200, f.read(), "text/css; charset=utf-8" if path.endswith(".css")
-                               else "text/javascript; charset=utf-8")
+                # Teile der Oberfläche (0.86): nur diese Namen, kein Pfad aus der Anfrage sonst. Ab 1.7.85 mit der Kennung des
+                # Inhalts in der Adresse (index_html): die gilt ein Jahr, eine geänderte Datei bekommt eine neue Adresse
+                raw, gz, tag = static_file(path[1:])
+                fresh = urllib.parse.parse_qs(self.path.partition("?")[2]).get("v") == [tag]
+                self._send(200, raw, "text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8",
+                           cache="public, max-age=31536000, immutable" if fresh else "no-cache", gz=gz)
             elif path == "/api/state":
-                self._send(200, state(w))
+                self._send(200, state(w), etag=True)
             elif path == "/api/zugang":
                 self._send(200, zugang.sicht(w))
             elif path == "/bild":

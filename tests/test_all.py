@@ -5781,11 +5781,15 @@ class UiContractTest(unittest.TestCase):
         srv = ThreadingHTTPServer(("127.0.0.1", 0), self.server.Handler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-        def get(path):
+        kopf = {}
+
+        def get(path, **headers):
             c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=10)
-            c.request("GET", path)
+            c.request("GET", path, headers=headers)
             r = c.getresponse()
             out = (r.status, r.getheader("Content-Type"), r.read())
+            kopf.clear()
+            kopf.update(r.getheaders())
             c.close()
             return out
         try:
@@ -5794,8 +5798,26 @@ class UiContractTest(unittest.TestCase):
             for ref in refs:
                 status, ctype, body = get("/" + ref)
                 self.assertEqual(status, 200, ref)
-                self.assertTrue(ctype.startswith("text/css" if ref.endswith(".css") else "text/javascript"), ctype)
+                self.assertTrue(ctype.startswith("text/css" if ref.startswith("style.css") else "text/javascript"), ctype)
                 self.assertTrue(body)
+                # 1.7.85: Adresse mit der Kennung des Inhalts, der Browser behält die Datei; ohne oder mit alter fragt er nach
+                self.assertRegex(ref, r"\?v=[0-9a-f]{12}$")
+                self.assertIn("immutable", kopf["Cache-Control"])
+                datei = ref.split("?")[0]
+                with open(os.path.join(os.path.dirname(self.PAGE), datei), "rb") as f:
+                    self.assertEqual(body, f.read())
+                for alt in ("", "?v=1.7.84"):
+                    self.assertEqual((get("/" + datei + alt)[2], kopf["Cache-Control"]), (body, "no-cache"))
+            # Seite und Zustand: ein zweites Mal ohne Inhalt, nach einer Änderung wieder ganz; der Kaufplan bleibt ungespeichert
+            for weg in ("/", "/api/state"):
+                self.assertEqual((get(weg)[0], kopf["Cache-Control"]), (200, "no-cache"))
+                tag = kopf["ETag"]
+                self.assertEqual((get(weg, **{"If-None-Match": tag})[::2], kopf["ETag"]), ((304, b""), tag))
+            self.addCleanup(store.save_ui, {"targets": {}})
+            store.save_ui({"targets": {"long-2": 3.33}})
+            self.assertEqual(get("/api/state", **{"If-None-Match": tag})[0], 200)
+            get("/api/kaufplan")
+            self.assertEqual(kopf["Cache-Control"], "no-store")
             for bad in ("/js/../server.py", "/js/fehlt.js", "/js/%2e%2e/server.py", "/server.py", "/js/"):
                 self.assertEqual(get(bad)[0], 404, bad)
         finally:
@@ -5858,7 +5880,7 @@ class UiContractTest(unittest.TestCase):
                     if self.path == "/rahmen":
                         return self._send(200, rahmen, "text/html; charset=utf-8")
                     seiten.extend([1] if self.path == "/" else [])
-                    if self.path == "/js/ereignisse.js" and rest[0] > 0:
+                    if self.path.startswith("/js/ereignisse.js?v=") and rest[0] > 0:
                         rest[0] -= 1
                         return self._send(502, b"Bad Gateway", "text/html")
                     return base.do_GET(self)
