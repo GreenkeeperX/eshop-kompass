@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.86"
+VERSION = "1.7.87"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.87", "23.12.2026", [
+        "Einstellungen in der Gast-Ansicht: Der Hinweis heißt jetzt „Du befindest dich in der Gast-Ansicht.“ und steht nicht mehr fett.",
+    ]),
     ("1.7.86", "23.12.2026", [
         "Schneller geöffnet: Jede Antwort des Servers kommt rund 40 ms früher an, und Kaufplan und Körbe lädt der Browser nur neu, wenn sich etwas geändert hat.",
         "Gespeicherte Bilder behält der Browser 30 Tage statt einen.",
