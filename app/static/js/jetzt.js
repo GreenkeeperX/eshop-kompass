@@ -59,7 +59,7 @@ function todos(){
   }
   for(const [code, c] of Object.entries(s.countries)){
     if(c.enabled && cardsOld(code))
-      out.push([`<b>${esc(country(code).name)}: Kartenpreise prüfen</b> <small>von Hand eingetragen, älter als 30 Tage</small>`, `<button class="link" data-act="gocards" data-c="${code}">prüfen</button>`]);
+      out.push([`<b>${esc(country(code).name)}: Kartenpreise prüfen</b> <small>${esc(cardsWhy(code))}</small>`, `<button class="link" data-act="gocards" data-c="${code}">prüfen</button>`]);
   }
   if(!out.length) return "";
   // Klappbar (1.7.30): von Haus aus offen, gemerkt wird das Zuklappen; zu nennt der Kopf die Zahl

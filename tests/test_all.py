@@ -279,6 +279,30 @@ class CardsTest(unittest.TestCase):
         out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out, {"rate": False, "manual": True, "link": True, "mixed": True})
 
+    @unittest.skipUnless(__import__("shutil").which("node"), "node fehlt")
+    def test_cards_check_names_reason(self):
+        # 1.7.75: „Kartenpreise prüfen“ nennt den Grund der Karte, nicht pauschal „von Hand eingetragen“
+        import subprocess
+        with open(os.path.join(os.path.dirname(__file__), "..", "app", "static", "js", "grund.js"), encoding="utf-8") as f:
+            src = f.read()
+        fn = re.search(r"function cardsWhy\(code\)\{.*?\n\}", src, re.S).group(0)
+        now = datetime.now().timestamp()
+        cases = {"odd": [{"stock": True, "url": True, "cost": None, "face": 5, "error": "gelesen 8,54 €, unglaubhaft, ignoriert"}],
+                 "old": [{"stock": True, "url": True, "cost": 4.4, "face": 20, "live": now - 20 * 86400}],
+                 "new": [{"stock": True, "url": True, "cost": None, "face": 50}],
+                 "manual": [{"stock": True, "url": False, "cost": 31.0, "face": 50}],
+                 "none": [{"stock": False, "url": True, "cost": None, "face": 5}],
+                 "fine": [{"stock": True, "url": True, "cost": 4.4, "face": 5, "live": now}],
+                 "dear": [{"stock": True, "url": True, "cost": 8.5, "face": 5, "live": now, "factor": 1.8432,
+                           "dear_days": 31, "dear_after": 30}]}
+        js = (f"const S={{state:{{pay:{{X:{{currency:'USD'}}}}}}}};let R;function cardRows(){{return R;}}\n{fn}\n"
+              f"const C={json.dumps(cases)};const o={{}};for(const k in C){{R=C[k];o[k]=cardsWhy('X');}}console.log(JSON.stringify(o));")
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out, {"odd": "5 USD: gelesen 8,54 €, unglaubhaft, ignoriert",
+                               "old": "20 USD: Shop-Preis älter als 14 Tage", "new": "50 USD: noch kein Shop-Preis",
+                               "manual": "von Hand eingetragen, älter als 30 Tage", "none": "keine lieferbare Karte",
+                               "fine": "", "dear": "5 USD: seit 31 Tagen auffällig teuer (Faktor 1,84), Link oder Shop prüfen"})
+
     def test_card_list_formats(self):
         cards = planner.parse_card_list(
             "100 = 16,00 | https://shop/100\n"
@@ -1261,12 +1285,12 @@ class PlanTest(unittest.TestCase):
         self.data["card_prices"] = {
             "https://shop.example/br50": {"checked": NOW.timestamp(), "price": 0.99, "currency": "EUR"},
             "https://shop.example/br100": {"checked": NOW.timestamp(), "price": 16.10, "currency": "EUR"},
-            "https://shop.example/br200": {"checked": NOW.timestamp(), "price": 90.0, "currency": "EUR"}}
+            "https://shop.example/br200": {"checked": NOW.timestamp(), "price": 130.0, "currency": "EUR"}}
         ctx = planner.Context(self.data, self.settings, NOW)
         by = {x["face"] // 100: x for x in ctx.countries["BR"]["cards"]}
         self.assertEqual(by[50]["cost"], 9.50)              # unglaubhaft: dein Eintrag gilt
         self.assertAlmostEqual(by[100]["cost"], 17.75)      # rund 100 % vom Mittelkurs: zählt
-        self.assertIsNone(by[200]["cost"])                  # 273 %: zählt nicht
+        self.assertIsNone(by[200]["cost"])                  # rund 390 %: zählt nicht (ab 1.7.75 Grenze 300 %)
         self.assertEqual(sorted((i["src"], i["face"]) for i in ctx.countries["BR"]["implausible"]),
                          [("shop", 50.0), ("shop", 200.0)])
         rows = planner.card_status(self.data, self.settings, now=NOW)["BR"]
@@ -1278,6 +1302,25 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(planner.pay_info(self.data, self.settings, now=NOW)["DE"]["via"], "eur")
         self.assertTrue(planner.plausible_card(6.40, 3000, 5.6086))   # kleine Karte mit Gebühr
         self.assertFalse(planner.plausible_card(None, 3000, 5.6086))
+
+    def test_dear_card_counts_and_is_flagged_late(self):
+        # 1.7.75: Ein hoher Shop-Preis (hier Faktor rund 1,8) ist meist echt: Er zählt und macht die Karte
+        # unattraktiv. Erst nach 30 Tagen ohne Unterbrechung über 1,60 meldet card_status ihn zum Prüfen
+        self.settings["countries"]["BR"]["cards"] = "100 | https://shop.example/br100"
+        self.data["card_prices"] = {"https://shop.example/br100": {"checked": NOW.timestamp(), "price": 32.0, "currency": "EUR"}}
+        ctx = planner.Context(self.data, self.settings, NOW)
+        self.assertGreater(ctx.countries["BR"]["cards"][0]["cost"], 30)
+        self.assertEqual(ctx.countries["BR"]["implausible"], [])
+        day = lambda n: (NOW - timedelta(days=n)).date().isoformat()
+        hist = {day(40): 1.05, day(31): 1.7, day(10): 1.8, day(0): 1.85}
+        self.assertEqual(planner.dear_days(hist, NOW), 31)
+        self.assertEqual(planner.dear_days(dict(hist, **{day(5): 1.2, day(3): 1.9}), NOW), 3)
+        self.assertEqual(planner.dear_days({day(0): 1.2}, NOW), 0)
+        self.data["card_hist"] = {"https://shop.example/br100": hist}
+        row = planner.card_status(self.data, self.settings, now=NOW)["BR"][0]
+        self.assertEqual((row["dear_days"], row["dear_after"], row["error"]), (31, 30, None))
+        self.data["card_hist"] = {"https://shop.example/br100": {day(3): 1.8}}
+        self.assertEqual(planner.card_status(self.data, self.settings, now=NOW)["BR"][0]["dear_days"], 3)
 
     def test_unknown_language_does_not_decide(self):
         # Deutschland hat Deutsch, Japan und Brasilien sind ungeprüft

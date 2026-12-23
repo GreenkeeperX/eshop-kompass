@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.74"
+VERSION = "1.7.75"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.75", "23.12.2026", [
+        "Guthabenkarten: Ein hoher Shop-Preis bis zum Dreifachen des Werts zählt als echter Preis, die Karte wird dann einfach nicht genutzt. Erst nach 30 Tagen durchgehend auffällig teuer erinnert „Kartenpreise prüfen“.",
+        "„Kartenpreise prüfen“ nennt den Grund, etwa einen fehlenden Abruf, statt immer „von Hand eingetragen“.",
+    ]),
     ("1.7.74", "23.12.2026", [
         "Online-Mitgliedschaft: Die verbleibenden Tage sind farbig, grün über 60 Tage, violett ab 60 und rot ab 14 Tagen.",
     ]),

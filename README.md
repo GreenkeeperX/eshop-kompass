@@ -404,7 +404,8 @@ zugeklappt nennt der Kopf die Zahl):
 - Länder ohne Guthabenkarte mit Preis, nach Ursache (keine eingetragen, keine vorrätig, keine
   mit Preis), und Kartenpreise, die älter als 30 Tage sind (ab 1.7.31 nur, wenn eine Karte von Hand eingetragene
   Werte nutzt, weil ihr Shop-Link seit 14 Tagen keinen Preis lieferte; ab 1.7.36 nie für Karten nur mit
-  Wert, ohne Preis und ohne Link: Die rechnet das Tool bei jedem Abgleich zum Tageskurs plus Gebühr der eigenen Karte),
+  Wert, ohne Preis und ohne Link: Die rechnet das Tool bei jedem Abgleich zum Tageskurs plus Gebühr der eigenen Karte;
+  ab 1.7.75 steht der Grund dabei, etwa „5 USD: noch kein Shop-Preis“ oder „seit 31 Tagen auffällig teuer“),
 - fehlende DLC deiner Spiele, die gerade kostenlos sind (eingeklappt unter „welche“),
 - ein Pass, der günstiger ist als seine fehlenden Teile, wenn Teile davon auf der Wishlist
   stehen, er selbst aber nicht (auf die Wishlist gesetzt, plant der Kaufplan ihn statt der
@@ -963,10 +964,14 @@ der Rest zählt mit.
   Shop nach einigen Abrufen, kommen zuerst die Karten der Länder dran, in denen der Kaufplan
   gerade kauft, danach die Links, die am längsten nicht gelesen wurden. So bleiben die Preise
   frisch, die gerade zählen, und kein Link bleibt dauerhaft liegen.
-- **Glaubhaft:** Ein gelesener Kartenpreis zählt nur zwischen 70 und 160 % des Nennwerts zum
-  Mittelkurs. Alles andere ist fast sicher ein Lesefehler, etwa ein Gebührenhinweis statt des
-  Preises. Solche Werte stehen mit „unglaubhaft, ignoriert“ unter der Kartenliste und im
-  Protokoll, es gilt dein Eintrag.
+- **Glaubhaft:** Ein gelesener Kartenpreis zählt nur zwischen 70 und 300 % des Nennwerts zum
+  Mittelkurs (bis 1.7.72: 160 %). Darunter oder darüber ist es fast sicher ein Lesefehler, etwa ein
+  Gebührenhinweis statt des Preises oder eine falsche Währung. Solche Werte stehen mit „unglaubhaft,
+  ignoriert“ unter der Kartenliste und im Protokoll, es gilt dein Eintrag.
+- **Auffällig teuer:** Über 160 % ist der Preis meist echt, etwa bei kleinen Karten, wenn die
+  günstigen Angebote vergriffen sind. Er zählt und steht in der Kartenliste als „teuer“; das Tool
+  nimmt dann einfach eine andere Karte. Liegt eine Karte 30 Tage ohne Unterbrechung darüber,
+  erinnert „Kartenpreise prüfen“ daran, Link oder Shop zu hinterfragen (ab 1.7.75).
 - **Datei einlesen:** Unter `countries.<Land>.cards_add` ergänzt eine Datei Karten, ohne
   vorhandene zu ersetzen. Gibt es den Kartenwert schon, bekommt die Zeile nur den Link.
 

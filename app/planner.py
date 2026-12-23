@@ -15,7 +15,7 @@ from itertools import combinations
 
 from . import countries
 from .sources import ec_url
-from .cards import (MAX_STATES, CARD_HIST_DAYS, CARD_HIST_MIN_DAYS, CARD_STEPS, _fac, card_hist_window,
+from .cards import (MAX_STATES, CARD_HIST_DAYS, CARD_HIST_MIN_DAYS, CARD_STEPS, _fac, card_hist_window, CARD_DEAR, CARD_DEAR_DAYS, dear_days,
     CARD_PLAUSIBLE, cents, _OUT_RE, plausible_card, parse_card_list, parse_cards, CardSolver)
 from .titles import (_shared, shared_contexts, _tnorm, _ESHOP_VOID, slug_names, known_titles, pretty_slug,
     _MATCH_KEYS, eshop_matches, _S2, _s2base, _PASSES, _pass_kind, _pass_label, _eshop_matches, pack_parts,
@@ -2342,7 +2342,11 @@ def card_status(data, settings, now=None):
                          if c["rate"] else None,
                          "factor": round(f, 4) if f is not None else None,
                          "rating": ctx.rate_card(c, f, x["url"]) if c["rate"] else None,
-                         "used": bool(used) and used.get("face") == x["face"] / 100 and x["stock"]})
+                         "used": bool(used) and used.get("face") == x["face"] / 100 and x["stock"],
+                         # 1.7.75: Tage ohne Unterbrechung über Faktor CARD_DEAR, für „Kartenpreise prüfen“
+                         "dear_days": dear_days(ctx.card_hist.get(x["url"]) or {}, ctx.now)
+                         if x["url"] and x.get("live") and f is not None and f > CARD_DEAR else 0,
+                         "dear_after": CARD_DEAR_DAYS})
         if rows:
             out[code] = rows
     return out
