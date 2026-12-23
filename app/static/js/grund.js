@@ -6,6 +6,11 @@ function saveView(){ try{ localStorage.setItem("ek.view", JSON.stringify({tab:S.
 /* Hell, dunkel oder wie das Gerät. Gemerkt je Browser (ek.theme); das Skript im Kopf setzt es
    vor dem ersten Zeichnen, damit nichts aufblitzt. */
 const ICO = d => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${d}</svg>`;
+/* Leiste über Listen (1.7.77, wie im VR-Navigator 0.11.78): „alle aufklappen“ und „alle zuklappen“ als zwei Symbole vor den Ansichten,
+   Pfeile auseinander: aufklappen, zueinander: zuklappen. o.attr hängt weitere Attribute an (etwa data-scope) */
+const FOLD_SVG = d => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const FOLD_OPEN = FOLD_SVG("M5 5.5 8 2.5l3 3M5 10.5l3 3 3-3M3 8h10"), FOLD_SHUT = FOLD_SVG("M5 2.5l3 3 3-3M5 13.5l3-3 3 3M3 8h10");
+const foldIcons = (act, o = {}) => `<span class="seg gfold" role="group" aria-label="Alle auf- oder zuklappen"><button data-act="${act}" data-v="1"${o.attr || ""} aria-label="alle aufklappen" title="${esc(o.tipOpen || "Alle aufklappen")}">${FOLD_OPEN}</button><button data-act="${act}" data-v=""${o.attr || ""} aria-label="alle zuklappen" title="Alle zuklappen">${FOLD_SHUT}</button></span>`;
 const THEMES = [
   ["system", ICO(`<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>`), "System", "wie dein Gerät"],
   ["light", ICO(`<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>`), "Hell", ""],

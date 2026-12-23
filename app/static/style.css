@@ -819,6 +819,23 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 }
 
 /* ---------- Ansichten mit Bildern (1.7.40): Liste, Vorschau, Kacheln, Plakat; Hoverkarte ---------- */
+/* 1.7.77: Leiste wie im VR-Navigator: auf-/zuklappen als Symbole vor den Ansichten; Knopf „Filter“ mit Regler-Symbol, nie gefüllt,
+   offen Rahmen und Symbol leicht blau */
+.seg.gfold{border:0;overflow:visible}
+.gfold button{padding:5px 8px;line-height:0;border:1px solid var(--line);position:relative;color:var(--muted)}
+.gfold button svg{display:block}
+.gfold button:not(:first-child){margin-left:-1px}
+.gfold button:first-child{border-radius:6px 0 0 6px}
+.gfold button:last-child{border-radius:0 6px 6px 0}
+.gfold button:hover,.gfold button:focus-visible{border-color:var(--accent);z-index:3}
+.tools .seg.gfold{margin-left:auto}
+.tools .seg.gfold~.seg.evseg{margin-left:0}
+@media (max-width:620px){.tools .seg.gfold{margin-left:0}}
+.gfbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap}
+.gfbtn svg{color:var(--muted)}
+.gfbtn[aria-expanded=true]{border-color:color-mix(in srgb,var(--deal) 55%,var(--line))}
+.gfbtn[aria-expanded=true] svg{color:var(--deal)}
+.gfbtn .cnt{display:inline-block;min-width:16px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--bg);font-size:11px;text-align:center}
 .evseg{margin-left:8px}
 .tools .seg.evseg{margin-left:auto}
 .evseg button{padding:5px 8px;line-height:0}

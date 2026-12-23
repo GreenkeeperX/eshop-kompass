@@ -106,6 +106,13 @@ f.addEventListener("load", () => {
         if(D.getElementById("thmName").textContent !== "Dunkel" || D.querySelector("#thmWahl .on").dataset.v !== "dark") res.errors.push("Die gewählten Farben sind nicht markiert");
         D.querySelector("#thmWahl [data-v=system]").click();
       }
+      // 1.7.77: am Handy starten Mischungen und Filter der Spiele zugeklappt, der Knopf „Filter“ öffnet sie und das Gerät merkt es sich
+      w.eval(`delete S.folds["g-filter"]; S.cview = "spiele"; S.g.sc = 70; go("sammlung")`);
+      if(!w.document.getElementById("gfold")?.hidden) res.errors.push("Filter der Spiele am Handy nicht zugeklappt");
+      if(!/Filter\s*1/.test(w.document.querySelector(".gfbtn")?.textContent || "")) res.errors.push("Knopf „Filter“ ohne Zahl der Filter");
+      w.document.querySelector(".gfbtn").click();
+      if(w.document.getElementById("gfold").hidden || w.eval(`S.folds["g-filter"]`) !== false) res.errors.push("Knopf „Filter“ klappt nicht auf");
+      w.eval(`S.g.sc = 0; delete S.folds["g-filter"]`);
       const d = w.document, container = d.createElement("div");
       container.className = "scroll";
       container.innerHTML = "<table><thead><tr><th>Titel</th><th>Preis</th></tr></thead><tbody>" +

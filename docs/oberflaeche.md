@@ -365,6 +365,12 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
   unten war, bleibt beim Zuklappen unten. Ein Klick öffnet ein Spiel und schließt das vorige. Ab 1.7.14
   „alle aufklappen · alle zuklappen“ (`.foldall` wie in der DLC-Ansicht, hinter Sortieren; `S.gAll`,
   einzeln zugeklappte in `S.gShut`, nicht gemerkt, Wechsel der Ansicht setzt zurück).
+- **Leiste** (ab 1.7.77, wie im VR-Navigator): Suche, Sortieren, Knopf „Filter“, „alle aufklappen“ und „alle zuklappen“ als zwei
+  Symbole (`foldIcons`, `.gfold`; Pfeile auseinander und zueinander, auch in der DLC-Ansicht), ganz rechts die Ansichten. Textlinks
+  gehören nicht in die Leiste.
+- **Knopf „Filter“** (ab 1.7.77): Mischungen und Filterzeile stehen in `#gfold` (`gfBtn`, `gfOpen`, `gfCount`, Aktion `gfold`). Am Handy
+  (bis 760 px) zu, am PC offen, abweichende Wahl in `S.folds["g-filter"]`. Regler-Symbol, kein Pfeil (▾ hieße „Menü“), nie gefüllt;
+  offen Rahmen und Symbol leicht blau (`--deal`). Die Marken der gewählten Filter und „alle Filter zurücksetzen“ bleiben sichtbar.
 - **Einzelheiten** (`gDetail`, ab 1.7.0, ab 1.7.3 wieder untereinander, Entscheidung 27.10.2026): links
   die Fakten als Name und Wert (`.gdf`, Spalte Spiel), Mein Stand (`.gdm`) ab 1.7.4 unter den mittleren
   Spalten ab den Spielern, darunter klein der Rest. Offene Zeile und Einzelheiten liegen ab 1.7.4 auf
