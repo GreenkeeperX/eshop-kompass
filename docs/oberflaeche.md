@@ -673,7 +673,8 @@ den eShop, bei DLC zu DekuDeals; Land als Link zum Preisverlauf. Handlung: Auswa
 
 „Gekauft“ (`boughtBox`, ab 1.4.0, gemerkt unter `bought`): die letzten fünf Käufe als Raster (`.bk-grid`,
 `.bkr`; Datum, Land, „n Titel ▾“, bezahlt mit Tooltip Spiele/Karten, grau „statt … in DE“, Rest in
-Landeswährung), jede Zeile klappt die Titel auf (`details.bkf`, Namen als `titleBtn`), darunter „letzten
+Landeswährung), jede Zeile klappt die Titel auf (`details.bkf`; Namen ab 1.7.80 als `collLink` zum Spiel in der Ansicht „Spiele“, Paket zum enthaltenen
+Spiel, DLC zum Hauptspiel; ohne Spiel dort `titleBtn` und grau „· noch nicht in der Sammlung“), darunter „letzten
 Kauf zurücknehmen“. Dann „Noch auf der Wishlist: n“ im Raster von „Wartet“, Grund grau: „im Kaufplan
 als gekauft vermerkt“, „in deiner Sammlung“, „laut eShop-Kaufverlauf gekauft“, „steckt in …, das du
 schon hast“; Handlung „bei DekuDeals“. Zugeklappt: „n Käufe, insgesamt x € unter dem deutschen Preis ·

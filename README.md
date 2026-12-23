@@ -557,7 +557,9 @@ was heute spart, aber weit darüber liegt, wäre im nächsten Angebot günstiger
 (`data/purchases.json`): Dein Konto steht danach dort, ein Rest bleibt dort als Guthaben,
 Guthaben anderer Länder gilt als weg; die Rückfrage nennt es mit Land und Betrag. Gekaufte Titel verschwinden aus dem Plan. Unter
 „Gekauft“ stehen die letzten fünf Käufe je in einer Zeile (Datum, Land, „n Titel“ zum Aufklappen,
-bezahlt, statt … in DE, Rest); die Ersparnis rechnet wie der Plan mit dem, was die Spiele
+bezahlt, statt … in DE, Rest); ab 1.7.80 führt jeder aufgeklappte Titel zu seinem Spiel in der
+Sammlung (Ansicht „Spiele“, ein Paket zum enthaltenen Spiel, ein DLC zum Hauptspiel), was dort noch
+fehlt, trägt grau „noch nicht in der Sammlung“. Die Ersparnis rechnet wie der Plan mit dem, was die Spiele
 kosten. Darunter „Noch auf der Wishlist“: Gekauftes, das dort noch steht, mit Quelle (im Kaufplan
 vermerkt, in deiner Sammlung, laut eShop-Kaufverlauf oder „steckt in …, das du schon hast“) und
 „bei DekuDeals“ zum Entfernen. „letzten Kauf zurücknehmen“ stellt Land und Guthaben wieder her. „als Korb
