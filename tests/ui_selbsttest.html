@@ -120,6 +120,15 @@ f.addEventListener("load", () => {
       w.document.querySelector('.gfold button[data-act="gall"][data-v="1"]').click();
       if(fb() !== "true,false") res.errors.push("Symbole auf/zu der Spiele, alles offen: " + fb());
       w.eval(`S.gAll = false; S.gShut.clear(); render()`);
+      // 1.7.82: die DLC-Gruppen der Wishlist klappen über dieselben Symbole in der Leiste, nicht mehr über Textlinks im Spaltenkopf
+      w.eval(`S.tview = "list"; go("titel")`);
+      const wb = () => [...w.document.querySelectorAll('.tools .gfold button[data-act="wlfoldall"]')].map(b => b.disabled).join();
+      const wo = () => [...w.document.querySelectorAll(".radar .dlctog")].map(b => b.getAttribute("aria-expanded")).join();
+      if(w.document.querySelector(".radar th .dlcall") || !wo()) res.errors.push("Wishlist: DLC-Gruppen fehlen oder Textlinks im Spaltenkopf");
+      w.document.querySelector('.gfold button[data-act="wlfoldall"][data-v=""]').click();
+      if(wb() !== "false,true" || /true/.test(wo())) res.errors.push("Wishlist: alle DLC zuklappen " + wb() + " / " + wo());
+      w.document.querySelector('.gfold button[data-act="wlfoldall"][data-v="1"]').click();
+      if(wb() !== "true,false" || /false/.test(wo())) res.errors.push("Wishlist: alle DLC aufklappen " + wb() + " / " + wo());
       const d = w.document, container = d.createElement("div");
       container.className = "scroll";
       container.innerHTML = "<table><thead><tr><th>Titel</th><th>Preis</th></tr></thead><tbody>" +

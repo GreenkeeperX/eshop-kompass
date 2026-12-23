@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.81"
+VERSION = "1.7.82"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.82", "23.12.2026", [
+        "Alle auf- und zuklappen: Die Wishlist klappt ihre DLC-Gruppen über die beiden Symbole in der Leiste, auch am Handy. Neu stehen sie auch unter „Wartet“ und „Gekauft“ in Jetzt; in „Ohne offene DLC“ der Sammlung ersetzen sie die Textlinks.",
+    ]),
     ("1.7.81", "23.12.2026", [
         "Sammlung: Das Suchfeld heißt wie im VR-Navigator „Name, Entwickler oder Genre suchen“. Gesucht wird wie bisher auch im Publisher.",
     ]),

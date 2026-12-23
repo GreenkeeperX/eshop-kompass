@@ -615,8 +615,6 @@ th.grp{text-align:left;padding-top:12px;font-weight:600}
 .radar .dlctog{display:block;font-size:11px;color:var(--muted);font-weight:normal;text-decoration:none;text-align:left;margin-top:1px}
 .radar .dlctog:hover{color:var(--ink)}
 .radar td.tn .dlctog{margin-left:14px}
-.radar th .dlcall{margin-left:10px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:normal}
-.radar th .dlcall .link{font-size:inherit}
 .mini-t tr.undec td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .chip.und{color:var(--warn);background:var(--warn-bg);border-color:transparent}
 /* Nicht im Plan (0.96; 0.98 neu): jede Ebene klappbar, alle Titel im selben Raster wie die Kopfzeile */
@@ -685,6 +683,8 @@ span.plain{cursor:pointer}
 .news .npmore{margin:8px 0 2px;padding-top:6px;border-top:1px dashed var(--line)}
 /* „Wartet“ und „Gekauft“ (1.4.0) */
 .np .wf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.np .wf .gfold{margin-left:auto}
+.cgnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cgnote .gfold{margin-left:auto}
 .bk-grid{margin-top:4px}
 .bkr{display:grid;grid-template-columns:90px 130px minmax(0,1fr) 90px 110px 100px;gap:0 10px;align-items:baseline;padding:4px 0 4px 18px;border-top:1px dashed var(--line);font-size:13px}
 .bkr.nph{border-top:0;padding-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -831,7 +831,7 @@ button.slimp{padding-top:4px;padding-bottom:4px}
 .gfold button:hover:not(:disabled),.gfold button:focus-visible{border-color:var(--accent);z-index:3}
 .gfold button:disabled{opacity:.4;cursor:default}
 .tools .seg.gfold{margin-left:auto}
-.tools .seg.gfold~.seg.evseg{margin-left:0}
+.tools .seg.gfold~.seg{margin-left:0}
 @media (max-width:620px){.tools .seg.gfold{margin-left:0}}
 .gfbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;white-space:nowrap}
 .gfbtn svg{color:var(--muted)}

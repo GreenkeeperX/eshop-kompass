@@ -10,7 +10,7 @@ const ICO = d => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="t
    Pfeile auseinander: aufklappen, zueinander: zuklappen. o.attr hängt weitere Attribute an (etwa data-scope) */
 const FOLD_SVG = d => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const FOLD_OPEN = FOLD_SVG("M5 5.5 8 2.5l3 3M5 10.5l3 3 3-3M3 8h10"), FOLD_SHUT = FOLD_SVG("M5 2.5l3 3 3-3M5 13.5l3-3 3 3M3 8h10");
-const foldIcons = (act, o = {}) => `<span class="seg gfold" role="group" aria-label="Alle auf- oder zuklappen"><button data-act="${act}" data-v="1"${o.attr || ""} aria-label="alle aufklappen" title="${esc(o.tipOpen || "Alle aufklappen")}"${o.noOpen ? " disabled" : ""}>${FOLD_OPEN}</button><button data-act="${act}" data-v=""${o.attr || ""} aria-label="alle zuklappen" title="Alle zuklappen"${o.noShut ? " disabled" : ""}>${FOLD_SHUT}</button></span>`;
+const foldIcons = (act, o = {}) => `<span class="seg gfold" role="group" aria-label="Alle auf- oder zuklappen"><button data-act="${act}" data-v="1"${o.attr || ""} aria-label="alle aufklappen" title="${esc(o.tipOpen || "Alle aufklappen")}"${o.noOpen ? " disabled" : ""}>${FOLD_OPEN}</button><button data-act="${act}" data-v=""${o.attr || ""} aria-label="alle zuklappen" title="${esc(o.tipShut || "Alle zuklappen")}"${o.noShut ? " disabled" : ""}>${FOLD_SHUT}</button></span>`;
 /* 1.7.78: Die Symbole für Klappgruppen (data-act foldall) zeigen, was geht: „alle aufklappen“ grau, wenn schon alles
    offen ist, „alle zuklappen“ grau, wenn nichts offen ist. Nach jedem Zeichnen und jedem Auf- oder Zuklappen */
 function foldSync(){
@@ -19,6 +19,9 @@ function foldSync(){
     const ds = box ? [...box.querySelectorAll("details.cgd, details.npf")] : [];
     b.disabled = !ds.length || (b.dataset.v ? ds.every(d => d.open) : !ds.some(d => d.open));
   });
+  // 1.7.82: DLC-Gruppen der Wishlist sind Zeilen mit Knopf, ihr Stand steht in aria-expanded
+  const dl = [...document.querySelectorAll("main .radar .dlctog")].map(b => b.getAttribute("aria-expanded") === "true");
+  document.querySelectorAll('main .gfold button[data-act="wlfoldall"]').forEach(b => { b.disabled = !dl.length || (b.dataset.v ? dl.every(Boolean) : !dl.some(Boolean)); });
 }
 const THEMES = [
   ["system", ICO(`<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>`), "System", "wie dein Gerät"],

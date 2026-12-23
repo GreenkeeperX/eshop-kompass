@@ -379,6 +379,10 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
   Symbole (`foldIcons`, `.gfold`; Pfeile auseinander und zueinander, auch in der DLC-Ansicht), ganz rechts die Ansichten. Textlinks
   gehören nicht in die Leiste. Ab 1.7.78 ist ein Symbol grau, wenn es nichts ändert: „alle aufklappen“, wenn alles offen ist, „alle
   zuklappen“, wenn nichts offen ist (`foldSync` für die DLC-Kästen, `noOpen`/`noShut` bei den Spielen).
+- **Alle auf- und zuklappen überall** (ab 1.7.82): dieselben beiden Symbole auch in der Wishlist für die DLC-Gruppen (`wlfoldall`,
+  in der Leiste vor Liste/Tabelle/Korb; vorher Textlinks im Kopf der Titelspalte, am Handy gar nicht), unter „Wartet“ rechts in der
+  Zeile der Gründe für Spiele mit mehreren Titeln und in „Gekauft“ rechts über dem Protokoll für Käufe und Spiele (`foldall`,
+  `.np .wf .gfold`). Nur wo es mindestens eine Klappgruppe gibt. `foldSync` liest die DLC-Gruppen über `aria-expanded`.
 - **Knopf „Filter“** (ab 1.7.77): Mischungen und Filterzeile stehen in `#gfold` (`gfBtn`, `gfOpen`, `gfCount`, Aktion `gfold`). Am Handy
   (bis 760 px) zu, am PC offen, abweichende Wahl in `S.folds["g-filter"]`. Regler-Symbol, kein Pfeil (▾ hieße „Menü“), nie gefüllt;
   offen Rahmen und Symbol leicht in der Markenfarbe (`--brand`). Die Marken der gewählten Filter und „alle Filter zurücksetzen“ bleiben sichtbar.
@@ -724,8 +728,8 @@ die Online-Mitgliedschaft mit allen Varianten (ab 0.69; im Korb als Zeile mit Li
 eine eigene Zeile um, statt abgeschnitten zu werden (ab 0.99.7).
 Sammlung: Der Filter ignoriert Akzente, Satzzeichen und Leerzeichen („pokemon“ findet „Pokémon“, ab 0.69)
 und klappt „Ohne offene DLC“ und „Ohne Zusatzinhalte“ mit Treffern auf. In „Ohne offene DLC“ stehen
-hinter der Erklärung klein „alle aufklappen · alle zuklappen“ für die Spiele darin (ab 0.91); sonst
-gibt es keine lange Reihe gleicher Klappzeilen, deshalb nur dort.
+rechts neben der Erklärung „alle aufklappen“ und „alle zuklappen“ für die Spiele darin (ab 0.91, ab 1.7.82 als die beiden
+Symbole `foldIcons` statt Textlinks, `.cgnote`).
 Sprachen prüfen: „Geprüft: 94 von Nintendo gelesen, 6 laut titledb, 2 von dir bestätigt“, Zahlen von
 Nintendo und von dir grün, laut titledb violett (ab 0.81; vorher „von dir“ violett). Dieselben Farben
 in der Spalte der Tabelle darunter: „Deutsch ✓“ grün von Nintendo oder dir, violett laut titledb (ohne Punktlinie ab 0.81.2), „ohne Deutsch“ rot (bis 0.80 immer gold). Der Browser-Helfer für Japan zählt
