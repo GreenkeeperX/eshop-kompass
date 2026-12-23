@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.72"
+VERSION = "1.7.73"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.73", "23.12.2026", [
+        "Online-Mitgliedschaft: Die verbleibenden Tage sind farbig, grün über 60 Tage, violett ab 60 und rot ab 14 Tagen.",
+    ]),
     ("1.7.72", "22.12.2026", [
         "Einstellungen: Der Zustand steht als farbige Marke hinter Status und Abgleich, auch zugeklappt und in allen drei Tools gleich.",
         "Gast-Modus: Geräte und Tools stehen am PC nebeneinander, die Tools heißen dort wie in ihrer eigenen Kopfzeile.",

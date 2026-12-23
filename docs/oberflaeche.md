@@ -194,7 +194,7 @@ Kauftitel; bei Pässen ohne eigenen Namen „Spiel: Upgrade Pack“ (ab 0.79). N
 ## Online-Mitgliedschaft
 
 Kasten unter dem Kaufplan, zugeklappt, solange die Verlängerung nicht ansteht (30 Tage vor
-Ablauf offen und eine Zeile unter „Zu erledigen“; das Wort „Online-Mitgliedschaft“ darin und „ansehen“ springen zum Kasten, Land und Preis sind ab 0.90 kein Link mehr). Eine einzige Auswahl (ab 0.61): Die
+Ablauf offen und eine Zeile unter „Zu erledigen“; in der Kopfzeile „noch n Tage“ grün `.gn` über 60 Tage, violett `.warnc` bei 15 bis 60, rot `.over` bei 14 und weniger und bei „abgelaufen“, ab 1.7.73; das Wort „Online-Mitgliedschaft“ darin und „ansehen“ springen zum Kasten, Land und Preis sind ab 0.90 kein Link mehr). Eine einzige Auswahl (ab 0.61): Die
 markierte Variante (fett, Zeile hinterlegt; der Chip „deine“ fiel 0.62.1 weg) ist deine; ein Klick auf eine andere macht
 sie zu deiner und zeigt ihre Länder. Nach einem vermerkten Kauf mit Mitgliedschaft (ab 0.88, `nsoSuggest`) steht unter „Zu erledigen“ statt der Erinnerung und im Kasten hinter dem Datumsfeld „Mitgliedschaft gekauft · läuft damit bis TT.MM.JJJJ (Variante am TT.MM.JJJJ) übernehmen · verwerfen“; beides setzt den Stand `nso_until_set`. Der Tooltip am Preis nennt den Tiefstpreis der letzten 24 Monate; bei 1 Monat und Erweiterungspaket Familie kommt er aus der eigenen Aufzeichnung und trägt „(eigene Aufzeichnung seit TT.MM.JJJJ)“ (ab 0.87, `nsoPrice`). Angebote von Hand (etwa Amazon-Codes) stehen als eigene Zeile
 mit Chip „Amazon-Code“ und dem Prüfstand des Links (ab 0.62.1, `offerNote`, überall gleich): grau

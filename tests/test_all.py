@@ -5614,6 +5614,17 @@ class UiContractTest(unittest.TestCase):
     diese Tests fangen umbenannte Felder und Überlauf, bevor sie jemand am Handy bemerkt."""
     PAGE = os.path.join(os.path.dirname(__file__), "..", "app", "static", "index.html")
 
+    def test_nso_resttage_farbig(self):
+        # 1.7.73: Resttage der Mitgliedschaft über 60 grün, 15 bis 60 violett, 14 und weniger rot
+        with open(os.path.join(os.path.dirname(self.PAGE), "js", "jetzt.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn('dl > 60 ? "gn" : dl > 14 ? "warnc" : "over"', js)
+        self.assertIn('<span class="${dlc}"', js)
+        with open(os.path.join(os.path.dirname(self.PAGE), "style.css"), encoding="utf-8") as f:
+            css = f.read()
+        for cls in (".gn{", ".warnc{", ".over,"):
+            self.assertIn(cls, css)
+
     # Felder, die die Oberfläche je Struktur liest. Benennt der Server eines um oder lässt es weg,
     # schlägt der Test fehl; liest die Oberfläche ein neues Feld, gehört es hier dazu.
     CONTRACT = {

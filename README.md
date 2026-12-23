@@ -413,7 +413,7 @@ zugeklappt nennt der Kopf die Zahl):
   (vermerkter Kauf oder größere DekuDeals-Sammlung),
 - Käufe zuordnen, die einem Wishlist-Titel oder fehlenden DLC nur ähneln, und gekaufte Titel, die
   bei DekuDeals noch nachzutragen sind (siehe Einstellungen, Käufe aus dem eShop),
-- 30 Tage vor Ablauf die Verlängerung der Online-Mitgliedschaft mit dem günstigsten Land; „Online-Mitgliedschaft“ und „ansehen“ springen zum Kasten. Nach einem vermerkten Kauf mit Mitgliedschaft steht dort stattdessen das neue Ablaufdatum zum Übernehmen.
+- 30 Tage vor Ablauf die Verlängerung der Online-Mitgliedschaft mit dem günstigsten Land; „Online-Mitgliedschaft“ und „ansehen“ springen zum Kasten. Nach einem vermerkten Kauf mit Mitgliedschaft steht dort stattdessen das neue Ablaufdatum zum Übernehmen. Im Kasten Online-Mitgliedschaft sind die verbleibenden Tage farbig: grün über 60 Tage, violett ab 60 und rot ab 14 Tagen.
 
 **Kaufplan:** ein Gesamtvorschlag, welche Titel du jetzt in welchem Land kaufst. Kandidaten
 sind die Titel mit dem Urteil „kaufen“, per Schalter auch „gut“. Jeder Titel geht ins Land, wo
