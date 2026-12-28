@@ -3796,6 +3796,21 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual((sp["contra"], sp["fixed"], sp["games"][0]["players"]["offline"]["v"]), ([], 1, [1, 2]))
         self.assertEqual(planner.clarifications.__wrapped__().keys() - {"_hinweis"}, planner.clarifications().keys())
 
+    def test_max_players_online_without_number(self):
+        # 1.7.88: „Offline 1“ ist keine Höchstzahl, wenn es online ohne Zahl gibt; Klarstellungen zählen für die Höchstzahl
+        data, settings = sample()
+        data["owned"] = ["game-a", "game-b", "game-c", "game-d"]
+        info = lambda **pl: {"dlc": [], "iv": 1, "info": {"players": pl}}
+        data["rel"] = {"game-a": dict(info(offline=[1, 1]), title="Game A", nin={"at": 1, "online": True}),
+                       "game-b": dict(info(offline=[1, 1]), title="Game B"),
+                       "game-c": dict(info(offline=[1, 4]), title="Game C", nin={"at": 1, "online": True}),
+                       "game-d": dict(info(online=[1, 60]), title="Game D")}
+        with mock.patch.object(planner, "clarifications", lambda: {"game-d": {"players.online": {"v": [1, 32], "src": "https://x"}}}):
+            sp, ex = planner.game_infos(data, settings), planner.games_export(data, settings)
+        self.assertEqual([g["max"] for g in sp["games"]], [None, 1, 4, 32])
+        self.assertEqual([e.get("max") for e in ex], [None, 1, 4, 32])          # der VR-Navigator liest dieselbe Zahl
+        self.assertTrue(ex[0]["online_any"])
+
     def test_igdb_sync(self):
         # 1.7.2: ohne Schlüssel kein Abruf; mit Schlüssel ein Token, dann je Spiel eine Suche, bester Treffer
         data, settings = sample()

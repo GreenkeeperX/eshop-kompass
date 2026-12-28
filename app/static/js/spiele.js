@@ -48,6 +48,7 @@ const gSeed = () => 1 + Math.floor(Math.random() * 2147483646);
 const gNames = g => g.genre.map(x => x.n);
 const gAge = g => { const a = parseInt(g.usk !== undefined ? g.usk : g.pegi, 10); return isNaN(a) ? null : a; };
 const gPl = (g, k) => (g.players[k] && g.players[k].v) ? g.players[k].v[1] : g.players[k] ? 2 : 0;   // online ohne Zahl: „ja“
+const gMax = g => Math.max(g.max || 0, ...Object.keys(g.players).map(k => gPl(g, k)));   // 1.7.88: „ja“ zählt auch hier als 2
 
 /* Adresse: #spiele?… nur, solange die Ansicht offen ist */
 function gHash(){
@@ -89,7 +90,7 @@ function gFilter(d, games){
       if(h === "gs" && !g.gs) return false;
       if((h === "handheld" || h === "tv") && !g.modes.some(m => m.n === h)) return false;
     }
-    if(d.pl && !d.how.some(h => ["couch", "local", "online"].includes(h)) && (g.max || 0) < d.pl) return false;
+    if(d.pl && !d.how.some(h => ["couch", "local", "online"].includes(h)) && gMax(g) < d.pl) return false;
     const m = g.mine || {};
     if(d.st && !(d.st === "open" ? m.s !== "done" : d.st === "fav" ? m.fav : d.st === "ign" ? m.ign : d.st === "none" ? !m.s && !m.fav && !m.ign : m.s === d.st)) return false;
     // Ignorieren (1.7.24): Gegenstück zu Favorit, nie in Mischungen und Vorschlägen; in der Liste bleibt das Spiel
@@ -110,7 +111,7 @@ function gSort(rows, d){
     return a;
   }
   const by = {score: g => -(g.score ?? -1), hours: g => g.hours ?? 1e9, year: g => -(Number(g.released ? g.released.replace(/-/g, "") : 0)),
-              players: g => -(g.max || 0)}[d.sort];
+              players: g => -gMax(g)}[d.sort];
   const out = by ? rows.slice().sort((a, b) => by(a) - by(b) || a.title.localeCompare(b.title, "de")) : rows;
   return sortRows("spiele", out, G_COLS);
 }

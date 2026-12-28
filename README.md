@@ -771,6 +771,7 @@ Handheld“).
 - **Wertung:** Metacritic, vor Spielzeit und Genre (auch in den Einzelheiten farbig), fein gestuft von Rot (50) über Gelb nach Grün (95). Fehlt
   sie, steht OpenCritic grau und kursiv da; der Tooltip nennt OpenCritic und die Nutzerwertung.
 - **Spieler sortieren:** nach der Höchstzahl, bei gleicher die kleinere Mindestzahl zuerst (1–8 vor 4–8).
+  Steht online nur „ja“ ohne Zahl, zählt das bei Filter und Sortierung als 2 (ab 1.7.88).
 - **Pakete:** Ein Paket steht nicht als eigene Zeile da, sondern seine Spiele, jedes mit „aus: …“.
   Fehlt eine Angabe auf der Seite des Spiels, kommt sie von der Seite des Pakets.
 - **Aufklappen:** Ein Klick auf den Namen öffnet die Einzelheiten und schließt die vorigen; „alle
