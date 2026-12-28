@@ -1167,14 +1167,22 @@ Handy holt sie dort ab. Server, Zugänge und Handy beschreibt die
 alle Tools. Abonniere am Handy zusätzlich den Kanal `eshop-kompass`. Dann unter Einstellungen, Benachrichtigungen, Adresse, Kanal und Token
 eintragen, einschalten und „Speichern und Testnachricht senden“ drücken.
 
-| Nachricht | Wann |
-|---|---|
-| Neue Angebote | spätestens eine halbe Stunde nach einem Abgleich, alle in einer Nachricht. Vorgabe: Wishlist-Titel mit Rabatt und Urteil „kaufen“, dazu jeder erreichte Zielpreis, auch ohne Rabatt. Zur Wahl stehen „auch Rabatt ‚gut‘“, „nur Zielpreis“ und „keine“ |
-| Störung | was die Statuskarte als Problem zeigt (etwa Abgleich fehlgeschlagen, Speicher fast voll, Sicherung veraltet) und wenn Nintendo-Preise oder DekuDeals seit über zwei Tagen nicht lesbar sind |
+Was gemeldet wird, wählst du dort mit einem Haken je Art (ab 1.7.90, wie im VR-Navigator):
 
+| Art | Wann | Vorgabe |
+|---|---|---|
+| Zielpreis erreicht | ein Wishlist-Titel kostet höchstens deinen Zielpreis, auch ohne Rabatt | an |
+| Neues Angebot, „kaufen“ | ein Wishlist-Titel ist im Rabatt und hat das Urteil „kaufen“ | an |
+| Neues Angebot, „gut“ | ebenso mit dem Urteil „gut“ | aus |
+| Abgleich | der letzte Lauf schlug fehl | an |
+| Quelle | Nintendo-Preise oder DekuDeals sind seit über zwei Tagen nicht lesbar | an |
+| Speicher | weniger als 500 MB frei, oder der Datenordner ist nicht beschreibbar | an |
+| Sicherung | die letzte ist älter als drei Tage, oder der Wiederherstellungstest schlug fehl | an |
+
+- Neue Angebote kommen spätestens eine halbe Stunde nach einem Abgleich, alle in einer Nachricht, Störungen ebenso gesammelt.
 - Dasselbe Angebot kommt erst wieder, wenn es mindestens 5 % günstiger wird, den Zielpreis erreicht oder zwei Tage weg war; dieselbe Störung erst,
   wenn sie zwei Tage weg war.
-- Gekaufte Titel und die Sammlung zählen nicht. Was beim Einschalten oder beim Wechsel der Auswahl schon läuft, gilt als bekannt.
+- Gekaufte Titel und die Sammlung zählen nicht. Was schon läuft, wenn du die Benachrichtigungen oder eine Art von Angeboten einschaltest, gilt als bekannt.
 - Von 22 bis 8 Uhr bleibt es still (abschaltbar), nach deutscher Zeit oder der Zeitzone des Containers. Was am Morgen noch gilt, kommt dann.
 - Kommt eine Nachricht nicht an, steht der Grund in der Karte, und das Tool versucht es nach einer halben Stunde wieder. Steht das Tool selbst still, kann es nichts melden.
 - Das Token bleibt auf dem Server: nicht in der Sicherung, nie zurück an den Browser. Trägst du eine andere Adresse ein, verlangt das Tool es neu.

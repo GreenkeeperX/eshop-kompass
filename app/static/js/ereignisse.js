@@ -378,8 +378,8 @@ document.addEventListener("click", async e => {
       }catch(e){ const el = $("keyErr"); if(el) el.textContent = e.message; }
     }
     else if(a === "melden"){
-      const body = {an: $("mAn").checked, server: $("mServer").value, kanal: $("mKanal").value, adresse: $("mAdresse").value, angebote: $("mAngebote").value,
-        inhalt: $("mInhalt").checked, stoerung: $("mStoerung").checked, nacht: $("mNacht").checked};
+      const body = {an: $("mAn").checked, server: $("mServer").value, kanal: $("mKanal").value, adresse: $("mAdresse").value,
+        inhalt: $("mInhalt").checked, nacht: $("mNacht").checked, ...Object.fromEntries(MELDEN_ARTEN.map(([k]) => [k, $("m-" + k).checked]))};
       if($("mToken").value.trim()) body.token = $("mToken").value; else if($("mTokenWeg")?.checked) body.token_weg = true;
       el.disabled = true;
       try{

@@ -6526,10 +6526,12 @@ class MeldenTest(unittest.TestCase):
         for p in (mock.patch.object(store, "DATA_DIR", self.dir),
                   mock.patch.object(ntfy, "senden", lambda *a, **k: self.post.append((a[3], a[4], k))),
                   mock.patch.object(planner, "radar", lambda *a, **k: self.rows),
-                  mock.patch.object(melden.betrieb, "ansicht", lambda at=None: {"problems": self.problems}),
+                  mock.patch.object(melden.betrieb, "ansicht", lambda at=None: {"problems": [t for _, t in self.problems], "arten": [a for a, _ in self.problems]}),
                   mock.patch.dict(sync.status, {"running": False})):
             p.start()
             self.addCleanup(p.stop)
+
+    AUS = dict.fromkeys(("ziel", "kauf", "gut"), False)
 
     def an(self, **mehr):
         return self.melden.einstellen({"an": True, "server": "https://ntfy.example/", "kanal": "test", "token": "tk_abc", **mehr})
@@ -6565,13 +6567,14 @@ class MeldenTest(unittest.TestCase):
         store.save_purchases([{"slugs": ["gekauft"]}])
         rows = [z("rabatt", 5), z("gut", 5, "good"), z("dauerpreis", 5, sale=False), z("warten", 5, "wait"), z("gekauft", 5),
                 dict(z("besitz", 5), owned=True), z("ziel", 5, sale=False, target=5.0)]
-        for wahl, titel in (("kauf", "Ziel Rabatt"), ("gut", "Ziel Rabatt Gut"), ("ziel", "Ziel"), ("aus", "")):
-            self.an(angebote="aus")
-            self.an(angebote=wahl)
+        for wahl, titel in ((("ziel", "kauf"), "Ziel Rabatt"), (("ziel", "kauf", "gut"), "Ziel Rabatt Gut"), (("ziel",), "Ziel"), (("kauf",), "Rabatt"),
+                            (("gut",), "Gut"), ((), "")):
+            self.an(**self.AUS)
+            self.an(**dict(self.AUS, **dict.fromkeys(wahl, True)))
             self.runde(0)
             texte = self.runde(1, *rows)
             self.assertEqual(" ".join(x.split(":")[0] for t in texte for x in t.splitlines()), titel, wahl)
-        self.an(angebote="kauf", inhalt=False)
+        self.an(ziel=True, kauf=True, inhalt=False)
         self.runde(2)
         self.assertEqual(self.runde(3, *rows), ["2 neue Angebote auf deiner Wishlist."])
 
@@ -6584,22 +6587,52 @@ class MeldenTest(unittest.TestCase):
         self.assertEqual(self.runde(3, self.zeile("a", 9.8, target=9.8)), [])
 
     def test_stoerung_einmal_und_nur_die_neue(self):
-        self.an(angebote="aus")
-        self.problems = ["nur noch 180 MB frei"]
+        self.an(**self.AUS)
+        self.problems = [("speicher", "nur noch 180 MB frei")]
         self.assertEqual(self.runde(0), ["nur noch 180 MB frei"])
-        self.problems = ["nur noch 170 MB frei", "letzter Abgleich fehlgeschlagen"]
+        self.problems = [("speicher", "nur noch 170 MB frei"), ("abgleich", "letzter Abgleich fehlgeschlagen")]
         self.assertEqual(self.runde(1), ["letzter Abgleich fehlgeschlagen"])
         self.problems = []
         self.assertEqual(self.runde(2), [])
-        self.problems = ["letzter Abgleich fehlgeschlagen"]
+        self.problems = [("abgleich", "letzter Abgleich fehlgeschlagen")]
         self.assertEqual(self.runde(3), [])                              # flackert
         self.assertEqual(self.runde(99), ["letzter Abgleich fehlgeschlagen"])
-        self.an(stoerung=False)
-        self.problems = ["Datenordner nicht beschreibbar"]
-        self.assertEqual(self.runde(100), [])
+        self.an(speicher=False)
+        self.problems = [("speicher", "Datenordner nicht beschreibbar"), ("sicherung", "letzte Sicherung älter als drei Tage")]
+        self.assertEqual(self.runde(100), ["letzte Sicherung älter als drei Tage"])
+        self.an(speicher=True)                                           # eine Störung, die noch besteht, kommt nach
+        self.assertEqual(self.runde(101), ["Datenordner nicht beschreibbar"])
+
+    def test_auswahl_aus_1_7_89_gilt_weiter(self):
+        for alt, an in (({"angebote": "ziel", "stoerung": False}, {"ziel"}), ({"angebote": "gut", "stoerung": True}, {"ziel", "kauf", "gut", *self.melden.STOERUNGEN}),
+                        ({"angebote": "aus"}, set(self.melden.STOERUNGEN))):
+            store.save_json(self.melden.DATEI, alt)
+            z = self.melden.zeigen()
+            self.assertEqual({k for k in self.melden.ANGEBOTE + self.melden.STOERUNGEN if z[k]}, an)
+
+    def test_volle_platte_meldet_sich_nur_einmal(self):
+        self.an(**self.AUS)
+        self.addCleanup(self.melden._nur_hier.clear)
+        self.problems = [("speicher", "Datenordner nicht beschreibbar")]
+        with mock.patch.object(store, "save_json", side_effect=OSError), mock.patch("builtins.print"):
+            for h in range(3):
+                self.melden.runde(self.TAG + timedelta(hours=h))
+        self.assertEqual(len(self.post), 1)
+
+    def test_jedes_problem_hat_seine_art(self):
+        from app import betrieb
+        v = {"data_ok": False, "disk": {"free_mb": 100}, "has_data": True,
+             "backup": {"last": {"at": (self.TAG - timedelta(days=9)).isoformat()}, "check": {"ok": False}}}
+        _, probleme, _ = betrieb.gesamt(v, {"ok": False}, {}, self.TAG)
+        self.assertEqual(v["arten"], ["speicher", "speicher", "sicherung", "sicherung", "abgleich"])
+        self.assertEqual(len(probleme), 5)
+        self.assertLessEqual(set(v["arten"]), set(self.melden.STOERUNGEN))
+        js = ui_source()
+        for k in self.melden.ANGEBOTE + self.melden.STOERUNGEN:
+            self.assertIn(f'["{k}", "', js)
 
     def test_quelle_lange_ohne_erfolg(self):
-        self.an(angebote="aus")
+        self.an(**self.AUS)
         for stunden, n in ((47, 0), (49, 1)):
             store.save_data({"last_sync": self.TAG.isoformat(), "sources": {"prices": {"ok": False, "ok_at": (self.TAG - timedelta(hours=stunden)).isoformat()}}})
             self.melden.runde(self.TAG)
@@ -6628,7 +6661,8 @@ class MeldenTest(unittest.TestCase):
 
     def test_eingaben_und_token(self):
         for body in ({"an": True}, {"an": "ja"}, {"server": "ntfy.example"}, {"server": "https://u:p@ntfy.example"}, {"kanal": "mit leer"},
-                     {"token": "geheim"}, {"angebote": "alles"}):
+                     {"token": "geheim"}, {"quelle": "ja"},
+                     {"an": True, "server": "https://ntfy.example", "kanal": "x", **dict.fromkeys(self.melden.ANGEBOTE + self.melden.STOERUNGEN, False)}):
             with self.assertRaises(ValueError, msg=body):
                 self.melden.einstellen(body)
         m = self.an()

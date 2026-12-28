@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.89"
+VERSION = "1.7.90"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.90", "28.12.2026", [
+        "Benachrichtigungen: Jede Art der Meldung hat jetzt ihren eigenen Haken, vom Zielpreis bis zur Sicherung.",
+    ]),
     ("1.7.89", "28.12.2026", [
         "Benachrichtigungen aufs Handy: Neue Angebote deiner Wishlist und Störungen kommen über deinen eigenen ntfy-Server. Aus, bis du sie in den Einstellungen unter „Benachrichtigungen“ einrichtest.",
     ]),
