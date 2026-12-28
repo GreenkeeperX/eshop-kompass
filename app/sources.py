@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.90"
+VERSION = "1.7.91"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.91", "28.12.2026", [
+        "Benachrichtigungen kommen seltener: Ein einzelner fehlgeschlagener Abgleich und kleine Preisschwankungen melden sich nicht mehr, Kleinkram nur noch bei erreichtem Zielpreis.",
+        "Zu wenig Speicherplatz gilt schon unter 1 GB als Problem, bisher unter 500 MB.",
+    ]),
     ("1.7.90", "28.12.2026", [
         "Benachrichtigungen: Jede Art der Meldung hat jetzt ihren eigenen Haken, vom Zielpreis bis zur Sicherung.",
     ]),
