@@ -54,7 +54,7 @@ Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb 
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
 **Benachrichtigungen:** Seit 1.7.89 meldet das Tool neue Angebote und Störungen über einen eigenen ntfy-Server (Entscheidung 28.12.2026, vorher
-gestrichen). Seit 1.7.90 mit einem Haken je Art. Offen: nach einigen Wochen prüfen, ob die Vorgabe
+gestrichen). Seit 1.7.90 mit einem Haken je Art, seit 1.7.91 mit strengeren Schwellen. Offen: nach einigen Wochen prüfen, ob die Vorgabe
 „Rabatt mit Urteil ‚kaufen‘ oder Zielpreis“ zu viel oder zu wenig meldet.
 
 **Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44

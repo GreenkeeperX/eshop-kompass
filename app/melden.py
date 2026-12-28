@@ -1,10 +1,13 @@
 """Benachrichtigungen über einen eigenen ntfy-Server (1.7.89, Entscheidung 28.12.2026), aus, bis du sie einschaltest. Versand: app/ntfy.py.
 
+Gemeldet wird nur, was du sonst verpassen würdest oder was sich nicht von selbst erledigt (Schwellen ab 1.7.91, Entscheidung 28.12.2026).
+
 - Neue Angebote: Wishlist-Titel, noch nicht gekauft, die seit der letzten Runde dazukamen, alle in einer Nachricht. Es gilt das
-  Urteil der Wishlist. Dasselbe Angebot kommt erst wieder, wenn es um SENKUNG günstiger wird, den Zielpreis
-  erreicht oder zwischendurch vorbei war. Was beim Einschalten schon läuft, gilt als bekannt.
-- Störungen: die Probleme der Statuskarte (app/betrieb.py) und Nintendo-Preise oder DekuDeals ohne Erfolg seit QUELLE_ALT, einmal
-  je Störung.
+  Urteil der Wishlist; Kleinkram (Einstellung deal_eur.mini) zählt nur mit erreichtem Zielpreis. Dasselbe Angebot kommt erst wieder, wenn es
+  um SENKUNG und mindestens SENKUNG_EUR günstiger wird oder VERGESSEN lang weg war, ein Zielpreis erst, wenn der Preis so lange mehr als
+  LUFT darüber lag; sonst meldete jede Schwankung der Kurse. Was beim Einschalten schon läuft, gilt als bekannt.
+- Störungen: Sicherung und Speicher wie in der Statuskarte (app/betrieb.py). Ein einzelner Fehlschlag meldet sich nicht, sondern erst ABGLEICH_ALT
+  ohne Abgleich oder eine Quelle, die trotz Abgleich so lange nichts liefert (QUELLEN). Jede einmal.
 - Jede Art der Meldung hat ihren Haken (ab 1.7.90, wie im VR-Navigator): ANGEBOTE und STOERUNGEN.
 - Was nicht ankommt, gilt nicht als gemeldet und geht in einer späteren Runde wieder hinaus.
 
@@ -19,19 +22,22 @@ from . import betrieb, ntfy, planner, sources, store, sync
 
 DATEI = "melden.json"
 RUNDE = 1800                          # Sekunden zwischen zwei Runden
+START = 360                           # erste Runde erst nach Sicherung und erstem Abgleich (sync.BOOT_DELAY): Stand der Server länger, wäre beides sonst eine Störung
 NACHT = (22, 8)                       # Uhrzeiten, dazwischen bleibt es still
 ZEILEN = 10                           # so viele Angebote nennt eine Nachricht einzeln
-SENKUNG = 0.05                        # um diesen Anteil günstiger: dasselbe Angebot noch einmal melden
+SENKUNG, SENKUNG_EUR = 0.05, 0.5      # um diesen Anteil und Betrag günstiger: dasselbe Angebot noch einmal melden
+LUFT = 0.03                           # so weit über dem Zielpreis gilt er noch als erreicht, wenn er schon gemeldet ist
 VERGESSEN = timedelta(hours=48)       # so lange muss ein Angebot oder eine Störung weg sein, um wieder als neu zu gelten
-QUELLE_ALT = timedelta(hours=48)      # DekuDeals ruht nach einer Sperre von selbst 24 Stunden
-QUELLEN = (("prices", "Nintendo-Preise"), ("deku", "DekuDeals"))
+ABGLEICH_ALT = timedelta(days=2)      # nach einem Fehlschlag versucht es der Zeitplan jede Stunde neu
+# Ohne Erfolg trotz Abgleich, in Tagen. DekuDeals ruht nach einer Sperre von selbst einen Tag; Kurse ändern sich wenig
+QUELLEN = (("Nintendo-Preise", 2), ("DekuDeals-Wishlist", 3), ("Wechselkurse", 7))
 ANGEBOTE = ("ziel", "kauf", "gut")    # Zielpreis erreicht (auch ohne Rabatt), Rabatt mit Urteil „kaufen“, Rabatt mit Urteil „gut“
 STOERUNGEN = ("abgleich", "quelle", "speicher", "sicherung")
 SCHALTER = {"an": False, **dict.fromkeys(ANGEBOTE + STOERUNGEN, True), "gut": False, "inhalt": True, "nacht": True}
 URTEIL = {"buy": "kauf", "good": "gut"}
 TEXTE = ("server", "kanal", "token", "adresse")
 _lock = threading.Lock()              # eine Runde oder Änderung zur Zeit
-_takt = {"next": 0.0}
+_takt = {"next": None}
 _nur_hier = {}                        # was sich nicht speichern ließ: Bei voller Platte käme dieselbe Meldung sonst jede Runde wieder
 
 
@@ -98,7 +104,6 @@ def einstellen(body):
         if ziel["an"] and not s["an"]:
             neu["probleme"] = {}
         _merken(s, **neu)
-        _takt["next"] = 0.0
     return zeigen()
 
 
@@ -129,24 +134,59 @@ def test():
 
 # ------------------------------------------------------------------ Was gemeldet wird
 
-def _frisch(zeit, at, frist):
+def _zeit(iso):
     try:
-        return at - datetime.fromisoformat(zeit) < frist
+        return datetime.fromisoformat(iso)
     except (TypeError, ValueError):
-        return False
+        return None
 
 
-def _treffer(s, rows, done):
+def _frisch(iso, at):
+    return bool(_zeit(iso)) and at - _zeit(iso) < VERGESSEN
+
+
+def _treffer(s, rows, done, mini=0):
     """{Titel: {eur, ziel, text}} der Angebote, deren Art eingeschaltet ist."""
     out = {}
     for r in rows:
-        b = next((b for b in (r["easy"], r["hard"]) if b and r["shown"] and b["code"] == r["shown"]["code"]), None)
-        if not b or r["slug"] in done or r["owned"]:
+        eur = _preis(r)
+        if eur is None or r["slug"] in done or r["owned"]:
             continue
-        ziel = s["ziel"] and r["target"] is not None and b["eur"] <= r["target"] + 0.005
-        if ziel or b["sale"] and s.get(URTEIL.get(r["verdict"])):
-            out[r["slug"]] = {"eur": b["eur"], "ziel": ziel,
-                              "text": f"{r['title'][:80]}: {'ca. ' if b.get('est') else ''}{planner._eur(b['eur'])}, {r['reason']}"}
+        ziel = s["ziel"] and r["target"] is not None and eur <= r["target"] + 0.005
+        klein = r["champ"] and r["champ"]["eur"] < mini
+        if ziel or r["shown"]["sale"] and not klein and s.get(URTEIL.get(r["verdict"])):
+            ca = "ca. " if _zelle(r).get("est") else ""
+            out[r["slug"]] = {"eur": eur, "ziel": ziel, "text": f"{r['title'][:80]}: {ca}{planner._eur(eur)}, {r['reason']}"}
+    return out
+
+
+def _zelle(r):
+    """Das günstigste zählende Angebot einer Zeile der Wishlist."""
+    return next((b for b in (r["easy"], r["hard"]) if b and r["shown"] and b["code"] == r["shown"]["code"]), None)
+
+
+def _preis(r):
+    b = _zelle(r)
+    return b and b["eur"]
+
+
+def _bekannt(alt, rows, da, at):
+    """Was von den gemeldeten Angeboten noch als gemeldet gilt: {Titel: {eur, ziel (zuletzt erreicht), wert (Zielpreis), zuletzt}}."""
+    jetzt, zeilen, out = at.isoformat(timespec="seconds"), {r["slug"]: r for r in rows}, {}
+    for k, v in alt.items():
+        v, r = dict(v), zeilen.get(k)
+        if v.get("ziel") and r and r["target"] is not None and _preis(r) is not None:
+            strenger = r["target"] < (v.get("wert") or 0) - 0.005         # du willst jetzt weniger zahlen: neu erreichen
+            if _preis(r) <= r["target"] * (1 if strenger else 1 + LUFT) + 0.005:
+                v["ziel"] = jetzt
+            elif strenger:
+                v["ziel"] = ""
+        if v.get("ziel") and not _frisch(v["ziel"], at):
+            v["ziel"] = ""
+        if k in da or v["ziel"] == jetzt or r and r["shown"] and r["shown"]["sale"]:
+            v["zuletzt"] = jetzt
+        if _frisch(v.get("zuletzt"), at):
+            out[k] = v
     return out
 
 
@@ -155,13 +195,15 @@ def _angebote(s, at):
     stand = data.get("last_sync") or ""
     if not any(s[k] for k in ANGEBOTE) or not stand or stand == s["stand"]:
         return                                            # neue Preise gibt es nur mit einem Abgleich
-    rows = planner.radar(data, store.load_settings(), store.load_ui()["targets"])
+    settings = store.load_settings()
+    rows = planner.radar(data, settings, store.load_ui()["targets"])
     done = {x for p in store.load_purchases() for x in p.get("slugs", [])}
-    da, alt, jetzt = _treffer(s, rows, done), s["gemeldet"], at.isoformat(timespec="seconds")
-    rabatt = {r["slug"] for r in rows if r["shown"] and r["shown"]["sale"]}
-    bleibt = {k: dict(v, zuletzt=jetzt) if k in da or k in rabatt else v for k, v in alt.items()
-              if k in da or k in rabatt or _frisch(v.get("zuletzt"), at, VERGESSEN)}
-    neu = [k for k, v in da.items() if k not in bleibt or v["eur"] <= bleibt[k]["eur"] * (1 - SENKUNG) or v["ziel"] and not bleibt[k]["ziel"]]
+    da = _treffer(s, rows, done, settings["deal_eur"]["mini"])
+    bleibt, werte = _bekannt(s["gemeldet"], rows, da, at), {r["slug"]: r["target"] for r in rows}
+
+    def noch_einmal(v, b):
+        return v["eur"] <= min(b["eur"] * (1 - SENKUNG), b["eur"] - SENKUNG_EUR) or v["ziel"] and not b["ziel"]
+    neu = [k for k, v in da.items() if k not in bleibt or noch_einmal(v, bleibt[k])]
     if neu and s["stand"]:
         n, ziel = len(neu), any(da[k]["ziel"] for k in neu)
         neu.sort(key=lambda k: not da[k]["ziel"])         # Zielpreise zuerst, sonst in der Reihenfolge der Wishlist
@@ -169,21 +211,32 @@ def _angebote(s, at):
         titel = "1 neues Angebot" if n == 1 else f"{n} neue Angebote"
         _senden(s, f"eShop-Kompass: {titel}", "\n".join(zeilen) if s["inhalt"] else f"{titel} auf deiner Wishlist.",
                 prio=4 if ziel else 3, zeichen=("video_game",))
+    jetzt = at.isoformat(timespec="seconds")
     for k in neu:
-        bleibt[k] = {"eur": da[k]["eur"], "ziel": da[k]["ziel"], "zuletzt": jetzt}
+        bleibt[k] = {"eur": da[k]["eur"], "ziel": jetzt if da[k]["ziel"] else "", "wert": werte[k], "zuletzt": jetzt}
     _merken_stand(s, stand=stand, gemeldet=bleibt)
+
+
+def _stille(data, last):
+    """[(Name, Tage)] der Quellen ohne Erfolg, gemessen am letzten Abgleich: Stand das Tool selbst still, zählt das nicht."""
+    preise = max((p.get("fetched") or "" for land in (data.get("prices") or {}).values() for p in land.values()), default="")
+    kurse = (data.get("fx") or {}).get("fetched")
+    da = (_zeit(preise), _zeit(data.get("wishlist_at")), datetime.fromtimestamp(kurse, timezone.utc) if kurse else None)
+    return [(name, tage) for (name, tage), t in zip(QUELLEN, da) if t and last - t >= timedelta(days=tage)]
 
 
 def _probleme(s, at):
     """Texte der eingeschalteten Arten, None während eines Abgleichs."""
     if sync.status["running"]:
-        return None                                       # währenddessen gilt der letzte Fehlschlag nicht
-    v = betrieb.ansicht(at)
-    out, quellen = [p for art, p in zip(v["arten"], v["problems"]) if s[art]], store.load_data().get("sources") or {}
-    for k, name in QUELLEN if s["quelle"] else ():
-        q = quellen.get(k) or {}
-        if q.get("ok") is False and q.get("ok_at") and not _frisch(q["ok_at"], at, QUELLE_ALT):
-            out.append(f"{name}: seit über zwei Tagen kein Abruf gelungen")
+        return None
+    v, data, settings = betrieb.ansicht(at), store.load_data(), store.load_settings()
+    out = [p for art, p in zip(v["arten"], v["problems"]) if art != "abgleich" and s[art]]
+    last = _zeit(data.get("last_sync"))
+    if s["abgleich"] and last and settings["auto_sync"] and settings["wishlist_url"] \
+            and at - last >= max(ABGLEICH_ALT, timedelta(hours=2 * settings["refresh_hours"])):
+        out.append("seit über zwei Tagen kein Abgleich gelungen")
+    if s["quelle"] and last:
+        out += [f"{name}: seit mindestens {tage} Tagen nicht lesbar" for name, tage in _stille(data, last)]
     return out
 
 
@@ -192,10 +245,10 @@ def _stoerung(s, at):
     if probleme is None:
         return
     da = {re.sub(r"\d+", "#", p): p for p in probleme}    # „noch 180 MB frei“ und „noch 170 MB frei“ sind dieselbe Störung
-    neu = [p for k, p in da.items() if k not in s["probleme"] or not _frisch(s["probleme"][k], at, VERGESSEN)]
+    neu = [p for k, p in da.items() if k not in s["probleme"] or not _frisch(s["probleme"][k], at)]
     if neu:
         _senden(s, "eShop-Kompass: Störung", "\n".join(neu), prio=4, zeichen=("warning",))
-    stand = {k: v for k, v in s["probleme"].items() if _frisch(v, at, VERGESSEN)}
+    stand = {k: v for k, v in s["probleme"].items() if _frisch(v, at)}
     stand.update(dict.fromkeys(da, at.isoformat(timespec="seconds")))
     if stand != s["probleme"]:
         _merken_stand(s, probleme=stand)
@@ -234,6 +287,8 @@ def runde(at=None):
 
 def takt():
     """Gerufen vom Zeitplan (sync.scheduler), höchstens alle RUNDE Sekunden eine Runde. Ein Fehler hier hält den Zeitplan nicht auf."""
+    if _takt["next"] is None:
+        _takt["next"] = time.monotonic() + START
     if time.monotonic() < _takt["next"]:
         return
     _takt["next"] = time.monotonic() + RUNDE

@@ -6538,6 +6538,7 @@ class MeldenTest(unittest.TestCase):
 
     def zeile(self, slug, eur, verdict="buy", sale=True, target=None, **mehr):
         return {"slug": slug, "title": slug.title(), "owned": False, "target": target, "verdict": verdict, "reason": "Bestpreis in Norwegen",
+                "champ": {"eur": eur},
                 "easy": {"code": "NO", "eur": eur, "sale": sale, "est": False}, "hard": None, "shown": {"code": "NO", "sale": sale}, **mehr}
 
     def runde(self, stunden, *rows):
@@ -6566,7 +6567,7 @@ class MeldenTest(unittest.TestCase):
         z = self.zeile
         store.save_purchases([{"slugs": ["gekauft"]}])
         rows = [z("rabatt", 5), z("gut", 5, "good"), z("dauerpreis", 5, sale=False), z("warten", 5, "wait"), z("gekauft", 5),
-                dict(z("besitz", 5), owned=True), z("ziel", 5, sale=False, target=5.0)]
+                dict(z("besitz", 5), owned=True), z("ziel", 5, sale=False, target=5.0), z("kleinkram", 1.5)]
         for wahl, titel in ((("ziel", "kauf"), "Ziel Rabatt"), (("ziel", "kauf", "gut"), "Ziel Rabatt Gut"), (("ziel",), "Ziel"), (("kauf",), "Rabatt"),
                             (("gut",), "Gut"), ((), "")):
             self.an(**self.AUS)
@@ -6578,25 +6579,44 @@ class MeldenTest(unittest.TestCase):
         self.runde(2)
         self.assertEqual(self.runde(3, *rows), ["2 neue Angebote auf deiner Wishlist."])
 
-    def test_zielpreis_erreicht_meldet_noch_einmal(self):
+    def test_zielpreis_meldet_nicht_jede_schwankung(self):
+        z = lambda eur, target=9.8, sale=False: self.zeile("a", eur, "buy" if sale else "wait", sale=sale, target=target)
         self.an()
         self.runde(0)
-        self.assertEqual(len(self.runde(1, self.zeile("a", 10, target=9.8))), 1)
-        self.assertEqual(len(self.runde(2, self.zeile("a", 9.8, target=9.8))), 1)
+        self.assertEqual(len(self.runde(1, z(10, sale=True))), 1)                 # Rabatt
+        self.assertEqual(len(self.runde(2, z(9.8, sale=True))), 1)                # jetzt auch der Zielpreis
         self.assertEqual(self.post[-1][2]["prio"], 4)
-        self.assertEqual(self.runde(3, self.zeile("a", 9.8, target=9.8)), [])
+        for h in range(3, 300, 24):                                               # knapp darüber, auch wochenlang, ist nicht weg
+            self.assertEqual(self.runde(h, z(10.05)), [])
+        self.assertEqual(self.runde(292, z(9.7)), [])
+        self.assertEqual(self.runde(293, z(12)), [])
+        self.assertEqual(self.runde(294, z(9.8)), [])                             # ein Tag ohne den Preis eines Lands zählt nicht
+        for h in (315, 339, 342):
+            self.assertEqual(self.runde(h, z(12)), [])
+        self.assertEqual(len(self.runde(343, z(9.8))), 1)
+        self.assertEqual(self.runde(344, z(9.8, target=9.5)), [])                 # Ziel strenger gestellt: neu erreichen
+        self.assertEqual(len(self.runde(363, z(9.45, target=9.5))), 1)
+
+    def test_kleine_betraege_brauchen_auch_50_cent(self):
+        self.an()
+        self.runde(0)
+        self.assertEqual(len(self.runde(1, self.zeile("a", 3))), 1)
+        self.assertEqual(self.runde(2, self.zeile("a", 2.7)), [])
+        self.assertEqual(len(self.runde(3, self.zeile("a", 2.5))), 1)
 
     def test_stoerung_einmal_und_nur_die_neue(self):
         self.an(**self.AUS)
         self.problems = [("speicher", "nur noch 180 MB frei")]
         self.assertEqual(self.runde(0), ["nur noch 180 MB frei"])
-        self.problems = [("speicher", "nur noch 170 MB frei"), ("abgleich", "letzter Abgleich fehlgeschlagen")]
-        self.assertEqual(self.runde(1), ["letzter Abgleich fehlgeschlagen"])
+        self.problems = [("speicher", "nur noch 170 MB frei"), ("sicherung", "Wiederherstellungstest fehlgeschlagen")]
+        self.assertEqual(self.runde(1), ["Wiederherstellungstest fehlgeschlagen"])
         self.problems = []
         self.assertEqual(self.runde(2), [])
-        self.problems = [("abgleich", "letzter Abgleich fehlgeschlagen")]
+        self.problems = [("sicherung", "Wiederherstellungstest fehlgeschlagen")]
         self.assertEqual(self.runde(3), [])                              # flackert
-        self.assertEqual(self.runde(99), ["letzter Abgleich fehlgeschlagen"])
+        self.assertEqual(self.runde(99), ["Wiederherstellungstest fehlgeschlagen"])
+        self.problems = [("abgleich", "letzter Abgleich fehlgeschlagen")]
+        self.assertEqual(self.runde(99), [])                             # der nächste Versuch kommt von selbst
         self.an(speicher=False)
         self.problems = [("speicher", "Datenordner nicht beschreibbar"), ("sicherung", "letzte Sicherung älter als drei Tage")]
         self.assertEqual(self.runde(100), ["letzte Sicherung älter als drei Tage"])
@@ -6631,13 +6651,27 @@ class MeldenTest(unittest.TestCase):
         for k in self.melden.ANGEBOTE + self.melden.STOERUNGEN:
             self.assertIn(f'["{k}", "', js)
 
-    def test_quelle_lange_ohne_erfolg(self):
-        self.an(**self.AUS)
-        for stunden, n in ((47, 0), (49, 1)):
-            store.save_data({"last_sync": self.TAG.isoformat(), "sources": {"prices": {"ok": False, "ok_at": (self.TAG - timedelta(hours=stunden)).isoformat()}}})
-            self.melden.runde(self.TAG)
-            self.assertEqual(len(self.post), n)
-        self.assertIn("Nintendo-Preise", self.post[0][1])
+    def probleme(self, tage_abgleich=0, preise=0, wishlist=0, kurse=0, **settings):
+        """Störungen, wenn der letzte Abgleich so viele Tage her ist und die Quellen bei ihm so lange nichts geliefert hatten."""
+        last = self.TAG - timedelta(days=tage_abgleich)
+        store.save_settings({"wishlist_url": "https://deku.example/x", "auto_sync": True, "refresh_hours": 6, **settings})
+        store.save_data({"last_sync": last.isoformat(), "wishlist_at": (last - timedelta(days=wishlist)).isoformat(),
+                         "prices": {"DE": {"a": {"fetched": (last - timedelta(days=preise)).isoformat()}}, "NO": {}},
+                         "fx": {"rates": {"EUR": 1.0}, "fetched": (last - timedelta(days=kurse)).timestamp()}})
+        return self.melden._probleme(self.melden._lesen(), self.TAG)
+
+    def test_abgleich_und_quellen_erst_nach_tagen(self):
+        self.an()
+        p = self.probleme
+        self.assertEqual(p(1.9, 1.9, 2.9, 6.9), [])
+        self.assertEqual(p(2.1), ["seit über zwei Tagen kein Abgleich gelungen"])
+        self.assertEqual(p(2.1, auto_sync=False), [])
+        self.assertEqual(p(2.1, refresh_hours=48), [])
+        self.assertEqual([x.split(":")[0] for x in p(0, 2, 3, 7)], ["Nintendo-Preise", "DekuDeals-Wishlist", "Wechselkurse"])
+        self.an(abgleich=False, quelle=False)
+        self.assertEqual(p(5, 9, 9, 9), [])
+        with mock.patch.dict(sync.status, {"running": True}):
+            self.assertIsNone(p(5))
 
     def test_fehlschlag_geht_wieder_hinaus(self):
         self.an()
@@ -6673,6 +6707,12 @@ class MeldenTest(unittest.TestCase):
         with self.assertRaises(ValueError):                              # das Token geht nicht an eine andere Adresse
             self.melden.einstellen({"server": "https://fremd.example"})
         self.assertFalse(self.melden.einstellen({"server": "https://fremd.example", "token_weg": True})["token"])
+
+    def test_takt_wartet_nach_dem_start(self):
+        self.assertGreater(self.melden.START, sync.BOOT_DELAY)
+        with mock.patch.dict(self.melden._takt, {"next": None}), mock.patch.object(self.melden, "runde") as r:
+            self.melden.takt()
+            r.assert_not_called()
 
     def test_takt_haelt_den_zeitplan_nicht_auf(self):
         self.melden._takt["next"] = 0.0

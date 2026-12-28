@@ -135,8 +135,8 @@ function meldenNeu(){
   alt.replaceWith(t.content.firstElementChild);
 }
 const MELDEN_ARTEN = [["ziel", "Zielpreis erreicht, auch ohne Rabatt"], ["kauf", "Neues Angebot: Rabatt mit Urteil „kaufen“"], ["gut", "Neues Angebot: Rabatt mit Urteil „gut“"],
-  ["abgleich", "Abgleich: letzter Lauf fehlgeschlagen"], ["quelle", "Quelle: Nintendo-Preise oder DekuDeals seit zwei Tagen nicht lesbar"],
-  ["speicher", "Speicher: weniger als 500 MB frei oder Datenordner nicht beschreibbar"], ["sicherung", "Sicherung: älter als drei Tage oder Wiederherstellungstest fehlgeschlagen"]];
+  ["abgleich", "Abgleich: seit zwei Tagen keiner gelungen"], ["quelle", "Quelle: Nintendo-Preise, Wishlist oder Wechselkurse seit Tagen nicht lesbar"],
+  ["speicher", "Speicher: weniger als 1 GB frei oder Datenordner nicht beschreibbar"], ["sicherung", "Sicherung: älter als drei Tage oder Wiederherstellungstest fehlgeschlagen"]];
 function meldenKarte(){
   loadMelden();
   const m = S.melden;
