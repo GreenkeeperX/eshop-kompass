@@ -84,7 +84,7 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
 - `app/sicherung.py`: ab 1.7.65 Inhalt der Sicherung (`inhalt`, `einlesen`), tägliche Sicherungen in `sicherungen/` (`machen`,
   `taeglich`), monatlicher Wiederherstellungstest im eigenen Prozess (`pruefen`), Stand in `sicherung.json`
 - `app/ntfy.py`: ab 1.7.89 Versand an einen ntfy-Server, unverändert aus der Kaufzentrale (Bestpreis-Validator) übernommen; `app/melden.py`: was wann
-  gemeldet wird (`ANGEBOTE`, `_treffer`, `_probleme`), gerufen vom Zeitplan (`takt`), Stand in `melden.json`; Test `MeldenTest`
+  gemeldet wird (je Art ein Haken: `ANGEBOTE`, `STOERUNGEN`; `_treffer`, `_probleme`; die Art eines Problems setzt `betrieb.gesamt`), gerufen vom Zeitplan (`takt`), Stand in `melden.json`; Test `MeldenTest`
 - `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
 - `app/zugang.py`, `app/anmelden.html` (gemeinsame Geräteliste, Test `GemeinsameGeraete`), `app/static/js/zugang.js` und `app/static/js/qr.js` (QR-Codes): Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
   (Stand im Kopf beider Dateien; wer sie ändert, erhöht ihn und zieht die anderen nach). Welcher Weg für Gäste offen ist, steht

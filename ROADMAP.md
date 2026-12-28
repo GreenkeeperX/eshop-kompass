@@ -54,7 +54,8 @@ Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb 
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
 **Benachrichtigungen:** Seit 1.7.89 meldet das Tool neue Angebote und Störungen über einen eigenen ntfy-Server (Entscheidung 28.12.2026, vorher
-gestrichen). Offen: nach einigen Wochen prüfen, ob die Vorgabe „Rabatt mit Urteil ‚kaufen‘ oder Zielpreis“ zu viel oder zu wenig meldet.
+gestrichen). Seit 1.7.90 mit einem Haken je Art. Offen: nach einigen Wochen prüfen, ob die Vorgabe
+„Rabatt mit Urteil ‚kaufen‘ oder Zielpreis“ zu viel oder zu wenig meldet.
 
 **Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44
 dazu die Szenen des eShops aus titledb mit Großansicht (ab 1.7.47 hat das Titelbild aus titledb Vorrang, weil schärfer; ab 1.7.49 höchstens fünf Szenen, Speicherplatz unter Sicherung; ab 1.7.50 ohne Bild von Nintendo erst IGDB, dann SteamGridDB; ab 1.7.52 verkleinerte Kopien für Kacheln und Plakat, solange das Titelbild aus titledb fehlt das gespeicherte von Nintendo; ab 1.7.76 das 16:9-Bild der Switch-2-Spiele und für Pakete das Bild des enthaltenen Spiels). Offen: Bilder für Spiele ohne

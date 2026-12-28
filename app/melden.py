@@ -1,10 +1,11 @@
 """Benachrichtigungen über einen eigenen ntfy-Server (1.7.89, Entscheidung 28.12.2026), aus, bis du sie einschaltest. Versand: app/ntfy.py.
 
-- Neue Angebote: Wishlist-Titel, noch nicht gekauft, die seit der letzten Runde dazukamen, alle in einer Nachricht. Was zählt, sagt
-  ANGEBOTE; es gilt das Urteil der Wishlist. Dasselbe Angebot kommt erst wieder, wenn es um SENKUNG günstiger wird, den Zielpreis
+- Neue Angebote: Wishlist-Titel, noch nicht gekauft, die seit der letzten Runde dazukamen, alle in einer Nachricht. Es gilt das
+  Urteil der Wishlist. Dasselbe Angebot kommt erst wieder, wenn es um SENKUNG günstiger wird, den Zielpreis
   erreicht oder zwischendurch vorbei war. Was beim Einschalten schon läuft, gilt als bekannt.
 - Störungen: die Probleme der Statuskarte (app/betrieb.py) und Nintendo-Preise oder DekuDeals ohne Erfolg seit QUELLE_ALT, einmal
   je Störung.
+- Jede Art der Meldung hat ihren Haken (ab 1.7.90, wie im VR-Navigator): ANGEBOTE und STOERUNGEN.
 - Was nicht ankommt, gilt nicht als gemeldet und geht in einer späteren Runde wieder hinaus.
 
 Alles steht in melden.json, nicht in den Einstellungen: Das Token gehört weder in die Sicherung noch an den Browser."""
@@ -24,19 +25,25 @@ SENKUNG = 0.05                        # um diesen Anteil günstiger: dasselbe An
 VERGESSEN = timedelta(hours=48)       # so lange muss ein Angebot oder eine Störung weg sein, um wieder als neu zu gelten
 QUELLE_ALT = timedelta(hours=48)      # DekuDeals ruht nach einer Sperre von selbst 24 Stunden
 QUELLEN = (("prices", "Nintendo-Preise"), ("deku", "DekuDeals"))
-ANGEBOTE = ("kauf", "gut", "ziel", "aus")     # kauf: Rabatt mit Urteil „kaufen“ oder Zielpreis; gut: auch „gut“; ziel: nur Zielpreis
-SCHALTER = {"an": False, "inhalt": True, "stoerung": True, "nacht": True}
+ANGEBOTE = ("ziel", "kauf", "gut")    # Zielpreis erreicht (auch ohne Rabatt), Rabatt mit Urteil „kaufen“, Rabatt mit Urteil „gut“
+STOERUNGEN = ("abgleich", "quelle", "speicher", "sicherung")
+SCHALTER = {"an": False, **dict.fromkeys(ANGEBOTE + STOERUNGEN, True), "gut": False, "inhalt": True, "nacht": True}
+URTEIL = {"buy": "kauf", "good": "gut"}
 TEXTE = ("server", "kanal", "token", "adresse")
 _lock = threading.Lock()              # eine Runde oder Änderung zur Zeit
 _takt = {"next": 0.0}
+_nur_hier = {}                        # was sich nicht speichern ließ: Bei voller Platte käme dieselbe Meldung sonst jede Runde wieder
 
 
 def _lesen():
     d = store.load_json(DATEI, {})
     d = d if isinstance(d, dict) else {}
+    if d.get("angebote") in ("kauf", "gut", "ziel", "aus"):         # Auswahl aus 1.7.89 statt der Haken
+        w = d["angebote"]
+        d = {"ziel": w != "aus", "kauf": w in ("kauf", "gut"), "gut": w == "gut", **dict.fromkeys(STOERUNGEN, d.get("stoerung")), **d}
+    d = {**d, **_nur_hier}
     s = {k: d[k] if isinstance(d.get(k), bool) else v for k, v in SCHALTER.items()}
     s.update({k: d[k] if isinstance(d.get(k), str) else "" for k in (*TEXTE, "stand")})
-    s["angebote"] = d["angebote"] if d.get("angebote") in ANGEBOTE else ANGEBOTE[0]
     s.update({k: d[k] if isinstance(d.get(k), dict) else {} for k in ("gemeldet", "probleme", "letzte")})
     return s
 
@@ -44,16 +51,26 @@ def _lesen():
 def _merken(s, **neu):
     s.update(neu)
     store.save_json(DATEI, s)
+    _nur_hier.clear()
+
+
+def _merken_stand(s, **neu):
+    """Stand der Meldungen: Er gilt auch, wenn der Datenordner gerade nicht beschreibbar ist."""
+    try:
+        _merken(s, **neu)
+    except OSError as e:
+        _nur_hier.update(neu)
+        print(f"Benachrichtigung: Stand nicht gespeichert ({type(e).__name__})", flush=True)
 
 
 def zeigen():
     """Für die Einstellungen; das Token verlässt den Server nicht mehr."""
     s = _lesen()
-    return {**{k: s[k] for k in (*SCHALTER, "angebote", "server", "kanal", "adresse", "letzte")}, "token": bool(s["token"])}
+    return {**{k: s[k] for k in (*SCHALTER, "server", "kanal", "adresse", "letzte")}, "token": bool(s["token"])}
 
 
 def einstellen(body):
-    """Schalter (SCHALTER), angebote, server, kanal, token (leer: bleibt), token_weg, adresse (dieses Tools, zum Antippen)."""
+    """Schalter (SCHALTER), server, kanal, token (leer: bleibt), token_weg, adresse (dieses Tools, zum Antippen)."""
     with _lock:
         s, neu = _lesen(), {}
         for k in SCHALTER:
@@ -61,10 +78,6 @@ def einstellen(body):
                 if not isinstance(body[k], bool):
                     raise ValueError(f"{k}: ja oder nein")
                 neu[k] = body[k]
-        if "angebote" in body:
-            if body["angebote"] not in ANGEBOTE:
-                raise ValueError("Unbekannte Auswahl der Angebote")
-            neu["angebote"] = body["angebote"]
         for k, lesen in (("server", ntfy.adresse), ("kanal", ntfy.kanal), ("adresse", ntfy.adresse)):
             if k in body:
                 neu[k] = lesen(body[k]) if str(body[k] or "").strip() else ""
@@ -78,7 +91,9 @@ def einstellen(body):
         ziel = {**s, **neu}
         if ziel["an"] and not (ziel["server"] and ziel["kanal"]):
             raise ValueError("Zum Einschalten fehlen Server oder Kanal")
-        if ziel["an"] and (not s["an"] or ziel["angebote"] != s["angebote"]):
+        if ziel["an"] and not any(ziel[k] for k in ANGEBOTE + STOERUNGEN):
+            raise ValueError("Nichts zum Melden ausgewählt")
+        if ziel["an"] and (not s["an"] or any(ziel[k] and not s[k] for k in ANGEBOTE)):
             neu.update(stand="", gemeldet={})             # was jetzt läuft, gilt als bekannt
         if ziel["an"] and not s["an"]:
             neu["probleme"] = {}
@@ -95,7 +110,7 @@ def _senden(s, titel, text, **mehr):
                     kennung=f"eshop-kompass/{sources.VERSION}", **mehr)
     except ntfy.Fehler as e:
         fehler = str(e)
-    _merken(s, letzte={"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "titel": titel, "fehler": fehler})
+    _merken_stand(s, letzte={"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "titel": titel, "fehler": fehler})
     if fehler:
         raise ntfy.Fehler(fehler)
 
@@ -121,16 +136,15 @@ def _frisch(zeit, at, frist):
         return False
 
 
-def _treffer(auswahl, rows, done):
-    """{Titel: {eur, ziel, text}} der Angebote, die nach der Auswahl zählen."""
+def _treffer(s, rows, done):
+    """{Titel: {eur, ziel, text}} der Angebote, deren Art eingeschaltet ist."""
     out = {}
     for r in rows:
         b = next((b for b in (r["easy"], r["hard"]) if b and r["shown"] and b["code"] == r["shown"]["code"]), None)
         if not b or r["slug"] in done or r["owned"]:
             continue
-        ziel = r["target"] is not None and b["eur"] <= r["target"] + 0.005
-        rabatt = b["sale"] and r["verdict"] in {"kauf": ("buy",), "gut": ("buy", "good")}.get(auswahl, ())
-        if ziel or rabatt:
+        ziel = s["ziel"] and r["target"] is not None and b["eur"] <= r["target"] + 0.005
+        if ziel or b["sale"] and s.get(URTEIL.get(r["verdict"])):
             out[r["slug"]] = {"eur": b["eur"], "ziel": ziel,
                               "text": f"{r['title'][:80]}: {'ca. ' if b.get('est') else ''}{planner._eur(b['eur'])}, {r['reason']}"}
     return out
@@ -139,11 +153,11 @@ def _treffer(auswahl, rows, done):
 def _angebote(s, at):
     data = store.load_data()
     stand = data.get("last_sync") or ""
-    if s["angebote"] == "aus" or not stand or stand == s["stand"]:
+    if not any(s[k] for k in ANGEBOTE) or not stand or stand == s["stand"]:
         return                                            # neue Preise gibt es nur mit einem Abgleich
     rows = planner.radar(data, store.load_settings(), store.load_ui()["targets"])
     done = {x for p in store.load_purchases() for x in p.get("slugs", [])}
-    da, alt, jetzt = _treffer(s["angebote"], rows, done), s["gemeldet"], at.isoformat(timespec="seconds")
+    da, alt, jetzt = _treffer(s, rows, done), s["gemeldet"], at.isoformat(timespec="seconds")
     rabatt = {r["slug"] for r in rows if r["shown"] and r["shown"]["sale"]}
     bleibt = {k: dict(v, zuletzt=jetzt) if k in da or k in rabatt else v for k, v in alt.items()
               if k in da or k in rabatt or _frisch(v.get("zuletzt"), at, VERGESSEN)}
@@ -157,14 +171,16 @@ def _angebote(s, at):
                 prio=4 if ziel else 3, zeichen=("video_game",))
     for k in neu:
         bleibt[k] = {"eur": da[k]["eur"], "ziel": da[k]["ziel"], "zuletzt": jetzt}
-    _merken(s, stand=stand, gemeldet=bleibt)
+    _merken_stand(s, stand=stand, gemeldet=bleibt)
 
 
-def _probleme(at):
+def _probleme(s, at):
+    """Texte der eingeschalteten Arten, None während eines Abgleichs."""
     if sync.status["running"]:
         return None                                       # währenddessen gilt der letzte Fehlschlag nicht
-    out, quellen = list(betrieb.ansicht(at)["problems"]), store.load_data().get("sources") or {}
-    for k, name in QUELLEN:
+    v = betrieb.ansicht(at)
+    out, quellen = [p for art, p in zip(v["arten"], v["problems"]) if s[art]], store.load_data().get("sources") or {}
+    for k, name in QUELLEN if s["quelle"] else ():
         q = quellen.get(k) or {}
         if q.get("ok") is False and q.get("ok_at") and not _frisch(q["ok_at"], at, QUELLE_ALT):
             out.append(f"{name}: seit über zwei Tagen kein Abruf gelungen")
@@ -172,7 +188,7 @@ def _probleme(at):
 
 
 def _stoerung(s, at):
-    probleme = _probleme(at)
+    probleme = _probleme(s, at)
     if probleme is None:
         return
     da = {re.sub(r"\d+", "#", p): p for p in probleme}    # „noch 180 MB frei“ und „noch 170 MB frei“ sind dieselbe Störung
@@ -182,7 +198,7 @@ def _stoerung(s, at):
     stand = {k: v for k, v in s["probleme"].items() if _frisch(v, at, VERGESSEN)}
     stand.update(dict.fromkeys(da, at.isoformat(timespec="seconds")))
     if stand != s["probleme"]:
-        _merken(s, probleme=stand)
+        _merken_stand(s, probleme=stand)
 
 
 def ortszeit(at):
@@ -208,7 +224,7 @@ def runde(at=None):
         s = _lesen()
         if not s["an"] or still(s, at):
             return
-        for teil in ((_stoerung,) if s["stoerung"] else ()) + (_angebote,):
+        for teil in (_stoerung, _angebote):
             try:
                 teil(s, at)
             except ntfy.Fehler as e:                      # steht in den Einstellungen; die nächste Runde versucht es wieder

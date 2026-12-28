@@ -134,23 +134,24 @@ function meldenNeu(){
   t.innerHTML = meldenKarte();
   alt.replaceWith(t.content.firstElementChild);
 }
+const MELDEN_ARTEN = [["ziel", "Zielpreis erreicht, auch ohne Rabatt"], ["kauf", "Neues Angebot: Rabatt mit Urteil „kaufen“"], ["gut", "Neues Angebot: Rabatt mit Urteil „gut“"],
+  ["abgleich", "Abgleich: letzter Lauf fehlgeschlagen"], ["quelle", "Quelle: Nintendo-Preise oder DekuDeals seit zwei Tagen nicht lesbar"],
+  ["speicher", "Speicher: weniger als 500 MB frei oder Datenordner nicht beschreibbar"], ["sicherung", "Sicherung: älter als drei Tage oder Wiederherstellungstest fehlgeschlagen"]];
 function meldenKarte(){
   loadMelden();
   const m = S.melden;
   if(m.laedt || m.error) return karte("set-melden", "Benachrichtigungen", m.error ? `<b class="bad">nicht geladen</b> (${esc(m.error)})` : "lädt …", "", true);
   const l = m.letzte, haken = (id, an, text) => `<p style="margin:6px 0"><label><input type="checkbox" id="${id}" ${an ? "checked" : ""}> ${text}</label></p>`;
-  const wahl = [["kauf", "Rabatt „kaufen“, Zielpreis"], ["gut", "auch Rabatt „gut“"], ["ziel", "nur Zielpreis"], ["aus", "keine"]];
   return karte("set-melden", "Benachrichtigungen", !m.an ? "aus" : l.fehler ? zustand("bad", "kommen nicht an") : zustand("ok", "an"), `
     <p class="hint">Meldet neue Angebote und Störungen aufs Handy, über deinen eigenen ntfy-Server. So richtest du ihn ein: <a class="tl" href="https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md" target="_blank" rel="noopener">Anleitung der Kaufzentrale</a>. Ein Server reicht für alle Tools, jedes bekommt seinen Kanal.</p>
     ${haken("mAn", m.an, "<b>Benachrichtigungen einschalten</b>")}
     <div class="fields" style="margin-top:8px"><label class="f">Adresse von ntfy<input id="mServer" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.server)}" placeholder="https://ntfy.beispiel.de"></label>
       <label class="f">Kanal<input id="mKanal" type="text" maxlength="64" autocapitalize="none" spellcheck="false" value="${esc(m.kanal || "eshop-kompass")}"></label>
       <label class="f">Token<input id="mToken" type="password" autocomplete="off" placeholder="${m.token ? "eingetragen, neu eingeben zum Ändern" : "tk_…"}"></label>
-      <label class="f" title="Öffnet sich, wenn du eine Nachricht antippst">Adresse des eShop-Kompass<input id="mAdresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.adresse || location.origin)}"></label>
-      <label class="f" title="Gemeldet wird, was neu dazukam: Titel im Angebot mit Urteil „kaufen“ und jeder erreichte Zielpreis, auch ohne Rabatt. „kaufen“ und „gut“ folgen deinen Grenzen unter „Regeln und Gebühren“.">Neue Angebote<select id="mAngebote">${wahl.map(([v, t]) => `<option value="${v}" ${m.angebote === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <label class="f" title="Öffnet sich, wenn du eine Nachricht antippst">Adresse des eShop-Kompass<input id="mAdresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.adresse || location.origin)}"></label></div>
     ${m.token ? haken("mTokenWeg", false, "Token löschen") : ""}
+    <div role="group" aria-label="Was gemeldet wird" style="margin:10px 0"><b>Was gemeldet wird</b>${MELDEN_ARTEN.map(([k, x]) => haken("m-" + k, m[k], x)).join("")}</div>
     ${haken("mInhalt", m.inhalt, "Titel und Preis nennen, sonst nur die Anzahl")}
-    ${haken("mStoerung", m.stoerung, "Störungen melden")}
     ${haken("mNacht", m.nacht, "nachts still, 22 bis 8 Uhr; was dann noch gilt, kommt am Morgen")}
     <p class="knopfe" style="margin-top:8px"><button type="button" data-act="melden">Speichern</button> <button type="button" data-act="melden" data-v="test">Speichern und Testnachricht senden</button> <span class="bad" id="meldenErr" role="alert"></span></p>
     ${l.at ? `<p class="hint">Zuletzt ${srcWhen(l.at)}: „${esc(l.titel)}“ ${l.fehler ? `<span class="bad">nicht angekommen. ${esc(l.fehler)}</span>` : `<span class="gn">an ntfy übergeben</span>`}</p>` : ""}

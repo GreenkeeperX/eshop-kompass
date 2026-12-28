@@ -57,31 +57,37 @@ def daten_bytes():
 
 
 def gesamt(v, st, data, at):
-    """(Stufe, Probleme, Hinweise). Stufe „ok“, „hinweis“ oder „problem“."""
-    schlecht, hinweise = [], []
+    """(Stufe, Probleme, Hinweise). Stufe „ok“, „hinweis“ oder „problem“. v["arten"]: je Problem seine Art (melden.STOERUNGEN)."""
+    schlecht, hinweise, arten = [], [], []
+
+    def problem(art, text):
+        schlecht.append(text)
+        arten.append(art)
     if not v["data_ok"]:
-        schlecht.append("Datenordner nicht beschreibbar")
+        problem("speicher", "Datenordner nicht beschreibbar")
     frei = v["disk"].get("free_mb")
     if frei is not None and frei < bilder.PLATZ_KNAPP_MB:
-        (schlecht if frei < PLATZ_LEER_MB else hinweise).append(f"nur noch {frei} MB frei, neue Bilder warten")
+        text = f"nur noch {frei} MB frei, neue Bilder warten"
+        problem("speicher", text) if frei < PLATZ_LEER_MB else hinweise.append(text)
     if v["has_data"]:
         alter, test = _alter(v["backup"]["last"].get("at"), at), v["backup"]["check"]
         if alter is None:
             hinweise.append("noch keine Sicherung")          # frisch gestartet; die erste kommt nach wenigen Sekunden
         elif alter > timedelta(hours=SICHERUNG_ALT_H):
-            schlecht.append("letzte Sicherung älter als drei Tage")
+            problem("sicherung", "letzte Sicherung älter als drei Tage")
         if test and not test.get("ok"):
-            schlecht.append("Wiederherstellungstest fehlgeschlagen")
+            problem("sicherung", "Wiederherstellungstest fehlgeschlagen")
         elif test and (_alter(test.get("at"), at) or timedelta()) > timedelta(days=PRUEFUNG_ALT_TAGE):
             hinweise.append(f"Wiederherstellungstest älter als {PRUEFUNG_ALT_TAGE} Tage")
     if st.get("ok") is False and not st.get("running"):
-        schlecht.append("letzter Abgleich fehlgeschlagen")
+        problem("abgleich", "letzter Abgleich fehlgeschlagen")
     bis = sync.fallback_state(data) if v["has_data"] else None
     if bis:
         hinweise.append("DekuDeals ruht nach einer Sperre" if bis.get("until") else "DekuDeals gerade nicht lesbar")
     quellen = [label for k, label, _ in sync.SOURCE_LINES if ((data.get("sources") or {}).get(k) or {}).get("ok") is False]
     if quellen:
         hinweise.append("Problem bei " + ", ".join(quellen))
+    v["arten"] = arten
     return "problem" if schlecht else "hinweis" if hinweise else "ok", schlecht, hinweise
 
 
