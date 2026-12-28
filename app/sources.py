@@ -17,10 +17,14 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.87"
+VERSION = "1.7.88"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.88", "28.12.2026", [
+        "Spiele: Ein Spiel mit „1“ an der Konsole und „ja“ online gilt nicht mehr als Einzelspieler. Es bleibt beim Filter „Spieler ab 2“ stehen und sortiert sich bei den Mehrspieler-Spielen ein.",
+        "Geklärte Spielerzahlen zählen jetzt auch für Filter und Sortierung.",
+    ]),
     ("1.7.87", "23.12.2026", [
         "Einstellungen in der Gast-Ansicht: Der Hinweis heißt jetzt „Du befindest dich in der Gast-Ansicht.“ und steht nicht mehr fett.",
     ]),

@@ -1874,6 +1874,13 @@ def _clarify(g, fix):
             g.update(publisher=c["v"], pub_ok=True, pub_alt=None, pub_fix=c.get("src"))
 
 
+def _max_players(players):
+    """Höchstzahl über alle Spielweisen, nach den Klarstellungen (1.7.88). Eine 1 an der Konsole ist nicht die
+    Höchstzahl, wenn es ein Online-Spiel ohne Zahl gibt: Dann ist sie unbekannt (None)."""
+    top = max([p["v"][1] for p in players.values() if p["v"]] or [0])
+    return None if top < 2 and any(not p["v"] for p in players.values()) else top or None
+
+
 def contradictions(games):
     """Liste „Widersprüche“ (1.7.2): wo Nintendo etwas anderes nennt als DekuDeals und noch keine
     Klarstellung gilt. [{slug, title, what, deku, nin}]"""
@@ -1999,7 +2006,6 @@ def game_infos(data, settings):
         if "online" not in players and ni.get("online") is True:
             players["online"] = {"v": None, "ok": False, "src": "Nintendo"}
         g["players"] = players
-        g["max"] = max([v["v"][1] for v in players.values() if v["v"]] or [0]) or None
         # Kurzbeschreibung (1.7.11) von Nintendo Europa, deutsch, sonst englisch
         if ni.get("desc") or ni.get("desc_en"):
             g["desc"], g["desc_lang"] = (ni["desc"], "de") if ni.get("desc") else (ni["desc_en"], "en")
@@ -2039,6 +2045,7 @@ def game_infos(data, settings):
                 if m:
                     g.setdefault(m.group(1).lower(), m.group(2))
         _clarify(g, fixes.get(slug) or {})
+        g["max"] = _max_players(g["players"])
         if slug in bought:
             g["bought"] = bought[slug]
         g["score"] = di.get("mc") or di.get("oc")

@@ -352,7 +352,8 @@ fehlen“ violett, „ohne“ und ab 1.7.5 „ohne DLC“ grün, „im Angebot�
   Genre · Jahr (ab 1.7.4 Spielzeit vor Genre, trennt die bunten Genres von der bunten Wertung; Breiten
   in `--gcols`, die Einzelheiten nutzen dasselbe Raster). Die Köpfe sortieren per Klick (`gTh`, wie `sth`, `S.sorts.spiele`); Spieler, Koop,
   Metacritic und Jahr zuerst absteigend (`data-d0="-1"`). Spieler sortieren nach der Höchstzahl, bei
-  gleicher die kleinere Mindestzahl zuerst (1–8 vor 4–8, `gPlKey`). Leere Zellen: grauer Strich `G_NIL`.
+  gleicher die kleinere Mindestzahl zuerst (1–8 vor 4–8, `gPlKey`). Online „ja“ ohne Zahl zählt als 2, auch bei „Spieler ab n“
+  (`gMax`, ab 1.7.88); die Höchstzahl selbst bleibt dann unbekannt (`planner._max_players`), so bekommt sie auch der VR-Navigator. Leere Zellen: grauer Strich `G_NIL`.
 - **Marken am Namen** im Stil von DE✓ (`.lgt.de`): „Switch 2“ oder „S2-Upgrade“ (Upgrade-Paket in der
   Sammlung; die Switch 2 Edition steht schon im Namen), „ohne Handheld“ oder „nur TV, Tisch“, wenn nicht
   alle drei Spielmodi gehen, Tooltip nennt beide Seiten. Dahinter klein grau „aus: …“, ab 1.7.3 nur
