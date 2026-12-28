@@ -3189,7 +3189,8 @@ def scheduler():
                 boot_at = None
             if boot_at is None:
                 status["boot_sync"] = None
-            from . import sicherung
+            from . import melden, sicherung
+            melden.takt()                      # Störungen und neue Angebote über ntfy (1.7.89), aus, bis eingerichtet
             sicherung.taeglich()               # tägliche Sicherung, monatlicher Test (1.7.65), auch ohne automatischen Abgleich
         except Exception:
             traceback.print_exc()

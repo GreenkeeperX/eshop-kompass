@@ -377,6 +377,22 @@ document.addEventListener("click", async e => {
         toast("Gespeichert, gilt ab dem nächsten Abgleich");
       }catch(e){ const el = $("keyErr"); if(el) el.textContent = e.message; }
     }
+    else if(a === "melden"){
+      const body = {an: $("mAn").checked, server: $("mServer").value, kanal: $("mKanal").value, adresse: $("mAdresse").value, angebote: $("mAngebote").value,
+        inhalt: $("mInhalt").checked, stoerung: $("mStoerung").checked, nacht: $("mNacht").checked};
+      if($("mToken").value.trim()) body.token = $("mToken").value; else if($("mTokenWeg")?.checked) body.token_weg = true;
+      el.disabled = true;
+      try{
+        S.melden = await api("/api/melden/einstellen", body);
+        if(d.v) S.melden = await api("/api/melden/test", {});
+        meldenNeu(); toast(d.v ? "Testnachricht an ntfy übergeben" : "Gespeichert");
+      }catch(err){
+        // Gespeichert, aber der Test schlug fehl: neu laden, damit der Grund und das gespeicherte Token zu sehen sind
+        if(S.melden.token !== undefined && d.v) try{ S.melden = await api("/api/melden"); if(S.melden.letzte.fehler === err.message) meldenNeu(); }catch(e){}
+        const x = $("meldenErr"); if(x) x.textContent = err.message;
+        el.disabled = false;
+      }
+    }
     else if(a === "diag"){
       // Eigene Box: Das Protokoll des Abgleichs läuft daneben weiter
       const l = $("diag"), w = $("diagWrap");

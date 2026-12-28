@@ -13,7 +13,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import betrieb, bilder, countries, planner, sicherung, sources, store, sync, zugang
+from . import betrieb, bilder, countries, melden, planner, sicherung, sources, store, sync, zugang
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
@@ -65,10 +65,10 @@ def _no_constant(name):
 # - admin: Einstellungen, Schlüssel, Käufe, Abgleich, Sicherung, Protokolle.
 zugang.einrichten("eShop-Kompass", "eshop_geraet")
 GAST_FREI = frozenset("/api/" + w for w in "zugang state neuigkeiten status kaufplan plaene verlauf sammlung".split())
-ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher betrieb abgleich export".split())
+ADMIN_LESEN = frozenset("/api/" + w for w in "fall speicher betrieb melden abgleich export".split())
 GAST_FREI_POST = frozenset("/api/" + w for w in "zugang state kaufplan plans plaene".split())
 ADMIN_POST = frozenset("/api/" + w for w in (
-    "kleinbild settings keys ui import bought bought/undo jp_langs eshop_history eshop_history/pick diag leistung sync").split())
+    "kleinbild settings keys ui import bought bought/undo jp_langs eshop_history eshop_history/pick diag leistung melden/einstellen melden/test sync").split())
 ADMIN = zugang.Wer(False, True, "", None)
 
 
@@ -477,6 +477,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, sicherung.lesen(datei) if datei else sicherung.inhalt())
             elif path == "/api/betrieb":
                 self._send(200, betrieb.ansicht())
+            elif path == "/api/melden":
+                self._send(200, melden.zeigen())
             else:
                 self._send(404, {"error": "nicht gefunden"})
         except Exception as e:
@@ -565,6 +567,10 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/leistung":
                 betrieb.starten(self.server.server_port)
                 self._send(200, betrieb.ansicht())
+            elif path == "/api/melden/einstellen":
+                self._send(200, melden.einstellen(body))
+            elif path == "/api/melden/test":
+                self._send(200, melden.test())
             elif path == "/api/diag":
                 # POST (0.99.1): Der Verbindungstest fragt Quellen ab; eine fremde Seite soll ihn
                 # nicht über ein Bild auslösen können

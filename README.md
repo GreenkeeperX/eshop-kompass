@@ -823,8 +823,8 @@ Handheld“).
 
 ### Einstellungen
 
-Jede Änderung wird sofort gespeichert. Acht Karten: Status, Länder, Regeln und Gebühren, Sprachen, Käufe,
-Abgleich, Sicherung, Gast-Modus (Reihenfolge ab 1.7.65 wie im VR-Navigator und im Pokédex). Jede klappt ganz ein,
+Jede Änderung wird sofort gespeichert. Neun Karten: Status, Länder, Regeln und Gebühren, Sprachen, Käufe,
+Abgleich, Benachrichtigungen, Sicherung, Gast-Modus (Reihenfolge ab 1.7.65 wie im VR-Navigator und im Pokédex). Jede klappt ganz ein,
 nennt auch zugeklappt das Wichtigste und merkt sich ihren Stand. Die Leiste oben springt zu den Karten und zeigt
 eine Zahl, wo etwas offen ist: Hinweise im Status, alte Kartenpreise, offene Sprachen, offene Käufe, Quellen mit Problem.
 
@@ -1158,6 +1158,26 @@ aufgeklappt (Link aus dem VR-Navigator). Preise,
 Links und Einstellungen stehen nicht darin; es gilt dieselbe Prüfung der Adresse wie überall.
 
 Eigene Links (Kartenpreise, eigene Angebote) holt der Server nur von öffentlichen Adressen. Zeigt ein Link oder eine Weiterleitung auf eine private, lokale oder Loopback-Adresse, steht im Protokoll „Adresse nicht öffentlich“, und nichts wird abgerufen. Unerwartete Fehler zeigt die Oberfläche nur mit ihrer Art an, die Einzelheiten stehen im Protokoll des Containers (`docker logs`).
+
+### Benachrichtigungen
+
+Ab 1.7.89, aus, bis du sie einrichtest: Das Tool schickt neue Angebote und Störungen an deinen eigenen [ntfy](https://ntfy.sh)-Server, das
+Handy holt sie dort ab. Server, Zugänge und Handy beschreibt die
+[Anleitung der Kaufzentrale](https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md); ein Server reicht für
+alle Tools. Abonniere am Handy zusätzlich den Kanal `eshop-kompass`. Dann unter Einstellungen, Benachrichtigungen, Adresse, Kanal und Token
+eintragen, einschalten und „Speichern und Testnachricht senden“ drücken.
+
+| Nachricht | Wann |
+|---|---|
+| Neue Angebote | spätestens eine halbe Stunde nach einem Abgleich, alle in einer Nachricht. Vorgabe: Wishlist-Titel mit Rabatt und Urteil „kaufen“, dazu jeder erreichte Zielpreis, auch ohne Rabatt. Zur Wahl stehen „auch Rabatt ‚gut‘“, „nur Zielpreis“ und „keine“ |
+| Störung | was die Statuskarte als Problem zeigt (etwa Abgleich fehlgeschlagen, Speicher fast voll, Sicherung veraltet) und wenn Nintendo-Preise oder DekuDeals seit über zwei Tagen nicht lesbar sind |
+
+- Dasselbe Angebot kommt erst wieder, wenn es mindestens 5 % günstiger wird, den Zielpreis erreicht oder zwei Tage weg war; dieselbe Störung erst,
+  wenn sie zwei Tage weg war.
+- Gekaufte Titel und die Sammlung zählen nicht. Was beim Einschalten oder beim Wechsel der Auswahl schon läuft, gilt als bekannt.
+- Von 22 bis 8 Uhr bleibt es still (abschaltbar), nach deutscher Zeit oder der Zeitzone des Containers. Was am Morgen noch gilt, kommt dann.
+- Kommt eine Nachricht nicht an, steht der Grund in der Karte, und das Tool versucht es nach einer halben Stunde wieder. Steht das Tool selbst still, kann es nichts melden.
+- Das Token bleibt auf dem Server: nicht in der Sicherung, nie zurück an den Browser. Trägst du eine andere Adresse ein, verlangt das Tool es neu.
 
 ### Gast-Modus
 
