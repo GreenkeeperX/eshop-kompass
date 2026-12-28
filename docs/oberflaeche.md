@@ -797,15 +797,18 @@ Länder-Karten: Die Knöpfe „als Korb vergleichen“ und „Titel dazunehmen �
 
 Einstellungen (Aufbau ab 1.7.65, Reihenfolge in allen drei Tools gleich: Status, was dich braucht, Eigenes des Tools,
 Abgleich, Sicherung, Gast-Modus): Karten Status, Länder, Regeln und Gebühren, Sprachen prüfen, Käufe aus dem eShop,
-Abgleich, Sicherung, Gast-Modus. „Zu erledigen“ steht hier weiter unter „Jetzt“. Jede Karte ist ganz klappbar
+Abgleich, Benachrichtigungen (ab 1.7.89), Sicherung, Gast-Modus. „Zu erledigen“ steht hier weiter unter „Jetzt“. Jede Karte ist ganz klappbar
 (`karte(id, Titel, Info, Inhalt, zu)`, `.setc.karte`), die Kopfzeile nennt grau das Nötigste. Von Haus aus zu sind
-Status, Gast-Modus, Sprachen und Käufe ohne Offenes; gemerkt wird nur die Abweichung (`S.folds`, `zu:<id>` und `auf:<id>`).
+Status, Benachrichtigungen, Gast-Modus, Sprachen und Käufe ohne Offenes; gemerkt wird nur die Abweichung (`S.folds`, `zu:<id>` und `auf:<id>`).
 Sprünge gehen immer über `zeige(Element)`: Es öffnet jede Klappe darum und rechnet die Höhe der Sprungleiste ein.
 Zustand als Marke `.badge` (ok grün, warn, bad rot, still grau) hinter der Überschrift, in allen drei Tools gleich:
 Status („alles in Ordnung“, „n Hinweise“, „n Probleme“), Zu erledigen („n offen“), Abgleich („alles ok“, „n Quellen
 mit Problem“, „mit Fehlern“ …, dahinter „Stand … · nächster …“), Gast-Modus („an“). Speicherplatz überall „… belegt, …
 frei“, eine Nachkommastelle, „von …“ nur in der Klappe Speicherplatz. Kartenüberschrift 17 px, Klappteil 15 px,
 Angaben daneben 13 px. Tabellen sind so breit wie ihr Inhalt. (ab 1.7.72, `zustand`)
+**Benachrichtigungen** (`meldenKarte`, `GET /api/melden`, ab 1.7.89): zugeklappt „aus“ grau, „an“ grün oder „kommen nicht an“ rot. Gespeichert wird
+auf Knopfdruck, nicht je Feld; danach zeichnet sich nur diese Karte neu (`meldenNeu`). Fehler stehen rot neben den Knöpfen (`.bad`), das Ergebnis der
+letzten Nachricht darunter.
 **Status** (`statusKarte`, `GET /api/betrieb`): zugeklappt „alles in Ordnung“ grün, Hinweise violett, Probleme rot, mit
 Gründen, dahinter belegt und frei; innen Tabelle, Speicherplatz und Leistungstest. Lädt beim Öffnen und zeichnet nur sich
 selbst neu (`statusNeu`), damit nebenan niemand beim Tippen gestört wird. Sicherung: Klappe „Automatische

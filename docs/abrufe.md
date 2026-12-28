@@ -42,6 +42,7 @@ Commit an. Stand: 0.68.0. Maßgeblich bleibt der Code; Konstanten stehen in `app
 | Nach Fehlschlag | eine Stunde Pause (nur im Speicher) |
 | Von Hand | Knopf „Aktualisieren“; „Verbindung testen“ ruft nur Proben ab und speichert nichts. Ab 0.80 übergeht ein Abgleich von Hand die Ruhezeiten (`sync.manual`, `_quiet`): titledb einmal die Woche (11), Namen gekaufter Titel je Liste einmal die Woche (11b), titledb einen Tag nach Fehlschlag, Karten- und Angebotsseiten nur einmal am Tag (von Hand: was älter als sechs Stunden ist, `MANUAL_CARD_SECONDS`, bis 1.7.21 eine Stunde). Immer gelten: DekuDeals-Sperre (`DEKU_REST_SECONDS`), Warteraum von store-jp (`JP_WAIT_SECONDS`), Seiten je Abgleich (`*_PER_SYNC`), Pausen, Wiederholung je Titel (`*_RECHECK*`) und Dateiprüfung von titledb (lädt nur geänderte Listen). Das Protokoll nennt am Ende, was übergangen wurde |
 | Sicherung (ab 1.7.65) | kein Abruf: einmal am Tag (`sicherung.TAEGLICH_H`) und vor jedem Einlesen nach `sicherungen/`; Wiederherstellungstest alle 30 Tage, nach einem Fehlschlag am nächsten Tag oder gleich nach einem Update (ab 1.7.69) |
+| Benachrichtigungen (ab 1.7.89) | kein Abruf, nur Versand an den eingetragenen ntfy-Server (`app/melden.py`), aus bis eingerichtet: höchstens alle 30 Minuten eine Runde (`melden.RUNDE`), 22 bis 8 Uhr keine; je Runde höchstens eine Nachricht für Angebote und eine für Störungen. Keine Weiterleitungen, kein Proxy, 15 s Zeitlimit; nach einem Fehlschlag die nächste Runde |
 | `last_sync` | wird nach Preisen und Karten gesetzt; ab dann zeigt die Oberfläche den neuen Stand |
 
 ## Ablauf eines Abgleichs
@@ -128,6 +129,7 @@ fragt der Test DekuDeals nicht weiter an und sagt das je Probe:
 | `eshop_history.json` | Kaufverlauf | bis 3000 Einträge |
 | `purchases.json`, `ui.json` | Kaufprotokoll, Ansicht | dauerhaft |
 | `zugang.json` (ab 1.7.61) | ob der Gast-Modus an ist, und die freigeschalteten Geräte (Name, Tage, Prüfsumme der Kennung), nicht in der Sicherung; mit gemeinsamer Geräteliste (ab 1.7.67) die Kopie von `/geraete/geraete.json` | dauerhaft, höchstens 20 Geräte |
+| `melden.json` (ab 1.7.89) | Benachrichtigungen: Schalter, Adresse, Kanal und Token von ntfy, was schon gemeldet ist, Ergebnis der letzten Nachricht; nicht in der Sicherung, das Token nie an den Browser | dauerhaft; Gemeldetes, das 48 Stunden weg ist, fällt heraus |
 | `sicherungen/`, `sicherung.json` (ab 1.7.65) | gepackte Sicherungen (Inhalt wie „Sicherung herunterladen“, keine Schlüssel); letzte Sicherung und letzter Test | die neuesten 14 |
 | `leistung.json` (ab 1.7.65) | Ergebnisse des Leistungstests: Zeit, Version, Antwortzeiten | die letzten 10 |
 | `bilder/`, `bilder.json` (ab 1.7.39) | Bilder der Spiele und Wünsche, ausgeliefert über `/bild?u=` (sonst Weiterleitung an Nintendo); fehlende und nicht mehr gebrauchte Bilder | siehe 9a2; nicht in der Sicherung, holt der Abgleich neu |

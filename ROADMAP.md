@@ -53,6 +53,9 @@ Tabellenköpfe bleiben unter der Kopfleiste oder oben im eigenen Scrollkasten st
 Spiel über die Wörter des Namens. Neue japanische Switch-2-Titel, die titledb noch nicht kennt,
 ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-Sprachen lesen“ zu.
 
+**Benachrichtigungen:** Seit 1.7.89 meldet das Tool neue Angebote und Störungen über einen eigenen ntfy-Server (Entscheidung 28.12.2026, vorher
+gestrichen). Offen: nach einigen Wochen prüfen, ob die Vorgabe „Rabatt mit Urteil ‚kaufen‘ oder Zielpreis“ zu viel oder zu wenig meldet.
+
 **Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44
 dazu die Szenen des eShops aus titledb mit Großansicht (ab 1.7.47 hat das Titelbild aus titledb Vorrang, weil schärfer; ab 1.7.49 höchstens fünf Szenen, Speicherplatz unter Sicherung; ab 1.7.50 ohne Bild von Nintendo erst IGDB, dann SteamGridDB; ab 1.7.52 verkleinerte Kopien für Kacheln und Plakat, solange das Titelbild aus titledb fehlt das gespeicherte von Nintendo; ab 1.7.76 das 16:9-Bild der Switch-2-Spiele und für Pakete das Bild des enthaltenen Spiels). Offen: Bilder für Spiele ohne
 europäische ID (titledb über die Japan- oder Amerika-ID). Trailer nennt keine Quelle, daher nur eine Suche auf YouTube.
@@ -64,7 +67,7 @@ einen Eintrag zählt, eine dezente Länderbewertung über die ganze Wishlist ohn
 
 ## Von den Geschwistern
 
-Pokédex und VR-Navigator teilen Standards, aber bis auf den Baustein für den Gast-Modus keinen Code. Was dort gut gelöst ist, wird hier
+Pokédex und VR-Navigator teilen Standards, aber bis auf den Baustein für den Gast-Modus und den ntfy-Versand (`app/ntfy.py`) keinen Code. Was dort gut gelöst ist, wird hier
 geprüft und nur übernommen, wenn es hier nützt.
 
 - Kompakte Ansicht „Was ist neu?“ wie im Pokédex, umgesetzt in 1.7.34 (E-4); Pille, Hinweis mit
@@ -107,14 +110,13 @@ Derzeit nichts offen.
 - **Zurückgestellt: Füllartikel Stufe 3** (gute Spiele abseits der Wishlist). Es fehlt eine
   Quelle für „gut“, und ein Vorschlag für ein Spiel, das niemand wollte, hilft wenig.
 - **Gestrichen:**
-  - Benachrichtigung,
   - Wishlist aufräumen (geschieht in DekuDeals),
   - Budget,
   - Vorhersage des nächsten Angebots (nicht verlässlich),
   - ein Feld für den tatsächlich bezahlten Betrag,
   - gg.deals (Cloudflare sperrt jeden Abruf).
 - **Gestrichen (Entscheidung 24.11.2026):** Kalender-Endpunkt für Angebotsenden,
-  Push-Benachrichtigungen und ntfy, Demo-Kennzeichnung, Preise physischer Spiele im Handel,
+  Demo-Kennzeichnung, Preise physischer Spiele im Handel,
   Preisvorhersagen, eine eigene Gesundheitsseite (stattdessen die Statuskarte) und eine gemeinsame
   Codebibliothek der drei Projekte.
 - **Gestrichen (Entscheidung 19.10.2026):** Kleinteile wie Kostüme zusammenfassen; die Einzelteile

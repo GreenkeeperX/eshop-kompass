@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.88"
+VERSION = "1.7.89"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.89", "28.12.2026", [
+        "Benachrichtigungen aufs Handy: Neue Angebote deiner Wishlist und Störungen kommen über deinen eigenen ntfy-Server. Aus, bis du sie in den Einstellungen unter „Benachrichtigungen“ einrichtest.",
+    ]),
     ("1.7.88", "28.12.2026", [
         "Spiele: Ein Spiel mit „1“ an der Konsole und „ja“ online gilt nicht mehr als Einzelspieler. Es bleibt beim Filter „Spieler ab 2“ stehen und sortiert sich bei den Mehrspieler-Spielen ein.",
         "Geklärte Spielerzahlen zählen jetzt auch für Filter und Sortierung.",

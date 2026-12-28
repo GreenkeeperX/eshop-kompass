@@ -6513,6 +6513,180 @@ class StabilityTest(unittest.TestCase):
         self.assertIn("tools.repo_check", wf)
 
 
+class MeldenTest(unittest.TestCase):
+    """1.7.89: Benachrichtigungen über ntfy (app/melden.py, app/ntfy.py)."""
+    TAG = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+
+    def setUp(self):
+        from app import melden, ntfy
+        self.melden, self.ntfy = melden, ntfy
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir, self.post, self.rows, self.problems = tmp.name, [], [], []
+        for p in (mock.patch.object(store, "DATA_DIR", self.dir),
+                  mock.patch.object(ntfy, "senden", lambda *a, **k: self.post.append((a[3], a[4], k))),
+                  mock.patch.object(planner, "radar", lambda *a, **k: self.rows),
+                  mock.patch.object(melden.betrieb, "ansicht", lambda at=None: {"problems": self.problems}),
+                  mock.patch.dict(sync.status, {"running": False})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def an(self, **mehr):
+        return self.melden.einstellen({"an": True, "server": "https://ntfy.example/", "kanal": "test", "token": "tk_abc", **mehr})
+
+    def zeile(self, slug, eur, verdict="buy", sale=True, target=None, **mehr):
+        return {"slug": slug, "title": slug.title(), "owned": False, "target": target, "verdict": verdict, "reason": "Bestpreis in Norwegen",
+                "easy": {"code": "NO", "eur": eur, "sale": sale, "est": False}, "hard": None, "shown": {"code": "NO", "sale": sale}, **mehr}
+
+    def runde(self, stunden, *rows):
+        """Ein Abgleich mit diesen Zeilen, danach eine Runde; gibt die neuen Nachrichten."""
+        at, self.rows, vorher = self.TAG + timedelta(hours=stunden), list(rows), len(self.post)
+        store.save_data({"last_sync": at.isoformat()})
+        self.melden.runde(at)
+        return [text for _, text, _ in self.post[vorher:]]
+
+    def test_neue_angebote_einmal(self):
+        z = self.zeile
+        self.assertEqual(self.runde(0, z("a", 10)), [])                  # aus
+        self.an()
+        self.assertEqual(self.runde(1, z("a", 10)), [])                  # lief schon beim Einschalten
+        self.assertEqual(self.runde(2, z("a", 10), z("b", 5)), ["B: 5,00 €, Bestpreis in Norwegen"])
+        self.assertEqual(self.runde(3, z("a", 9.8), z("b", 5)), [])      # nur der Kurs schwankt
+        self.assertEqual(self.runde(4, z("a", 9), z("b", 5, "wait")), ["A: 9,00 €, Bestpreis in Norwegen"])
+        self.assertEqual(self.runde(5, z("b", 5)), [])                   # kurz weg ist nicht neu
+        self.assertEqual(self.runde(100, z("b", 20, "wait", sale=False)), [])
+        self.assertEqual(len(self.runde(101, z("b", 5))), 1)             # nach dem Ende ein neues Angebot
+        vorher = len(self.post)
+        self.melden.runde(self.TAG + timedelta(hours=102))               # ohne neuen Abgleich nichts
+        self.assertEqual(len(self.post), vorher)
+
+    def test_was_zaehlt(self):
+        z = self.zeile
+        store.save_purchases([{"slugs": ["gekauft"]}])
+        rows = [z("rabatt", 5), z("gut", 5, "good"), z("dauerpreis", 5, sale=False), z("warten", 5, "wait"), z("gekauft", 5),
+                dict(z("besitz", 5), owned=True), z("ziel", 5, sale=False, target=5.0)]
+        for wahl, titel in (("kauf", "Ziel Rabatt"), ("gut", "Ziel Rabatt Gut"), ("ziel", "Ziel"), ("aus", "")):
+            self.an(angebote="aus")
+            self.an(angebote=wahl)
+            self.runde(0)
+            texte = self.runde(1, *rows)
+            self.assertEqual(" ".join(x.split(":")[0] for t in texte for x in t.splitlines()), titel, wahl)
+        self.an(angebote="kauf", inhalt=False)
+        self.runde(2)
+        self.assertEqual(self.runde(3, *rows), ["2 neue Angebote auf deiner Wishlist."])
+
+    def test_zielpreis_erreicht_meldet_noch_einmal(self):
+        self.an()
+        self.runde(0)
+        self.assertEqual(len(self.runde(1, self.zeile("a", 10, target=9.8))), 1)
+        self.assertEqual(len(self.runde(2, self.zeile("a", 9.8, target=9.8))), 1)
+        self.assertEqual(self.post[-1][2]["prio"], 4)
+        self.assertEqual(self.runde(3, self.zeile("a", 9.8, target=9.8)), [])
+
+    def test_stoerung_einmal_und_nur_die_neue(self):
+        self.an(angebote="aus")
+        self.problems = ["nur noch 180 MB frei"]
+        self.assertEqual(self.runde(0), ["nur noch 180 MB frei"])
+        self.problems = ["nur noch 170 MB frei", "letzter Abgleich fehlgeschlagen"]
+        self.assertEqual(self.runde(1), ["letzter Abgleich fehlgeschlagen"])
+        self.problems = []
+        self.assertEqual(self.runde(2), [])
+        self.problems = ["letzter Abgleich fehlgeschlagen"]
+        self.assertEqual(self.runde(3), [])                              # flackert
+        self.assertEqual(self.runde(99), ["letzter Abgleich fehlgeschlagen"])
+        self.an(stoerung=False)
+        self.problems = ["Datenordner nicht beschreibbar"]
+        self.assertEqual(self.runde(100), [])
+
+    def test_quelle_lange_ohne_erfolg(self):
+        self.an(angebote="aus")
+        for stunden, n in ((47, 0), (49, 1)):
+            store.save_data({"last_sync": self.TAG.isoformat(), "sources": {"prices": {"ok": False, "ok_at": (self.TAG - timedelta(hours=stunden)).isoformat()}}})
+            self.melden.runde(self.TAG)
+            self.assertEqual(len(self.post), n)
+        self.assertIn("Nintendo-Preise", self.post[0][1])
+
+    def test_fehlschlag_geht_wieder_hinaus(self):
+        self.an()
+        self.runde(0)
+        with mock.patch.object(self.ntfy, "senden", side_effect=self.ntfy.Fehler("Server nicht erreichbar")), mock.patch("builtins.print"):
+            self.assertEqual(self.runde(1, self.zeile("a", 5)), [])
+        self.assertEqual(self.melden.zeigen()["letzte"]["fehler"], "Server nicht erreichbar")
+        self.melden.runde(self.TAG + timedelta(hours=2))
+        self.assertEqual(len(self.post), 1)
+        self.assertIsNone(self.melden.zeigen()["letzte"]["fehler"])
+
+    def test_nachts_still_nach_deutscher_zeit(self):
+        s = {"nacht": True}
+        with mock.patch.object(self.melden, "ortszeit", wraps=self.melden.ortszeit):
+            if datetime.now().astimezone().utcoffset():
+                self.skipTest("Rechner nicht in UTC")
+            for text, still in (("2026-12-01T06:59", True), ("2026-12-01T07:00", False), ("2026-12-01T20:59", False), ("2026-12-01T21:00", True),
+                                ("2026-07-01T06:00", False), ("2026-07-01T20:00", True), ("2026-03-29T06:00", False), ("2026-10-25T06:30", True)):
+                self.assertEqual(self.melden.still(s, datetime.fromisoformat(text + "+00:00")), still, text)
+        self.assertFalse(self.melden.still({"nacht": False}, self.TAG.replace(hour=2)))
+
+    def test_eingaben_und_token(self):
+        for body in ({"an": True}, {"an": "ja"}, {"server": "ntfy.example"}, {"server": "https://u:p@ntfy.example"}, {"kanal": "mit leer"},
+                     {"token": "geheim"}, {"angebote": "alles"}):
+            with self.assertRaises(ValueError, msg=body):
+                self.melden.einstellen(body)
+        m = self.an()
+        self.assertEqual((m["server"], m["token"]), ("https://ntfy.example", True))
+        self.assertNotIn("tk_abc", json.dumps(m))
+        from app import sicherung
+        self.assertNotIn("tk_abc", json.dumps(sicherung.inhalt()))
+        with self.assertRaises(ValueError):                              # das Token geht nicht an eine andere Adresse
+            self.melden.einstellen({"server": "https://fremd.example"})
+        self.assertFalse(self.melden.einstellen({"server": "https://fremd.example", "token_weg": True})["token"])
+
+    def test_takt_haelt_den_zeitplan_nicht_auf(self):
+        self.melden._takt["next"] = 0.0
+        with mock.patch.object(self.melden, "runde", side_effect=OSError) as r, mock.patch("traceback.print_exc"):
+            self.melden.takt()
+            self.melden.takt()
+        self.assertEqual(r.call_count, 1)
+
+
+class NtfyTest(unittest.TestCase):
+    """app/ntfy.py gegen einen kleinen Server: was ankommt, und was bei Fehlern gemeldet wird."""
+
+    def setUp(self):
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        self.da, self.antwort = [], (200, b'{"event": "message"}')
+        test = self
+
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                test.da.append((self.path, dict(self.headers), json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(test.antwort[0])
+                self.send_header("Location", "/anderswo")
+                self.end_headers()
+                self.wfile.write(test.antwort[1])
+
+            def log_message(self, *a):
+                pass
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.url = f"http://127.0.0.1:{srv.server_port}"
+
+    def test_senden(self):
+        from app import ntfy
+        ntfy.senden(self.url, "test", "tk_abc", "Störung", "ä" * 5000, klick="http://kompass/", prio=4)
+        path, kopf, body = self.da[0]
+        self.assertEqual((path, kopf["Authorization"], body["topic"], body["title"], body["click"]),
+                         ("/", "Bearer tk_abc", "test", "Störung", "http://kompass/"))
+        self.assertLess(len(body["message"].encode()), 4096)
+        for antwort, text in (((403, b""), "Token"), ((302, b""), "leitet weiter"), ((429, b""), "bremst"), ((200, b"<html>"), "kein ntfy")):
+            self.antwort = antwort
+            with self.assertRaisesRegex(ntfy.Fehler, text):
+                ntfy.senden(self.url, "test", "", "T", "x")
+        self.assertEqual(len(self.da), 5)                                # der Weiterleitung folgt niemand
+
+
 from tests.gemeinsame_geraete import GemeinsameGeraete  # noqa: E402,F401
 
 

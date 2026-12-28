@@ -121,6 +121,41 @@ function statusKarte(){
     <p class="hint">Misst, wie schnell der Server mit deinen Daten antwortet. Er fragt nur sich selbst, kein Netz, und speichert nichts außer dem Ergebnis; nie während eines Abgleichs.</p>
     <p style="margin:6px 0"><button type="button" data-act="leistung" ${zu ? "disabled" : ""}>${L.running ? "Misst …" : "Leistung messen"}</button></p>${mess}</details>`, true);
 }
+/* Benachrichtigungen über einen eigenen ntfy-Server (1.7.89): GET /api/melden, lädt beim ersten Öffnen der Einstellungen.
+   Gespeichert wird auf Knopfdruck, nicht je Feld: Adresse, Kanal und Token gehören zusammen. Was gemeldet wird: app/melden.py */
+function loadMelden(){
+  if(S.melden) return;
+  S.melden = {laedt: true};
+  api("/api/melden").then(m => { S.melden = m; }, e => { S.melden = {error: e.message}; }).then(meldenNeu);
+}
+function meldenNeu(){
+  const alt = $("set-melden"), t = document.createElement("template");
+  if(!alt) return;
+  t.innerHTML = meldenKarte();
+  alt.replaceWith(t.content.firstElementChild);
+}
+function meldenKarte(){
+  loadMelden();
+  const m = S.melden;
+  if(m.laedt || m.error) return karte("set-melden", "Benachrichtigungen", m.error ? `<b class="bad">nicht geladen</b> (${esc(m.error)})` : "lädt …", "", true);
+  const l = m.letzte, haken = (id, an, text) => `<p style="margin:6px 0"><label><input type="checkbox" id="${id}" ${an ? "checked" : ""}> ${text}</label></p>`;
+  const wahl = [["kauf", "Rabatt „kaufen“, Zielpreis"], ["gut", "auch Rabatt „gut“"], ["ziel", "nur Zielpreis"], ["aus", "keine"]];
+  return karte("set-melden", "Benachrichtigungen", !m.an ? "aus" : l.fehler ? zustand("bad", "kommen nicht an") : zustand("ok", "an"), `
+    <p class="hint">Meldet neue Angebote und Störungen aufs Handy, über deinen eigenen ntfy-Server. So richtest du ihn ein: <a class="tl" href="https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md" target="_blank" rel="noopener">Anleitung der Kaufzentrale</a>. Ein Server reicht für alle Tools, jedes bekommt seinen Kanal.</p>
+    ${haken("mAn", m.an, "<b>Benachrichtigungen einschalten</b>")}
+    <div class="fields" style="margin-top:8px"><label class="f">Adresse von ntfy<input id="mServer" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.server)}" placeholder="https://ntfy.beispiel.de"></label>
+      <label class="f">Kanal<input id="mKanal" type="text" maxlength="64" autocapitalize="none" spellcheck="false" value="${esc(m.kanal || "eshop-kompass")}"></label>
+      <label class="f">Token<input id="mToken" type="password" autocomplete="off" placeholder="${m.token ? "eingetragen, neu eingeben zum Ändern" : "tk_…"}"></label>
+      <label class="f" title="Öffnet sich, wenn du eine Nachricht antippst">Adresse des eShop-Kompass<input id="mAdresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.adresse || location.origin)}"></label>
+      <label class="f" title="Gemeldet wird, was neu dazukam: Titel im Angebot mit Urteil „kaufen“ und jeder erreichte Zielpreis, auch ohne Rabatt. „kaufen“ und „gut“ folgen deinen Grenzen unter „Regeln und Gebühren“.">Neue Angebote<select id="mAngebote">${wahl.map(([v, t]) => `<option value="${v}" ${m.angebote === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    ${m.token ? haken("mTokenWeg", false, "Token löschen") : ""}
+    ${haken("mInhalt", m.inhalt, "Titel und Preis nennen, sonst nur die Anzahl")}
+    ${haken("mStoerung", m.stoerung, "Störungen melden")}
+    ${haken("mNacht", m.nacht, "nachts still, 22 bis 8 Uhr; was dann noch gilt, kommt am Morgen")}
+    <p class="knopfe" style="margin-top:8px"><button type="button" data-act="melden">Speichern</button> <button type="button" data-act="melden" data-v="test">Speichern und Testnachricht senden</button> <span class="bad" id="meldenErr" role="alert"></span></p>
+    ${l.at ? `<p class="hint">Zuletzt ${srcWhen(l.at)}: „${esc(l.titel)}“ ${l.fehler ? `<span class="bad">nicht angekommen. ${esc(l.fehler)}</span>` : `<span class="gn">an ntfy übergeben</span>`}</p>` : ""}
+    <p class="hint">Neue Angebote kommen spätestens eine halbe Stunde nach dem Abgleich, alle in einer Nachricht. Was beim Einschalten schon läuft, meldet das Tool nicht.</p>`, true);
+}
 function viewSettings(){
   if(Zugang.gast()) return viewGuestSettings();
   const s = S.state.settings, lv = S.state.levels;
@@ -163,7 +198,7 @@ function viewSettings(){
   const jump = [["set-status", "Status"], ["set-laender", "Länder", oldCards, "Kartenpreise prüfen"], ["set-regeln", "Regeln und Gebühren"],
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", kaufN, "Käufe offen"],
-    ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
+    ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-melden", "Benachrichtigungen"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
   const next = S.state.last_sync ? new Date(+new Date(S.state.last_sync) + s.refresh_hours * 36e5) : null, nextT = next ? next < new Date() ? "in Kürze" : whenDay(next) + clock(next) : "";
   const sz = statusZahl(), sy = S.state.status || {}, lang = langSection(), kaeufe = eshopBox(), sich = S.betrieb?.backup?.last?.at;
   let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}" data-act="zeige" data-v="${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}${id === "set-status" ? `<span data-mark="status">${sz ? ` <b class="${sz[1]}">${sz[0]}</b>` : ""}</span>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
@@ -209,7 +244,7 @@ function viewSettings(){
     <pre class="log" id="diag">${esc(S.diagText || "")}</pre></details>
     <details class="fold" id="logfold" ${sy.running || sy.ok === false ? `data-kc="logbox" ${S.folds.logbox ? "" : "open"}` : `data-k="logauf" ${S.folds.logauf ? "open" : ""}`}><summary class="hint">Protokoll des letzten Abgleichs${sy.ok === false ? ` <b class="bad">fehlgeschlagen</b>` : ""} · <button class="link" type="button" data-act="copy" data-t="log">kopieren</button></summary>
     <pre class="log" id="log" style="margin-top:4px"></pre></details>
-    `)}${karte("set-sicherung", "Sicherung", `<span id="sichstand">${sich ? `automatisch zuletzt ${srcWhen(sich)}` : ""}</span>`, `
+    `)}${meldenKarte()}${karte("set-sicherung", "Sicherung", `<span id="sichstand">${sich ? `automatisch zuletzt ${srcWhen(sich)}` : ""}</span>`, `
     <p class="hint">Enthält Einstellungen, Guthabenkarten, Zielpreise, Körbe, Kaufprotokoll und die eigene Preisaufzeichnung, keine Schlüssel. Beim Einlesen wird die Aufzeichnung ergänzt, nicht ersetzt. Preise, Sammlung und DekuDeals-Verläufe holt das Tool selbst neu. Außerdem sichert das Tool täglich selbst im Datenordner und vor jedem Einlesen; die letzten 14 Sicherungen bleiben.</p>
     <p class="knopfe"><a class="btn" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
       <label><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label>

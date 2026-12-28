@@ -55,6 +55,7 @@ Testklassen stehen unter `tests.test_all`.
 | Abgleich, Abrufregeln und Quelldaten | `app/sync.py`, `app/sources.py`, `docs/abrufe.md` | `SyncTest`, `FetchRulesTest`, `SourcesTest` |
 | Einstellungen, gemeinsame Bedienung und Tabellenlayout | `app/static/js/einstellungen.js`, `app/static/js/grund.js`, `app/static/js/ereignisse.js`, `app/static/style.css` | `UiContractTest`, `UiThemeTest`, `SafetyTest` |
 | Statuskarte, Sicherungen, Speicherplatz | `app/betrieb.py`, `app/sicherung.py`, `app/bilder.py` (`knapp`), `statusKarte` in `einstellungen.js` | `BetriebTest` |
+| Benachrichtigungen über ntfy | `app/melden.py`, `app/ntfy.py`, `meldenKarte` in `einstellungen.js` | `MeldenTest` |
 | Gast-Modus und Freischaltung | `app/zugang.py`, `app/static/js/zugang.js`, Klassen der Wege in `app/server.py` | `GastTest`, `UiContractTest.test_als_gast` |
 | Versionshinweise in der Kopfzeile | `app/static/js/grund.js`, Texte in `app/sources.py` | `UiContractTest`, `StabilityTest` |
 
@@ -82,6 +83,8 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
   127.0.0.1 (`starten`, Ergebnisse in `leistung.json`); `GET /api/betrieb`, `POST /api/leistung`
 - `app/sicherung.py`: ab 1.7.65 Inhalt der Sicherung (`inhalt`, `einlesen`), tägliche Sicherungen in `sicherungen/` (`machen`,
   `taeglich`), monatlicher Wiederherstellungstest im eigenen Prozess (`pruefen`), Stand in `sicherung.json`
+- `app/ntfy.py`: ab 1.7.89 Versand an einen ntfy-Server, unverändert aus der Kaufzentrale (Bestpreis-Validator) übernommen; `app/melden.py`: was wann
+  gemeldet wird (`ANGEBOTE`, `_treffer`, `_probleme`), gerufen vom Zeitplan (`takt`), Stand in `melden.json`; Test `MeldenTest`
 - `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
 - `app/zugang.py`, `app/anmelden.html` (gemeinsame Geräteliste, Test `GemeinsameGeraete`), `app/static/js/zugang.js` und `app/static/js/qr.js` (QR-Codes): Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
   (Stand im Kopf beider Dateien; wer sie ändert, erhöht ihn und zieht die anderen nach). Welcher Weg für Gäste offen ist, steht
