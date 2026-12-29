@@ -84,7 +84,7 @@ f.addEventListener("load", () => {
       w.go("settings"); await new Promise(r => setTimeout(r, 400));
       if(!w.eval("Zugang.gast()")){
         const D = w.document, reihe = [...D.querySelectorAll("details.karte")].map(x => x.id).join(" ");
-        if(reihe !== "set-status set-laender set-regeln sprachen set-kaeufe set-quellen set-melden set-sicherung set-gast") res.errors.push("Einstellungen: Reihenfolge " + reihe);
+        if(reihe !== "set-status set-laender set-regeln sprachen set-kaeufe set-quellen set-sicherung set-melden set-gast") res.errors.push("Einstellungen: Reihenfolge " + reihe);
         const st = D.querySelector("#set-status > summary");
         if(!/belegt, .* frei/.test(st.textContent)) res.errors.push("Status nennt zugeklappt keinen Speicherplatz: " + st.textContent);
         // 1.7.93: Karte Benachrichtigungen aus dem gemeinsamen Baustein: Felder in einer Reihe, am Handy untereinander; Haken nur so breit wie ihr Text

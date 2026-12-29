@@ -199,7 +199,7 @@ function viewSettings(){
   const jump = [["set-status", "Status"], ["set-laender", "Länder", oldCards, "Kartenpreise prüfen"], ["set-regeln", "Regeln und Gebühren"],
     ["sprachen", "Sprachen", langOpen().length, "Sprachen offen"],
     ["set-kaeufe", "Käufe", kaufN, "Käufe offen"],
-    ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-melden", "Benachrichtigungen"], ["set-sicherung", "Sicherung"], ["set-gast", "Gast-Modus"]];
+    ["set-quellen", "Abgleich", badSrc, "Quellen mit Problem"], ["set-sicherung", "Sicherung"], ["set-melden", "Benachrichtigungen"], ["set-gast", "Gast-Modus"]];
   const next = S.state.last_sync ? new Date(+new Date(S.state.last_sync) + s.refresh_hours * 36e5) : null, nextT = next ? next < new Date() ? "in Kürze" : whenDay(next) + clock(next) : "";
   const sz = statusZahl(), sy = S.state.status || {}, lang = langSection(), kaeufe = eshopBox(), sich = S.betrieb?.backup?.last?.at;
   let h = `<div class="jump">${jump.map(([id, l, n, tip]) => `<a href="#${id}" data-act="zeige" data-v="${id}"${n ? ` title="${n} ${tip}"` : ""}>${l}${n ? ` <b class="warnc">${n}</b>` : ""}${id === "set-status" ? `<span data-mark="status">${sz ? ` <b class="${sz[1]}">${sz[0]}</b>` : ""}</span>` : ""}</a>`).join("")}<span class="saved" id="saved"></span><span class="jall"><button class="link" type="button" data-act="setfoldall" data-v="1">alle aufklappen</button> · <button class="link" type="button" data-act="setfoldall" data-v="">alle zuklappen</button></span></div>
@@ -245,13 +245,13 @@ function viewSettings(){
     <pre class="log" id="diag">${esc(S.diagText || "")}</pre></details>
     <details class="fold" id="logfold" ${sy.running || sy.ok === false ? `data-kc="logbox" ${S.folds.logbox ? "" : "open"}` : `data-k="logauf" ${S.folds.logauf ? "open" : ""}`}><summary class="hint">Protokoll des letzten Abgleichs${sy.ok === false ? ` <b class="bad">fehlgeschlagen</b>` : ""} · <button class="link" type="button" data-act="copy" data-t="log">kopieren</button></summary>
     <pre class="log" id="log" style="margin-top:4px"></pre></details>
-    `)}${meldenKarte()}${karte("set-sicherung", "Sicherung", `<span id="sichstand">${sich ? `automatisch zuletzt ${srcWhen(sich)}` : ""}</span>`, `
+    `)}${karte("set-sicherung", "Sicherung", `<span id="sichstand">${sich ? `automatisch zuletzt ${srcWhen(sich)}` : ""}</span>`, `
     <p class="hint">Enthält Einstellungen, Guthabenkarten, Zielpreise, Körbe, Kaufprotokoll und die eigene Preisaufzeichnung, keine Schlüssel. Beim Einlesen wird die Aufzeichnung ergänzt, nicht ersetzt. Preise, Sammlung und DekuDeals-Verläufe holt das Tool selbst neu. Außerdem sichert das Tool täglich selbst im Datenordner und vor jedem Einlesen; die letzten 14 Sicherungen bleiben.</p>
     <p class="knopfe"><a class="btn" href="/api/export" download="eshop-kompass-sicherung.json">Sicherung herunterladen</a>
       <label><button type="button" data-act="pickfile">Sicherung einlesen</button><input type="file" id="impFile" accept=".json,application/json" hidden></label>
       <a class="btn" href="/api/abgleich" download="eshop-kompass-abgleich.json" title="Abgleichsdaten (IDs, Sprachen, Preise) und Protokoll zum Nachprüfen, ohne Einstellungen. Zum Einlesen nicht nötig.">Abgleichsdaten herunterladen</a></p>
     <div id="sichliste">${sichListe()}</div>`)}
-    ${karte("set-gast", "Gast-Modus", S.state.zugang && S.state.zugang.an ? zustand("ok", "an") : "aus", `<div id="zugang"></div>`, true)}`;
+    ${meldenKarte()}${karte("set-gast", "Gast-Modus", S.state.zugang && S.state.zugang.an ? zustand("ok", "an") : "aus", `<div id="zugang"></div>`, true)}`;
   return h;
 }
 /* Speicherplatz des Datenordners (1.7.49, wie im Pokédex und im VR-Navigator): Teile nach Größe mit Balken, jede Stufe

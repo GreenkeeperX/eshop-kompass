@@ -797,7 +797,7 @@ Länder-Karten: Die Knöpfe „als Korb vergleichen“ und „Titel dazunehmen �
 
 Einstellungen (Aufbau ab 1.7.65, Reihenfolge in allen drei Tools gleich: Status, was dich braucht, Eigenes des Tools,
 Abgleich, Sicherung, Gast-Modus): Karten Status, Länder, Regeln und Gebühren, Sprachen prüfen, Käufe aus dem eShop,
-Abgleich, Benachrichtigungen (ab 1.7.89), Sicherung, Gast-Modus. „Zu erledigen“ steht hier weiter unter „Jetzt“. Jede Karte ist ganz klappbar
+Abgleich, Sicherung, Benachrichtigungen (ab 1.7.89, ab 1.7.94 hinter der Sicherung wie in den anderen Tools), Gast-Modus. „Zu erledigen“ steht hier weiter unter „Jetzt“. Jede Karte ist ganz klappbar
 (`karte(id, Titel, Info, Inhalt, zu)`, `.setc.karte`), die Kopfzeile nennt grau das Nötigste. Von Haus aus zu sind
 Status, Benachrichtigungen, Gast-Modus, Sprachen und Käufe ohne Offenes; gemerkt wird nur die Abweichung (`S.folds`, `zu:<id>` und `auf:<id>`).
 Sprünge gehen immer über `zeige(Element)`: Es öffnet jede Klappe darum und rechnet die Höhe der Sprungleiste ein.

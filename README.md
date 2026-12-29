@@ -824,7 +824,7 @@ Handheld“).
 ### Einstellungen
 
 Jede Änderung wird sofort gespeichert. Neun Karten: Status, Länder, Regeln und Gebühren, Sprachen, Käufe,
-Abgleich, Benachrichtigungen, Sicherung, Gast-Modus (Reihenfolge ab 1.7.65 wie im VR-Navigator und im Pokédex). Jede klappt ganz ein,
+Abgleich, Sicherung, Benachrichtigungen, Gast-Modus (Reihenfolge ab 1.7.65 wie im VR-Navigator und im Pokédex). Jede klappt ganz ein,
 nennt auch zugeklappt das Wichtigste und merkt sich ihren Stand. Die Leiste oben springt zu den Karten und zeigt
 eine Zahl, wo etwas offen ist: Hinweise im Status, alte Kartenpreise, offene Sprachen, offene Käufe, Quellen mit Problem.
 
