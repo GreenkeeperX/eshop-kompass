@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.93"
+VERSION = "1.7.94"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.94", "29.12.2026", [
+        "Die Karte „Benachrichtigungen“ steht in den Einstellungen jetzt in allen Tools an derselben Stelle, hinter „Sicherung“.",
+    ]),
     ("1.7.93", "29.12.2026", [
         "Die Karte „Benachrichtigungen“ ist jetzt in allen Tools gleich aufgebaut: Adresse, Kanal und Token stehen am PC in einer Reihe, Überschriften und Haken sind überall gleich groß.",
     ]),
