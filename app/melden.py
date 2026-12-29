@@ -10,15 +10,18 @@ Gemeldet wird nur, was du sonst verpassen würdest oder was sich nicht von selbs
   ohne Abgleich oder eine Quelle, die trotz Abgleich so lange nichts liefert (QUELLEN). Jede einmal.
 - Jede Art der Meldung hat ihren Haken (ab 1.7.90, wie im VR-Navigator): ANGEBOTE und STOERUNGEN.
 - Was nicht ankommt, gilt nicht als gemeldet und geht in einer späteren Runde wieder hinaus.
+- Adresse und Token von ntfy gelten für alle Tools, wenn der Ordner der gemeinsamen Geräteliste eingehängt ist (ab 1.7.92, Regeln in
+  app/ntfy.py). Die Werte in melden.json sind dann die Kopie für den Fall, dass der Ordner fehlt. Mit `eigen` gelten nur sie.
 
 Alles steht in melden.json, nicht in den Einstellungen: Das Token gehört weder in die Sicherung noch an den Browser."""
 import re
+import sys
 import threading
 import time
 import traceback
 from datetime import datetime, timedelta, timezone
 
-from . import betrieb, ntfy, planner, sources, store, sync
+from . import betrieb, ntfy, planner, sources, store, sync, zugang
 
 DATEI = "melden.json"
 RUNDE = 1800                          # Sekunden zwischen zwei Runden
@@ -41,6 +44,11 @@ _takt = {"next": None}
 _nur_hier = {}                        # was sich nicht speichern ließ: Bei voller Platte käme dieselbe Meldung sonst jede Runde wieder
 
 
+def _ordner():
+    """Der Ordner der gemeinsamen Geräteliste, "" ohne ihn."""
+    return zugang._gem["ordner"]
+
+
 def _lesen():
     d = store.load_json(DATEI, {})
     d = d if isinstance(d, dict) else {}
@@ -51,6 +59,9 @@ def _lesen():
     s = {k: d[k] if isinstance(d.get(k), bool) else v for k, v in SCHALTER.items()}
     s.update({k: d[k] if isinstance(d.get(k), str) else "" for k in (*TEXTE, "stand")})
     s.update({k: d[k] if isinstance(d.get(k), dict) else {} for k in ("gemeldet", "probleme", "letzte")})
+    s["eigen"] = d["eigen"] if isinstance(d.get("eigen"), bool) else None         # None: noch nie mit dem gemeinsamen Ordner abgeglichen
+    if s["eigen"] is False and _ordner():
+        s.update(ntfy.zugang_lesen(_ordner()) or {})
     return s
 
 
@@ -69,16 +80,45 @@ def _merken_stand(s, **neu):
         print(f"Benachrichtigung: Stand nicht gespeichert ({type(e).__name__})", flush=True)
 
 
+def beim_start():
+    """Den Zugang zu ntfy mit dem gemeinsamen Ordner abgleichen, nach `zugang.verbinden`. Beim ersten Mal: Fehlt er dort, kommt der eigene
+    hinein; steht dort schon ein anderer, bleibt es beim eigenen, damit keine funktionierende Einrichtung umspringt."""
+    with _lock:
+        s = _lesen()
+        if not _ordner() or s["eigen"]:
+            return
+        da, hier = ntfy.zugang_lesen(_ordner()), {k: s[k] for k in ("server", "token")}
+        if da and s["eigen"] is None and hier["server"] and hier != da:
+            return _merken_stand(s, eigen=True)
+        if not da and hier["server"]:
+            try:
+                ntfy.zugang_schreiben(_ordner(), hier["server"], hier["token"])
+            except (OSError, ValueError) as e:
+                print(f"Zugang zu ntfy nicht in den gemeinsamen Ordner geschrieben ({e})", file=sys.stderr, flush=True)
+                return
+        _merken_stand(s, eigen=False, **(da or {}))
+
+
 def zeigen():
     """Für die Einstellungen; das Token verlässt den Server nicht mehr."""
     s = _lesen()
-    return {**{k: s[k] for k in (*SCHALTER, "server", "kanal", "adresse", "letzte")}, "token": bool(s["token"])}
+    return {**{k: s[k] for k in (*SCHALTER, "server", "kanal", "adresse", "letzte")}, "token": bool(s["token"]), "eigen": bool(s["eigen"]), "gemeinsam": bool(_ordner())}
 
 
-def einstellen(body):
-    """Schalter (SCHALTER), server, kanal, token (leer: bleibt), token_weg, adresse (dieses Tools, zum Antippen)."""
+def einstellen(body, geraet=False):
+    """Schalter (SCHALTER), server, kanal, token (leer: bleibt), token_weg, adresse (dieses Tools, zum Antippen), eigen (Adresse und Token
+    nicht mit den anderen Tools teilen). geraet: Fragt ein freigeschaltetes Gerät? Nur das ändert den gemeinsamen Zugang, auch bei
+    ausgeschaltetem Gast-Modus; sonst könnte jeder im Heimnetz die Nachrichten aller Tools umleiten."""
     with _lock:
-        s, neu = _lesen(), {}
+        s, neu, ordner = _lesen(), {}, _ordner()
+        eigen = body.get("eigen", bool(s["eigen"]))
+        if not isinstance(eigen, bool):
+            raise ValueError("eigen: ja oder nein")
+        da = ntfy.zugang_lesen(ordner) if ordner and not eigen else None
+        if da:
+            if s["eigen"] is not False:                   # zurück zum gemeinsamen Zugang: Was im Formular steht, war der eigene
+                body = {k: v for k, v in body.items() if k not in ("server", "token", "token_weg")}
+            s.update(da)
         for k in SCHALTER:
             if k in body:
                 if not isinstance(body[k], bool):
@@ -91,10 +131,12 @@ def einstellen(body):
             neu["token"] = ntfy.token(body["token"])
         elif body.get("token_weg") is True:
             neu["token"] = ""
-        elif s["token"] and neu.get("server", s["server"]) != s["server"]:
+        elif s["token"] and neu.get("server") and neu["server"] != s["server"]:
             # Sonst ließe sich das gespeicherte Token mit einer fremden Adresse abgreifen
             raise ValueError("Neue Adresse von ntfy: bitte auch das Token neu eintragen")
         ziel = {**s, **neu}
+        if da and not ziel["server"]:
+            raise ValueError("Die Adresse gilt für alle Tools. Zum Abschalten hier den Haken „Benachrichtigungen einschalten“ entfernen")
         if ziel["an"] and not (ziel["server"] and ziel["kanal"]):
             raise ValueError("Zum Einschalten fehlen Server oder Kanal")
         if ziel["an"] and not any(ziel[k] for k in ANGEBOTE + STOERUNGEN):
@@ -103,6 +145,17 @@ def einstellen(body):
             neu.update(stand="", gemeldet={})             # was jetzt läuft, gilt als bekannt
         if ziel["an"] and not s["an"]:
             neu["probleme"] = {}
+        if ordner:
+            soll, hier = ({k: x[k] for k in ("server", "token")} for x in (ziel, s))
+            if not eigen and soll["server"] and soll != da:
+                if geraet:
+                    try:
+                        ntfy.zugang_schreiben(ordner, soll["server"], soll["token"])
+                    except OSError as e:
+                        raise ValueError(f"Der gemeinsame Ordner ist nicht beschreibbar ({e.strerror})") from None
+                elif soll != hier or s["eigen"]:          # ohne Änderung daran geht der Rest auch von anderen Browsern aus
+                    raise ValueError("Adresse und Token gelten für alle Tools und lassen sich nur an einem freigeschalteten Gerät ändern (Karte „Gast-Modus“)")
+            neu["eigen"] = eigen
         _merken(s, **neu)
     return zeigen()
 

@@ -6100,6 +6100,30 @@ class GastTest(unittest.TestCase):
                 out[n] = f.read()
         return out
 
+    @unittest.skipUnless(zugang.fcntl, "braucht fcntl (Linux, macOS)")
+    def test_gemeinsamer_ntfy_zugang_nur_vom_freigeschalteten_geraet(self):
+        """1.7.92: auch bei ausgeschaltetem Gast-Modus, wo sonst jeder Browser alles darf."""
+        from app import ntfy
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        ordner = tmp.name
+        self.addCleanup(zugang._gem.update, ordner="", fehler="", kopie=None)
+        with mock.patch.dict(os.environ, {"GERAETE_DIR": ordner}), mock.patch("builtins.print"):
+            zugang.verbinden()
+        cookie = self.aktion(aktion="einschalten", code=zugang.startcode(), name="Erstes Gerät")[1]
+        self.aktion(cookie=cookie, aktion="ausschalten")
+        self.assertEqual(self.ruf("/api/state")[2]["zugang"], {"an": False, "admin": True, "gemeinsam": False})
+        weg, body = "/api/melden/einstellen", {"server": "https://ntfy.example", "token": "tk_abc", "kanal": "x"}
+        for fremd in ("", "tools_geraet=erfunden"):
+            code, _, antwort = self.ruf(weg, body, fremd)
+            self.assertEqual(code, 400)
+            self.assertIn("freigeschalteten Gerät", antwort["error"])
+        self.assertIsNone(ntfy.zugang_lesen(ordner))
+        code, _, antwort = self.ruf(weg, body, cookie)
+        self.assertEqual((code, antwort["token"], antwort["gemeinsam"]), (200, True, True))
+        self.assertEqual(ntfy.zugang_lesen(ordner), {"server": "https://ntfy.example", "token": "tk_abc"})
+        self.assertEqual(self.ruf(weg, {"kanal": "y"})[0], 200)
+
     def test_aus_ist_alles_wie_vorher(self):
         st = self.ruf("/api/state")[2]
         self.assertEqual(st["zugang"], {"an": False, "admin": True})
@@ -6707,6 +6731,98 @@ class MeldenTest(unittest.TestCase):
         with self.assertRaises(ValueError):                              # das Token geht nicht an eine andere Adresse
             self.melden.einstellen({"server": "https://fremd.example"})
         self.assertFalse(self.melden.einstellen({"server": "https://fremd.example", "token_weg": True})["token"])
+
+    def gemeinsam(self, da=None):
+        """Mit gemeinsamem Ordner; da: (Adresse, Token), die ein anderes Tool dort schon eingetragen hat."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        p = mock.patch.dict(zugang._gem, {"ordner": tmp.name})
+        p.start()
+        self.addCleanup(p.stop)
+        if da:
+            self.ntfy.zugang_schreiben(tmp.name, *da)
+        return lambda: self.ntfy.zugang_lesen(tmp.name)
+
+    ALT, NEU = {"server": "https://ntfy.example", "token": "tk_abc"}, {"server": "https://neu.example", "token": "tk_neu"}
+
+    def zugang_jetzt(self):
+        s = self.melden._lesen()
+        return {k: s[k] for k in ("server", "token")}
+
+    def test_gemeinsamer_zugang_beim_ersten_start(self):
+        self.melden.beim_start()                                         # ohne Ordner bleibt alles, wie es ist
+        self.assertFalse(os.path.exists(os.path.join(self.dir, self.melden.DATEI)))
+        self.an()
+        da = self.gemeinsam()
+        self.melden.beim_start()                                         # dort steht nichts: der eigene kommt hinein
+        self.assertEqual(da(), self.ALT)
+        ordner = zugang._gem["ordner"]
+        self.assertEqual(os.stat(os.path.join(ordner, self.ntfy.DATEI)).st_mode & 0o777, 0o600)
+        self.ntfy.zugang_schreiben(ordner, *self.NEU.values())           # ein anderes Tool ändert ihn
+        self.assertEqual(self.zugang_jetzt(), self.NEU)
+        self.assertFalse(self.melden.zeigen()["eigen"])
+        self.melden.beim_start()
+        with mock.patch.object(self.melden, "_ordner", lambda: ""):      # der Ordner fällt weg: die letzte Kopie gilt
+            self.assertEqual(self.zugang_jetzt(), self.NEU)
+            self.assertFalse(self.melden.zeigen()["gemeinsam"])
+
+    def test_abweichender_zugang_bleibt(self):
+        self.an()
+        da = self.gemeinsam(self.NEU.values())
+        self.melden.beim_start()
+        self.melden.beim_start()
+        self.assertEqual((da(), self.zugang_jetzt(), self.melden.zeigen()["eigen"]), (self.NEU, self.ALT, True))
+        m = self.melden.einstellen({"eigen": False, "server": self.ALT["server"], "kanal": "test"})          # im Formular steht noch der eigene
+        self.assertEqual((da(), self.zugang_jetzt(), m["eigen"]), (self.NEU, self.NEU, False))
+
+    def test_leeres_tool_nimmt_den_gemeinsamen(self):
+        self.gemeinsam(self.NEU.values())
+        self.melden.beim_start()
+        self.assertTrue(self.melden.einstellen({"an": True, "server": self.NEU["server"], "kanal": "test", "eigen": False})["token"])
+        self.runde(0)
+        self.runde(1, self.zeile("a", 5))
+        self.assertEqual(len(self.post), 1)
+
+    def test_gemeinsamen_zugang_aendert_nur_ein_freigeschaltetes_geraet(self):
+        da = self.gemeinsam()
+        self.melden.beim_start()
+        ruf, neu = self.melden.einstellen, {**self.NEU, "kanal": "test"}
+        for vorher in (None, self.ALT):
+            if vorher:
+                ruf({**self.ALT, "kanal": "test"}, True)
+            self.assertEqual(da(), vorher)
+            for body in (neu, {**neu, "eigen": False}, *([{"token": "tk_neu"}, {"token_weg": True}] if vorher else [])):
+                with self.assertRaisesRegex(ValueError, "freigeschalteten Gerät", msg=body):
+                    ruf(body)
+            self.assertEqual(da(), vorher)
+        self.assertTrue(ruf({"an": True, "server": self.ALT["server"], "kanal": "anders", "eigen": False})["an"])         # der Rest geht
+        with self.assertRaisesRegex(ValueError, "Token neu"):            # das Token geht nicht an eine andere Adresse
+            ruf({"server": self.NEU["server"]}, True)
+        with self.assertRaisesRegex(ValueError, "alle Tools"):
+            ruf({"server": ""}, True)
+        ruf(self.NEU, True)
+        self.assertEqual(da(), self.NEU)
+
+    def test_eigener_zugang_kommt_nicht_auf_umwegen_in_den_gemeinsamen(self):
+        da = self.gemeinsam()
+        self.melden.beim_start()
+        self.melden.einstellen({**self.NEU, "eigen": True})              # nur für dieses Tool: wie bisher
+        with self.assertRaisesRegex(ValueError, "freigeschalteten Gerät"):
+            self.melden.einstellen({"eigen": False})
+        self.melden.beim_start()
+        self.assertIsNone(da())
+        self.melden.einstellen({"eigen": False}, True)
+        self.assertEqual(da(), self.NEU)
+
+    def test_ordner_nicht_beschreibbar(self):
+        self.an()
+        self.gemeinsam()
+        with mock.patch.object(self.ntfy, "zugang_schreiben", side_effect=OSError(30, "Read-only")), mock.patch("sys.stderr"):
+            self.melden.beim_start()
+            self.assertEqual(self.zugang_jetzt(), self.ALT)              # der eigene gilt weiter
+            with self.assertRaisesRegex(ValueError, "nicht beschreibbar"):
+                self.melden.einstellen(self.NEU, True)
+        self.assertEqual(self.zugang_jetzt(), self.ALT)
 
     def test_takt_wartet_nach_dem_start(self):
         self.assertGreater(self.melden.START, sync.BOOT_DELAY)

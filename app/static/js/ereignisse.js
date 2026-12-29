@@ -380,6 +380,7 @@ document.addEventListener("click", async e => {
     else if(a === "melden"){
       const body = {an: $("mAn").checked, server: $("mServer").value, kanal: $("mKanal").value, adresse: $("mAdresse").value,
         inhalt: $("mInhalt").checked, nacht: $("mNacht").checked, ...Object.fromEntries(MELDEN_ARTEN.map(([k]) => [k, $("m-" + k).checked]))};
+      if($("mEigen")) body.eigen = $("mEigen").checked;
       if($("mToken").value.trim()) body.token = $("mToken").value; else if($("mTokenWeg")?.checked) body.token_weg = true;
       el.disabled = true;
       try{

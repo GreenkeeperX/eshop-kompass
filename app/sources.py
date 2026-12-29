@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.91"
+VERSION = "1.7.92"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.92", "29.12.2026", [
+        "Benachrichtigungen: Adresse und Token von ntfy gelten jetzt für alle Tools, die sich die Geräteliste teilen. Einmal eintragen genügt; ändern lassen sie sich nur an einem freigeschalteten Gerät. Wer hier schon einen anderen Zugang eingetragen hat, behält ihn.",
+    ]),
     ("1.7.91", "28.12.2026", [
         "Benachrichtigungen kommen seltener: Ein einzelner fehlgeschlagener Abgleich und kleine Preisschwankungen melden sich nicht mehr, Kleinkram nur noch bei erreichtem Zielpreis.",
         "Zu wenig Speicherplatz gilt schon unter 1 GB als Problem, bisher unter 500 MB.",
