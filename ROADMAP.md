@@ -55,7 +55,7 @@ ordnen sich seit 1.7.37 über ihren japanischen Namen aus dem Lesezeichen „JP-
 
 **Benachrichtigungen:** Seit 1.7.89 meldet das Tool neue Angebote und Störungen über einen eigenen ntfy-Server (Entscheidung 28.12.2026, vorher
 gestrichen). Seit 1.7.90 mit einem Haken je Art, seit 1.7.91 mit strengeren Schwellen, seit 1.7.92
-mit einem gemeinsamen Zugang für alle Tools (Entscheidung 29.12.2026). Offen: nach einigen Wochen prüfen, ob die Vorgabe
+mit einem gemeinsamen Zugang für alle Tools, seit 1.7.93 mit demselben Formular wie dort (Entscheidungen 29.12.2026). Offen: nach einigen Wochen prüfen, ob die Vorgabe
 „Rabatt mit Urteil ‚kaufen‘ oder Zielpreis“ zu viel oder zu wenig meldet.
 
 **Bilder:** Seit 1.7.40 zeigen Wishlist und Sammlung · Spiele Bilder der Nintendo-Europa-Suche, seit 1.7.44
@@ -69,7 +69,7 @@ einen Eintrag zählt, eine dezente Länderbewertung über die ganze Wishlist ohn
 
 ## Von den Geschwistern
 
-Pokédex und VR-Navigator teilen Standards, aber bis auf den Baustein für den Gast-Modus und den ntfy-Versand (`app/ntfy.py`) keinen Code. Was dort gut gelöst ist, wird hier
+Pokédex und VR-Navigator teilen Standards, aber bis auf den Baustein für den Gast-Modus und den für Benachrichtigungen (`app/ntfy.py`, `js/meldeform.js`) keinen Code. Was dort gut gelöst ist, wird hier
 geprüft und nur übernommen, wenn es hier nützt.
 
 - Kompakte Ansicht „Was ist neu?“ wie im Pokédex, umgesetzt in 1.7.34 (E-4); Pille, Hinweis mit

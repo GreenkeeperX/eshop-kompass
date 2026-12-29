@@ -85,6 +85,8 @@ Zweck, Bedienung und Rechenregeln stehen in `README.md`, Geplantes in `ROADMAP.m
   `taeglich`), monatlicher Wiederherstellungstest im eigenen Prozess (`pruefen`), Stand in `sicherung.json`
 - `app/ntfy.py`: ab 1.7.89 Versand an einen ntfy-Server, unverändert aus der Kaufzentrale (Bestpreis-Validator) übernommen; `app/melden.py`: was wann
   gemeldet wird (je Art ein Haken: `ANGEBOTE`, `STOERUNGEN`; Schwellen oben in der Datei; die Art eines Problems setzt `betrieb.gesamt`), gerufen vom Zeitplan (`takt`), Stand in `melden.json`; ab 1.7.92 Adresse und Token für alle Tools in `ntfy.json` bei der gemeinsamen Geräteliste (`beim_start`, `einstellen`), geändert nur von einem freigeschalteten Gerät; Test `MeldenTest`
+- `app/static/js/meldeform.js`: ab 1.7.93 Formular der Karte „Benachrichtigungen“ mit Maßen und Absenden, gemeinsamer Baustein aller Tools (Stand im Kopf;
+  wer ihn ändert, erhöht ihn und zieht die anderen nach); Eigenes (Arten, Texte) in `meldenKarte`
 - `app/sgdb.py`: SteamGridDB ohne Netz (ab 1.7.50): Suche, Zuordnung nur bei gleichem Namen, Banner und Heldenbild; abgerufen in `sync.sync_sgdb`
 - `app/zugang.py`, `app/anmelden.html` (gemeinsame Geräteliste, Test `GemeinsameGeraete`), `app/static/js/zugang.js` und `app/static/js/qr.js` (QR-Codes): Gast-Modus, gemeinsamer Baustein von Pokédex, eShopKompass und VR-Navigator
   (Stand im Kopf beider Dateien; wer sie ändert, erhöht ihn und zieht die anderen nach). Welcher Weg für Gäste offen ist, steht

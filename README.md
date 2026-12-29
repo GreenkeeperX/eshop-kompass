@@ -1165,7 +1165,7 @@ Ab 1.7.89, aus, bis du sie einrichtest: Das Tool schickt neue Angebote und Stör
 Handy holt sie dort ab. Server, Zugänge und Handy beschreibt die
 [Anleitung der Kaufzentrale](https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md); ein Server reicht für
 alle Tools. Abonniere am Handy zusätzlich den Kanal `eshop-kompass`. Dann unter Einstellungen, Benachrichtigungen, Adresse, Kanal und Token
-eintragen, einschalten und „Speichern und Testnachricht senden“ drücken.
+eintragen, einschalten und „Speichern und Testnachricht senden“ drücken. Die Karte sieht ab 1.7.93 in allen Tools gleich aus.
 
 Was gemeldet wird, wählst du dort mit einem Haken je Art (ab 1.7.90, wie im VR-Navigator):
 

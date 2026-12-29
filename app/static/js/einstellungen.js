@@ -134,30 +134,28 @@ function meldenNeu(){
   t.innerHTML = meldenKarte();
   alt.replaceWith(t.content.firstElementChild);
 }
-const MELDEN_ARTEN = [["ziel", "Zielpreis erreicht, auch ohne Rabatt"], ["kauf", "Neues Angebot: Rabatt mit Urteil „kaufen“"], ["gut", "Neues Angebot: Rabatt mit Urteil „gut“"],
-  ["abgleich", "Abgleich: seit zwei Tagen keiner gelungen"], ["quelle", "Quelle: Nintendo-Preise, Wishlist oder Wechselkurse seit Tagen nicht lesbar"],
-  ["speicher", "Speicher: weniger als 1 GB frei oder Datenordner nicht beschreibbar"], ["sicherung", "Sicherung: älter als drei Tage oder Wiederherstellungstest fehlgeschlagen"]];
+const MELDEN_ARTEN = [["Angebote", [["ziel", "Zielpreis erreicht, auch ohne Rabatt"], ["kauf", "Neues Angebot: Rabatt mit Urteil „kaufen“"],
+    ["gut", "Neues Angebot: Rabatt mit Urteil „gut“"]]],
+  ["Störungen", [["sicherung", "Sicherung: seit drei Tagen keine neue oder Wiederherstellungstest fehlgeschlagen"],
+    ["speicher", "Speicher: weniger als 1 GB frei oder Datenordner nicht beschreibbar"], ["abgleich", "Abgleich: seit zwei Tagen keiner gelungen"],
+    ["quelle", "Quelle: Nintendo-Preise, Wishlist oder Wechselkurse seit Tagen nicht lesbar"]]]];
 function meldenKarte(){
   loadMelden();
   const m = S.melden;
   if(m.laedt || m.error) return karte("set-melden", "Benachrichtigungen", m.error ? `<b class="bad">nicht geladen</b> (${esc(m.error)})` : "lädt …", "", true);
-  const l = m.letzte, haken = (id, an, text) => `<p style="margin:6px 0"><label><input type="checkbox" id="${id}" ${an ? "checked" : ""}> ${text}</label></p>`;
-  return karte("set-melden", "Benachrichtigungen", !m.an ? "aus" : l.fehler ? zustand("bad", "kommen nicht an") : zustand("ok", "an"), `
-    <p class="hint">Meldet neue Angebote und Störungen aufs Handy, über deinen eigenen ntfy-Server. So richtest du ihn ein: <a class="tl" href="https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md" target="_blank" rel="noopener">Anleitung der Kaufzentrale</a>. Ein Server reicht für alle Tools, jedes bekommt seinen Kanal.</p>
-    ${haken("mAn", m.an, "<b>Benachrichtigungen einschalten</b>")}
-    <div class="fields" style="margin-top:8px"><label class="f">Adresse von ntfy<input id="mServer" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.server)}" placeholder="https://ntfy.beispiel.de"></label>
-      <label class="f">Kanal<input id="mKanal" type="text" maxlength="64" autocapitalize="none" spellcheck="false" value="${esc(m.kanal || "eshop-kompass")}"></label>
-      <label class="f">Token<input id="mToken" type="password" autocomplete="off" placeholder="${m.token ? "eingetragen, neu eingeben zum Ändern" : "tk_…"}"></label>
-      <label class="f" title="Öffnet sich, wenn du eine Nachricht antippst">Adresse des eShop-Kompass<input id="mAdresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.adresse || location.origin)}"></label></div>
-    ${m.gemeinsam ? haken("mEigen", m.eigen, "Eigene Adresse und eigenes Token nur für den eShop-Kompass") + `<p class="hint">${m.eigen ? "Ohne Haken gilt der gemeinsame Zugang aller Tools."
-      : `Ohne Haken gelten Adresse und Token für alle Tools mit der gemeinsamen Geräteliste.${S.state.zugang.gemeinsam ? "" : " Ändern lassen sie sich nur an einem freigeschalteten Gerät (Karte „Gast-Modus“)."}`}</p>` : ""}
-    ${m.token ? haken("mTokenWeg", false, m.gemeinsam && !m.eigen ? "Token löschen, für alle Tools" : "Token löschen") : ""}
-    <div role="group" aria-label="Was gemeldet wird" style="margin:10px 0"><b>Was gemeldet wird</b>${MELDEN_ARTEN.map(([k, x]) => haken("m-" + k, m[k], x)).join("")}</div>
-    ${haken("mInhalt", m.inhalt, "Titel und Preis nennen, sonst nur die Anzahl")}
-    ${haken("mNacht", m.nacht, "nachts still, 22 bis 8 Uhr; was dann noch gilt, kommt am Morgen")}
-    <p class="knopfe" style="margin-top:8px"><button type="button" data-act="melden">Speichern</button> <button type="button" data-act="melden" data-v="test">Speichern und Testnachricht senden</button> <span class="bad" id="meldenErr" role="alert"></span></p>
-    ${l.at ? `<p class="hint">Zuletzt ${srcWhen(l.at)}: „${esc(l.titel)}“ ${l.fehler ? `<span class="bad">nicht angekommen. ${esc(l.fehler)}</span>` : `<span class="gn">an ntfy übergeben</span>`}</p>` : ""}
-    <p class="hint">Neue Angebote kommen spätestens eine halbe Stunde nach dem Abgleich, alle in einer Nachricht. Was beim Einschalten schon läuft, meldet das Tool nicht.</p>`, true);
+  const [art, text] = Meldeform.marke(m);
+  return karte("set-melden", "Benachrichtigungen", art ? zustand(art, text) : text, Meldeform.html(m, {was: "neue Angebote und Störungen",
+    hilfe: "https://github.com/GreenkeeperX/Bestpreis-Validator/blob/main/docs/benachrichtigungen.md", kanal: "eshop-kompass",
+    fuer: "den eShop-Kompass", von: "des eShop-Kompass", darf: S.state.zugang.gemeinsam, arten: MELDEN_ARTEN,
+    mehr: [["inhalt", "Bei Angeboten Titel und Preis nennen, sonst nur die Anzahl"]], zeit: srcWhen,
+    fuss: "Neue Angebote kommen spätestens eine halbe Stunde nach dem Abgleich, alle in einer Nachricht. Was beim Einschalten schon läuft, meldet das Tool nicht."}), true);
+}
+async function meldenSenden(form, test){
+  const r = await Meldeform.senden(form, test, api);
+  if(!r) return;
+  if(r.m) S.melden = r.m; else try{ S.melden = await api("/api/melden"); }catch(e){}       // der Grund steht dann unter „Zuletzt“
+  meldenNeu();
+  toast(r.text);
 }
 function viewSettings(){
   if(Zugang.gast()) return viewGuestSettings();

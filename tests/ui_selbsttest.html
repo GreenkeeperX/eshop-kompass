@@ -87,6 +87,12 @@ f.addEventListener("load", () => {
         if(reihe !== "set-status set-laender set-regeln sprachen set-kaeufe set-quellen set-melden set-sicherung set-gast") res.errors.push("Einstellungen: Reihenfolge " + reihe);
         const st = D.querySelector("#set-status > summary");
         if(!/belegt, .* frei/.test(st.textContent)) res.errors.push("Status nennt zugeklappt keinen Speicherplatz: " + st.textContent);
+        // 1.7.93: Karte Benachrichtigungen aus dem gemeinsamen Baustein: Felder in einer Reihe, am Handy untereinander; Haken nur so breit wie ihr Text
+        D.getElementById("set-melden").open = true;
+        const felder = [...D.querySelectorAll(".mf-felder label")].map(x => x.getBoundingClientRect()), breit = D.querySelector(".mf")?.offsetWidth;
+        const gleich = k => felder.every(r => Math.abs(r[k] - felder[0][k]) < 2);
+        if(felder.length !== 4 || !(breit > 900 ? gleich("top") : breit > 520 || gleich("left"))) res.errors.push(`Benachrichtigungen: ${felder.length} Felder stehen falsch bei ${breit} px`);
+        if([...D.querySelectorAll(".mf-haken")].some(x => w.getComputedStyle(x).justifySelf !== "start")) res.errors.push("Benachrichtigungen: Haken über die ganze Zeile klickbar");
         D.querySelector("[data-act=setfoldall][data-v='']").click(); await new Promise(r => setTimeout(r, 200));
         if(D.querySelector("details.karte[open]")) res.errors.push("alle zuklappen lässt eine Karte offen");
         w.go("jetzt"); D.body.insertAdjacentHTML("beforeend", "<button data-act='showlog' id='probelog'>x</button>");

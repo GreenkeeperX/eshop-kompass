@@ -17,10 +17,13 @@ import urllib.parse
 import urllib.request
 import zlib
 
-VERSION = "1.7.92"
+VERSION = "1.7.93"
 
 # Nur redaktionelle Hinweise zur Bedienung. Keine Laufzeitdaten übernehmen.
 NEUIGKEITEN = [
+    ("1.7.93", "29.12.2026", [
+        "Die Karte „Benachrichtigungen“ ist jetzt in allen Tools gleich aufgebaut: Adresse, Kanal und Token stehen am PC in einer Reihe, Überschriften und Haken sind überall gleich groß.",
+    ]),
     ("1.7.92", "29.12.2026", [
         "Benachrichtigungen: Adresse und Token von ntfy gelten jetzt für alle Tools, die sich die Geräteliste teilen. Einmal eintragen genügt; ändern lassen sie sich nur an einem freigeschalteten Gerät. Wer hier schon einen anderen Zugang eingetragen hat, behält ihn.",
     ]),
