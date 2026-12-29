@@ -129,7 +129,8 @@ fragt der Test DekuDeals nicht weiter an und sagt das je Probe:
 | `eshop_history.json` | Kaufverlauf | bis 3000 Einträge |
 | `purchases.json`, `ui.json` | Kaufprotokoll, Ansicht | dauerhaft |
 | `zugang.json` (ab 1.7.61) | ob der Gast-Modus an ist, und die freigeschalteten Geräte (Name, Tage, Prüfsumme der Kennung), nicht in der Sicherung; mit gemeinsamer Geräteliste (ab 1.7.67) die Kopie von `/geraete/geraete.json` | dauerhaft, höchstens 20 Geräte |
-| `melden.json` (ab 1.7.89) | Benachrichtigungen: Schalter, Adresse, Kanal und Token von ntfy, was schon gemeldet ist, Ergebnis der letzten Nachricht; nicht in der Sicherung, das Token nie an den Browser | dauerhaft; Gemeldetes, das 48 Stunden weg ist, fällt heraus |
+| `/geraete/ntfy.json` (ab 1.7.92, nur mit gemeinsamer Geräteliste) | Adresse und Token von ntfy für alle Tools; gelesen bei jeder Runde, geschrieben beim ersten Start, wenn sie fehlt, und in der Karte „Benachrichtigungen“ von einem freigeschalteten Gerät | dauerhaft |
+| `melden.json` (ab 1.7.89) | Benachrichtigungen: Schalter, Adresse, Kanal und Token von ntfy, was schon gemeldet ist, Ergebnis der letzten Nachricht; nicht in der Sicherung, das Token nie an den Browser. Ab 1.7.92 mit gemeinsamer Geräteliste sind Adresse und Token die Kopie von `/geraete/ntfy.json`, außer `eigen` ist gesetzt | dauerhaft; Gemeldetes, das 48 Stunden weg ist, fällt heraus |
 | `sicherungen/`, `sicherung.json` (ab 1.7.65) | gepackte Sicherungen (Inhalt wie „Sicherung herunterladen“, keine Schlüssel); letzte Sicherung und letzter Test | die neuesten 14 |
 | `leistung.json` (ab 1.7.65) | Ergebnisse des Leistungstests: Zeit, Version, Antwortzeiten | die letzten 10 |
 | `bilder/`, `bilder.json` (ab 1.7.39) | Bilder der Spiele und Wünsche, ausgeliefert über `/bild?u=` (sonst Weiterleitung an Nintendo); fehlende und nicht mehr gebrauchte Bilder | siehe 9a2; nicht in der Sicherung, holt der Abgleich neu |

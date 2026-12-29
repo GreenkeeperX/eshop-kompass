@@ -568,7 +568,7 @@ class Handler(BaseHTTPRequestHandler):
                 betrieb.starten(self.server.server_port)
                 self._send(200, betrieb.ansicht())
             elif path == "/api/melden/einstellen":
-                self._send(200, melden.einstellen(body))
+                self._send(200, melden.einstellen(body, bool(w.geraet)))
             elif path == "/api/melden/test":
                 self._send(200, melden.test())
             elif path == "/api/diag":
@@ -600,6 +600,7 @@ def main():
         _scheduler.start()
     srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     print(zugang.start_text(), flush=True)
+    melden.beim_start()                 # nach dem Verbinden mit dem gemeinsamen Ordner
     print(f"eShop-Kompass läuft auf Port {port}", flush=True)
     srv.serve_forever()
 

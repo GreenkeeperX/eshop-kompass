@@ -809,7 +809,8 @@ Angaben daneben 13 px. Tabellen sind so breit wie ihr Inhalt. (ab 1.7.72, `zusta
 **Benachrichtigungen** (`meldenKarte`, `GET /api/melden`, ab 1.7.89): zugeklappt „aus“ grau, „an“ grün oder „kommen nicht an“ rot. Je Art der Meldung
 ein Haken unter „Was gemeldet wird“ (`MELDEN_ARTEN`, ab 1.7.90, wie im VR-Navigator). Gespeichert wird
 auf Knopfdruck, nicht je Feld; danach zeichnet sich nur diese Karte neu (`meldenNeu`). Fehler stehen rot neben den Knöpfen (`.bad`), das Ergebnis der
-letzten Nachricht darunter.
+letzten Nachricht darunter. Mit gemeinsamer Geräteliste (ab 1.7.92) steht unter den Feldern der Haken „Eigene Adresse und eigenes Token nur für den
+eShop-Kompass“ mit einem Satz, was ohne ihn gilt, und „Token löschen“ nennt „für alle Tools“; fehlt diesem Browser die Freischaltung, sagt der Satz auch das.
 **Status** (`statusKarte`, `GET /api/betrieb`): zugeklappt „alles in Ordnung“ grün, Hinweise violett, Probleme rot, mit
 Gründen, dahinter belegt und frei; innen Tabelle, Speicherplatz und Leistungstest. Lädt beim Öffnen und zeichnet nur sich
 selbst neu (`statusNeu`), damit nebenan niemand beim Tippen gestört wird. Sicherung: Klappe „Automatische

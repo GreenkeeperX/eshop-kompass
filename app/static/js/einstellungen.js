@@ -149,7 +149,9 @@ function meldenKarte(){
       <label class="f">Kanal<input id="mKanal" type="text" maxlength="64" autocapitalize="none" spellcheck="false" value="${esc(m.kanal || "eshop-kompass")}"></label>
       <label class="f">Token<input id="mToken" type="password" autocomplete="off" placeholder="${m.token ? "eingetragen, neu eingeben zum Ändern" : "tk_…"}"></label>
       <label class="f" title="Öffnet sich, wenn du eine Nachricht antippst">Adresse des eShop-Kompass<input id="mAdresse" type="text" inputmode="url" autocapitalize="none" spellcheck="false" value="${esc(m.adresse || location.origin)}"></label></div>
-    ${m.token ? haken("mTokenWeg", false, "Token löschen") : ""}
+    ${m.gemeinsam ? haken("mEigen", m.eigen, "Eigene Adresse und eigenes Token nur für den eShop-Kompass") + `<p class="hint">${m.eigen ? "Ohne Haken gilt der gemeinsame Zugang aller Tools."
+      : `Ohne Haken gelten Adresse und Token für alle Tools mit der gemeinsamen Geräteliste.${S.state.zugang.gemeinsam ? "" : " Ändern lassen sie sich nur an einem freigeschalteten Gerät (Karte „Gast-Modus“)."}`}</p>` : ""}
+    ${m.token ? haken("mTokenWeg", false, m.gemeinsam && !m.eigen ? "Token löschen, für alle Tools" : "Token löschen") : ""}
     <div role="group" aria-label="Was gemeldet wird" style="margin:10px 0"><b>Was gemeldet wird</b>${MELDEN_ARTEN.map(([k, x]) => haken("m-" + k, m[k], x)).join("")}</div>
     ${haken("mInhalt", m.inhalt, "Titel und Preis nennen, sonst nur die Anzahl")}
     ${haken("mNacht", m.nacht, "nachts still, 22 bis 8 Uhr; was dann noch gilt, kommt am Morgen")}

@@ -1188,6 +1188,17 @@ Was gemeldet wird, wählst du dort mit einem Haken je Art (ab 1.7.90, wie im VR-
 - Kommt eine Nachricht nicht an, steht der Grund in der Karte, und das Tool versucht es nach einer halben Stunde wieder. Steht das Tool selbst still, kann es nichts melden.
 - Das Token bleibt auf dem Server: nicht in der Sicherung, nie zurück an den Browser. Trägst du eine andere Adresse ein, verlangt das Tool es neu.
 
+**Ein Zugang für alle Tools** (ab 1.7.92): Teilen sich die Tools die [Geräteliste](#ein-gerät-alle-tools), liegen Adresse und Token von ntfy
+im selben Ordner (`/geraete/ntfy.json`). Du trägst sie einmal ein, und jedes Tool, das diese Ablage kennt, benutzt sie. Am Stack ändert sich nichts,
+wenn das Volume `geraete` schon eingehängt ist; ohne das Volume bleibt alles wie bisher.
+
+- Je Tool bleiben: ein und aus, Kanal, Auswahl der Meldungen und die Adresse zum Antippen.
+- Mit dem Haken „Eigene Adresse und eigenes Token“ nimmt der eShop-Kompass seinen eigenen Zugang. Er ist von selbst gesetzt, wenn beim ersten
+  Start mit 1.7.92 hier schon ein anderer Zugang eingetragen war.
+- Den gemeinsamen Zugang ändert nur ein freigeschaltetes Gerät, auch bei ausgeschaltetem Gast-Modus: Sonst könnte jeder im Heimnetz die
+  Nachrichten aller Tools umleiten. Eine neue Adresse verlangt auch das Token neu.
+- Das Token liegt dort im Klartext, lesbar nur für den Benutzer der Container. Fehlt der Ordner, gilt die letzte Kopie im Datenordner.
+
 ### Gast-Modus
 
 Aus, bis du ihn einschaltest: Jeder im Heimnetz darf alles ändern. Eingeschaltet (ab 1.7.61) ändern nur
