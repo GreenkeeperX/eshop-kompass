@@ -807,8 +807,9 @@ mit Problem“, „mit Fehlern“ …, dahinter „Stand … · nächster …“
 frei“, eine Nachkommastelle, „von …“ nur in der Klappe Speicherplatz. Kartenüberschrift 17 px, Klappteil 15 px,
 Angaben daneben 13 px. Tabellen sind so breit wie ihr Inhalt. (ab 1.7.72, `zustand`)
 **Benachrichtigungen** (`meldenKarte`, `GET /api/melden`, ab 1.7.89): zugeklappt „aus“ grau, „an“ grün oder „kommen nicht an“ rot. Je Art der Meldung
-ein Haken unter „Was gemeldet wird“ (`MELDEN_ARTEN`, ab 1.7.90, wie im VR-Navigator). Gespeichert wird
-auf Knopfdruck, nicht je Feld; danach zeichnet sich nur diese Karte neu (`meldenNeu`). Fehler stehen rot neben den Knöpfen (`.bad`), das Ergebnis der
+ein Haken unter „Was gemeldet wird“ (`MELDEN_ARTEN`, ab 1.7.90, wie im VR-Navigator). Aufbau, Maße und Absenden stehen ab 1.7.93 im gemeinsamen
+Baustein `js/meldeform.js`, gleich in allen Tools, nicht in `style.css`: vier Felder in einer Reihe, bei wenig Platz zwei und zwei, am Handy untereinander. Gespeichert wird
+auf Knopfdruck, nicht je Feld; danach zeichnet sich nur diese Karte neu (`meldenNeu`). Fehler stehen rot neben den Knöpfen (`.mf-err`), das Ergebnis der
 letzten Nachricht darunter. Mit gemeinsamer Geräteliste (ab 1.7.92) steht unter den Feldern der Haken „Eigene Adresse und eigenes Token nur für den
 eShop-Kompass“ mit einem Satz, was ohne ihn gilt, und „Token löschen“ nennt „für alle Tools“; fehlt diesem Browser die Freischaltung, sagt der Satz auch das.
 **Status** (`statusKarte`, `GET /api/betrieb`): zugeklappt „alles in Ordnung“ grün, Hinweise violett, Probleme rot, mit
